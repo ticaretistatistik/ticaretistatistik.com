@@ -18,9 +18,10 @@
 10. [Mentörlük Programı](#mentörlük-programı)
 11. [Mezun Ağı ve Yasal Metinler](#mezun-ağı-ve-yasal-metinler)
 12. [İstatistik Sözlüğü](#i̇statistik-sözlüğü)
-13. [Tasarım Sistemi](#tasarım-sistemi)
-14. [Katkıda Bulunma Rehberi](#katkıda-bulunma-rehberi)
-15. [Lisans](#lisans)
+13. [Duyuru Bileti](#duyuru-bileti)
+14. [Tasarım Sistemi](#tasarım-sistemi)
+15. [Katkıda Bulunma Rehberi](#katkıda-bulunma-rehberi)
+16. [Lisans](#lisans)
 
 ## Proje Hakkında
 
@@ -185,6 +186,16 @@ npm run db:check             # bağlantıyı ve erişim kurallarını (RLS) doğ
 - **Öneri (girişsiz):** `/sozluk/oner` yeni terim, `/sozluk/oner?terim=<adres>` düzeltme önerisi içindir. Ad ve e-posta isteğe bağlıdır; ad yalnızca öneren "adım görünsün" derse ve öneri onaylanırsa terimde gösterilir.
 - **Robot doğrulaması:** Cloudflare Turnstile. Öneri tablosuna dışarıdan yazma kapalıdır; öneriyi yalnızca sunucu, Turnstile doğrulaması geçtikten sonra kaydeder (ayrıca görünmez bir tuzak alan robotları eler). Anahtarlar: `NEXT_PUBLIC_TURNSTILE_SITE_KEY` ve `TURNSTILE_SECRET_KEY`. Geliştirmede anahtar yoksa Cloudflare'in test anahtarları kullanılır; **canlıda anahtar yoksa form kapalı görünür.**
 - **Panel:** `/yonetim/sozluk` (yönetici, editör): önerileri düzenleyip onaylama ya da reddetme; terim ekleme, düzenleme, taslağa alma, silme.
+
+## Duyuru Bileti
+
+Sitenin sağ altında beliren retro "davetiye" bileti; bir etkinliğe, kayıt formuna ya da duyuruya yönlendirir. `/yonetim/bilet` (yönetici, editör) sayfasından yönetilir:
+
+- Üst etiket, başlık, etkinlik tarihi/saati, yer, düğme yazısı, bağlantı (`https://…` ya da site içi `/…`) ve renk (krem, lacivert, açık mavi); yazarken canlı önizleme.
+- Takvimdeki yaklaşan bir etkinlikten tek tıkla doldurulabilir (bitiş, etkinlik saatine ayarlanır).
+- **Görünme aralığı:** başlangıç/bitiş tarihleri veritabanında uygulanır; aynı anda birden fazla bilet uygunsa en son başlayan gösterilir.
+- Ziyaretçi bileti kapatırsa tarayıcısı bunu hatırlar; bilet güncellenince yeniden görünür. Bilet giriş ve başvuru formlarında ve kendi bağlantısının gittiği sayfada gösterilmez.
+- Site bileti `/api/bilet` üzerinden alır (en fazla 60 sn önbellek; panelden kaydedince hemen yenilenir).
 
 ## Tasarım Sistemi
 

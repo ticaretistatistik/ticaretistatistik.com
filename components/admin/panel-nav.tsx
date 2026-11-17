@@ -13,6 +13,7 @@ import {
   GraduationCap,
   Handshake,
   Menu,
+  Ticket,
   Users,
   X,
   type LucideIcon,
@@ -37,6 +38,7 @@ const GROUPS: { label: string; items: NavItem[] }[] = [
       { href: "/yonetim/yazilar", label: "Yazılar", icon: FileText },
       { href: "/yonetim/projeler", label: "Projeler", icon: FolderKanban },
       { href: "/yonetim/sozluk", label: "Sözlük", icon: BookOpenText, roles: STAFF },
+      { href: "/yonetim/bilet", label: "Duyuru bileti", icon: Ticket, roles: STAFF },
     ],
   },
   {

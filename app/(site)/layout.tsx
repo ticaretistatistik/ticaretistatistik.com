@@ -1,6 +1,7 @@
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { SearchDialog } from "@/components/search-dialog";
+import { SiteTicket } from "@/components/ticket/site-ticket";
 
 export default function SiteLayout({
   children,
@@ -15,6 +16,7 @@ export default function SiteLayout({
       </main>
       <Footer />
       <SearchDialog />
+      <SiteTicket />
     </>
   );
 }
