@@ -21,14 +21,16 @@ import { NetworkGraph } from "@/components/network/network-graph";
 import { Eyebrow, SectionHeading } from "@/components/ui/section-heading";
 import { Reveal } from "@/components/ui/reveal";
 import { SpotlightCard } from "@/components/ui/spotlight-card";
-import { NETWORK_LINKS, OPPORTUNITY_LABEL, countBy, getAlumni, getOpportunities, type Opportunity } from "@/lib/network";
+import { getPublicMentors } from "@/lib/mentorship-data";
+import { NETWORK_LINKS, OPPORTUNITY_LABEL, countBy, type Opportunity } from "@/lib/network";
+import { getOpenOpportunities, getPublicAlumni } from "@/lib/network-data";
 import { cn } from "@/lib/utils";
 
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Mezun ve Sektör Ağı",
-  description: "Mezunlarımızı, öğrencilerimizi ve sektör profesyonellerini buluşturan ağ: mentorluk, staj ve kariyer fırsatları.",
+  description: "Mezunlarımızı, öğrencilerimizi ve sektör profesyonellerini buluşturan ağ: mentörlük, staj ve kariyer fırsatları.",
 };
 
 type Icon = ComponentType<{ className?: string }>;
@@ -39,15 +41,15 @@ const focusRing =
 const deadlineFormatter = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", timeZone: "Europe/Istanbul" });
 
 const entryPoints: { icon: Icon; who: string; title: string; text: string; href: string; cta: string }[] = [
-  { icon: GraduationCap, who: "Öğrenciysen", title: "Mentor bul, fırsatları yakala", text: "Sektördeki mezunlarımızdan rehberlik al; staj ve iş ilanlarını takip et.", href: "/mentorluk", cta: "Mentörlük programı" },
-  { icon: Users, who: "Mezunsan", title: "Ağa katıl, deneyimini paylaş", text: "Rehbere eklen, mentor ol, kariyer hikâyeni öğrencilerle paylaş.", href: "#katil", cta: "Ağa katıl" },
+  { icon: GraduationCap, who: "Öğrenciysen", title: "Mentör bul, fırsatları yakala", text: "Sektördeki mezunlarımızdan rehberlik al; staj ve iş ilanlarını takip et.", href: "/mentorluk", cta: "Mentörlük programı" },
+  { icon: Users, who: "Mezunsan", title: "Ağa katıl, deneyimini paylaş", text: "Rehbere eklen, mentör ol, kariyer hikâyeni öğrencilerle paylaş.", href: "#katil", cta: "Ağa katıl" },
   { icon: Building2, who: "Kurumsan", title: "Yetenekle tanış", text: "Staj ilanı ver, etkinliklerimizde konuşmacı ol, birlikte proje geliştirelim.", href: "#is-birligi", cta: "İş birliği" },
 ];
 
 const mentorshipSteps = [
   { title: "Başvur", text: "İlgilendiğin alanı ve hedefini kısaca anlatan bir talep gönder." },
-  { title: "Eşleş", text: "Birim, talebini alanına uygun ve mentorluğa açık bir mezunla eşleştirir." },
-  { title: "Görüş", text: "Mentorunla belirlediğiniz sıklıkta çevrimiçi ya da yüz yüze görüşün." },
+  { title: "Eşleş", text: "Birim, talebini alanına uygun ve mentörlüğe açık bir mezunla eşleştirir." },
+  { title: "Görüş", text: "Mentörünle belirlediğiniz sıklıkta çevrimiçi ya da yüz yüze görüşün." },
 ];
 
 function OpportunityCard({ opportunity }: { opportunity: Opportunity }) {
@@ -61,19 +63,17 @@ function OpportunityCard({ opportunity }: { opportunity: Opportunity }) {
           <span className="rounded-full border border-brand-accent/30 bg-brand-accent/10 px-2.5 py-0.5 text-xs font-medium text-brand-accent">
             {OPPORTUNITY_LABEL[opportunity.type]}
           </span>
-          {opportunity.sample && (
-            <span className="rounded-full border border-dashed border-amber-500/60 bg-amber-500/10 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-amber-700 dark:text-amber-300">
-              Örnek
-            </span>
-          )}
         </div>
         <h3 className="mt-4 text-lg font-semibold leading-snug text-foreground">{opportunity.title}</h3>
         <p className="mt-1 text-sm font-medium text-foreground/80">{opportunity.company}</p>
+        {opportunity.description && <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-muted-foreground">{opportunity.description}</p>}
         <div className="mt-4 space-y-1.5 text-sm text-muted-foreground">
-          <p className="flex items-center gap-2">
-            <MapPin className="h-4 w-4 shrink-0" />
-            {opportunity.location}
-          </p>
+          {opportunity.location && (
+            <p className="flex items-center gap-2">
+              <MapPin className="h-4 w-4 shrink-0" />
+              {opportunity.location}
+            </p>
+          )}
           <p className="flex items-center gap-2">
             <CalendarDays className="h-4 w-4 shrink-0" />
             {opportunity.deadline
@@ -82,11 +82,7 @@ function OpportunityCard({ opportunity }: { opportunity: Opportunity }) {
           </p>
         </div>
         <div className="mt-auto pt-6">
-          {opportunity.sample ? (
-            <span className="inline-flex h-10 items-center rounded-full border border-dashed border-border px-4 text-sm text-muted-foreground">
-              Örnek ilan — bağlantı yok
-            </span>
-          ) : (
+          {(
             <a
               href={opportunity.url}
               target="_blank"
@@ -104,17 +100,16 @@ function OpportunityCard({ opportunity }: { opportunity: Opportunity }) {
   );
 }
 
-export default function NetworkPage() {
-  const alumni = getAlumni();
-  const opportunities = getOpportunities();
-  const hasSamples = alumni.some((alumnus) => alumnus.sample) || opportunities.some((opportunity) => opportunity.sample);
+export default async function NetworkPage() {
+  const [alumni, opportunities, mentors] = await Promise.all([getPublicAlumni(), getOpenOpportunities(), getPublicMentors()]);
 
-  const companyCount = new Set(alumni.map((alumnus) => alumnus.company)).size;
-  const mentorCount = alumni.filter((alumnus) => alumnus.mentor).length;
+  const companyCount = new Set(alumni.map((alumnus) => alumnus.company).filter(Boolean)).size;
+  // Mentörlük sayfasıyla aynı kaynak: onaylı ve listede görünen mentörler
+  const mentorCount = mentors.length;
   const stats = [
     { value: alumni.length, label: "Mezun" },
     { value: companyCount, label: "Kurum" },
-    { value: mentorCount, label: "Mentor" },
+    { value: mentorCount, label: "Mentör" },
   ];
 
   const sectorCounts = Array.from(countBy(alumni, (alumnus) => alumnus.sector)).sort((a, b) => b[1] - a[1]);
@@ -144,15 +139,9 @@ export default function NetworkPage() {
               Sınıftan sektöre uzanan ağ.
             </h1>
             <p className="mt-6 max-w-xl animate-fade-up text-lg leading-relaxed text-muted-foreground [animation-delay:160ms]">
-              Mezunlarımızı, öğrencilerimizi ve sektör profesyonellerini bir araya getiriyoruz: mentorluk, staj ve kariyer
+              Mezunlarımızı, öğrencilerimizi ve sektör profesyonellerini bir araya getiriyoruz: mentörlük, staj ve kariyer
               fırsatları, sektör buluşmaları.
             </p>
-            {hasSamples && (
-              <p className="mt-6 inline-flex animate-fade-up items-center gap-2 rounded-xl border border-dashed border-amber-500/60 bg-amber-500/10 px-3 py-2 text-sm text-amber-800 dark:text-amber-200">
-                <Sparkles className="h-4 w-4 shrink-0" />
-                Tasarım önizlemesi: &ldquo;Örnek&rdquo; işaretli kayıtlar kurgusaldır, yalnızca geliştirmede görünür.
-              </p>
-            )}
           </div>
           <div className="animate-fade-up [animation-delay:200ms] lg:col-span-6">
             <NetworkGraph className="mx-auto h-auto w-full max-w-[34rem]" />
@@ -263,17 +252,17 @@ export default function NetworkPage() {
             <SectionHeading
               eyebrow="Mezun rehberi"
               title="Mezunlarımızla tanış."
-              description="Rehberde yalnızca mezunlarımızın onay verdiği bilgiler yer alır. İletişim LinkedIn veya mentorluk talebi üzerinden kurulur."
+              description="Rehberde yalnızca mezunlarımızın onay verdiği bilgiler yer alır. İletişim LinkedIn veya mentörlük talebi üzerinden kurulur."
             />
           </Reveal>
           {alumni.length > 0 ? (
-            <AlumniDirectory alumni={alumni} mentorRequestUrl={NETWORK_LINKS.mentorRequest} />
+            <AlumniDirectory alumni={alumni} />
           ) : (
             <div className="rounded-2xl border border-dashed border-border bg-card/50 px-6 py-14 text-center">
               <UserPlus className="mx-auto h-8 w-8 text-muted-foreground" />
               <p className="mx-auto mt-4 max-w-md text-muted-foreground">Rehber yeni açılıyor. İlk mezunlarımızdan biri sen ol.</p>
               <a
-                href="#katil"
+                href={NETWORK_LINKS.join}
                 className={cn("mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-brand-accent px-5 text-sm font-semibold text-brand-accent-foreground", focusRing)}
               >
                 Ağa katıl
@@ -289,12 +278,12 @@ export default function NetworkPage() {
         <div className="container-custom grid grid-cols-1 gap-10 py-16 md:py-24 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <Reveal>
-              <Eyebrow>Mentorluk programı</Eyebrow>
+              <Eyebrow>Mentörlük programı</Eyebrow>
               <h2 className="mt-5 font-serif text-3xl font-normal leading-[1.1] text-foreground md:text-[2.75rem]">
                 Yolu yürümüş birinden dinle.
               </h2>
               <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
-                Kariyer planı, staj başvurusu, yüksek lisans ya da ilk iş görüşmesi… Mentorluğa açık mezunlarımız deneyimlerini
+                Kariyer planı, staj başvurusu, yüksek lisans ya da ilk iş görüşmesi… Mentörlüğe açık mezunlarımız deneyimlerini
                 paylaşıyor.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
@@ -303,13 +292,13 @@ export default function NetworkPage() {
                   className={cn("inline-flex h-11 items-center gap-2 rounded-full bg-brand-accent px-5 text-sm font-semibold text-brand-accent-foreground transition-colors hover:bg-brand-mid dark:hover:bg-brand-light", focusRing)}
                 >
                   <MessageCircle className="h-4 w-4" />
-                  Mentor talep et
+                  Mentör talep et
                 </a>
                 <a
                   href={NETWORK_LINKS.mentorApply}
                   className={cn("inline-flex h-11 items-center gap-2 rounded-full border border-border bg-card px-5 text-sm font-semibold text-foreground transition-colors hover:bg-muted", focusRing)}
                 >
-                  Mentor ol
+                  Mentör ol
                 </a>
               </div>
             </Reveal>
@@ -343,7 +332,7 @@ export default function NetworkPage() {
           {opportunities.length > 0 ? (
             <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-5">
               {opportunities.map((opportunity, index) => (
-                <li key={`${opportunity.company}-${opportunity.title}`}>
+                <li key={opportunity.id}>
                   <Reveal delay={index * 80} className="h-full">
                     <OpportunityCard opportunity={opportunity} />
                   </Reveal>
@@ -412,13 +401,14 @@ export default function NetworkPage() {
                 <div className="lg:col-span-7">
                   <h2 className="font-serif text-3xl font-normal leading-tight text-white md:text-5xl">Mezun musun? Ağa katıl.</h2>
                   <p className="mt-4 max-w-xl text-lg leading-relaxed text-white/75">
-                    Rehberde görünmek, mentor olmak ya da yalnızca haberdar olmak için bize yaz. Hangi bilgilerinin görüneceğini sen
+                    Google hesabınla giriş yap, rehber profilini oluştur; istersen mentör de ol. Hangi bilgilerinin görüneceğini sen
                     seçersin.
                   </p>
                   <p className="mt-4 max-w-xl text-sm leading-relaxed text-white/60">
-                    Bilgilerin yalnızca açık rızanla ve seçtiğin alanlarla yayınlanır; dilediğin zaman{" "}
+                    Bilgilerin yalnızca açık rızanla ve seçtiğin alanlarla yayınlanır; kaydını dilediğin zaman profil sayfandan
+                    silebilir ya da{" "}
                     <a href={NETWORK_LINKS.removal} className="font-medium text-white underline underline-offset-4 hover:text-brand-light">
-                      kaldırılmasını isteyebilirsin
+                      bize yazarak kaldırılmasını isteyebilirsin
                     </a>
                     .
                   </p>
@@ -435,7 +425,7 @@ export default function NetworkPage() {
                     href={NETWORK_LINKS.mentorApply}
                     className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-white/20 px-6 text-sm font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand-navy"
                   >
-                    Mentor ol
+                    Mentör ol
                   </a>
                 </div>
               </div>

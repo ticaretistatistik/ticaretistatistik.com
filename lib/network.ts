@@ -1,11 +1,11 @@
 /**
- * Mezun ve sektör ağı verileri.
+ * Mezun ve sektör ağı: sabitler ve tipler (sunucuda ve tarayıcıda kullanılır).
  *
- * Gerçek kayıtlar `alumni` ve `opportunities` dizilerine eklenir. Bir mezunu yalnızca
- * açık rızasıyla ve onun seçtiği alanlarla ekleyin; e-posta/telefon gibi iletişim
- * bilgileri burada tutulmaz. `SAMPLE_*` kayıtları kurgusaldır ve yalnızca
- * `npm run dev` ile görünür; canlı sitede yayınlanmaz.
+ * Mezun rehberi ve ilanlar veritabanındadır (supabase/migrations/20261118006000_mezun_agi.sql)
+ * ve lib/network-data.ts ile okunur. Mezunlar /mezun-agi/katil üzerinden kendileri katılır ve
+ * hangi bilgilerinin görüneceğini kendileri seçer; e-posta hiçbir zaman yayınlanmaz.
  */
+import type { Database } from "@/lib/supabase/database.types";
 
 export const SECTORS = [
   "Finans ve Bankacılık",
@@ -20,21 +20,31 @@ export const SECTORS = [
 
 export type Sector = (typeof SECTORS)[number];
 
+export const DEGREES = ["Lisans", "Yüksek lisans", "Doktora"] as const;
+
+export type AlumniStatus = Database["public"]["Enums"]["alumni_status"];
+export type AlumniRow = Database["public"]["Tables"]["alumni"]["Row"];
+export type OpportunityRow = Database["public"]["Tables"]["opportunities"]["Row"];
+
 export interface Alumnus {
+  id: string;
   name: string;
   gradYear: number;
-  role: string;
-  company: string;
-  sector: Sector;
+  degree?: string | null;
+  role: string | null;
+  /** Mezun gizlediyse null */
+  company: string | null;
+  sector: string;
+  city?: string | null;
   image?: string | null;
   linkedin?: string | null;
-  /** Mentorluk taleplerine açık mı? */
+  /** Onaylı mentör mü? */
   mentor?: boolean;
-  /** Kurgusal örnek kayıt (yalnızca geliştirmede görünür). */
-  sample?: boolean;
+  /** Mentörün kontenjanı açıksa mentörlük başvurusu bağlantısı */
+  mentorHref?: string | null;
 }
 
-export type OpportunityType = "staj" | "tam-zamanli" | "yari-zamanli" | "proje";
+export type OpportunityType = Database["public"]["Enums"]["opportunity_type"];
 
 export const OPPORTUNITY_LABEL: Record<OpportunityType, string> = {
   staj: "Staj",
@@ -44,84 +54,42 @@ export const OPPORTUNITY_LABEL: Record<OpportunityType, string> = {
 };
 
 export interface Opportunity {
+  id: string;
   title: string;
   company: string;
   type: OpportunityType;
-  location: string;
-  /** Son başvuru günü (YYYY-AA-GG). Geçen ilanlar otomatik gizlenir. */
-  deadline?: string;
+  location: string | null;
+  /** Son başvuru günü (YYYY-AA-GG). Geçen ilanlar sitede gösterilmez. */
+  deadline: string | null;
   url: string;
-  sample?: boolean;
+  description: string;
 }
 
-/* ------------------------------------------------------------------ */
-/* Gerçek kayıtlar                                                      */
-/* ------------------------------------------------------------------ */
+export const ALUMNI_STATUS: Record<AlumniStatus, { label: string; tone: "wait" | "live" | "bad" | "muted" }> = {
+  pending: { label: "Başvuru inceleniyor", tone: "wait" },
+  approved: { label: "Rehberde", tone: "live" },
+  rejected: { label: "Onaylanmadı", tone: "bad" },
+  inactive: { label: "Pasif", tone: "muted" },
+};
 
-export const alumni: Alumnus[] = [];
+/** Mezun formundaki zorunlu onay (KVKK). */
+export const ALUMNI_CONSENT_TEXT =
+  "Mezun rehberine katılmak için verdiğim bilgilerin, yalnızca seçtiğim alanlarla (e-posta hariç) sitede yayınlanmasını ve İstatistik Topluluğu yönetimi tarafından mezun ağı çalışmaları için işlenmesini kabul ediyorum. Kaydımı dilediğim zaman Hesabım sayfasından silebilirim.";
 
-export const opportunities: Opportunity[] = [];
-
-/** Formlar hazır olana kadar e-posta ile çalışan bağlantılar; Google Form linkleriyle değiştirilebilir. */
+/** Site içi formlar ve henüz e-postayla çalışan bağlantılar. */
 const MAIL = "ticaretstat@gmail.com";
 const mail = (subject: string) => `mailto:${MAIL}?subject=${encodeURIComponent(subject)}`;
 
 export const NETWORK_LINKS = {
-  join: mail("Mezun ağına katılım"),
-  // Mentörlük artık sitede: başvuru ve mentör olma formları (/mentorluk)
+  join: "/mezun-agi/katil",
   mentorRequest: "/mentorluk/basvuru",
   mentorApply: "/mentorluk/mentor-ol",
   postOpportunity: mail("Staj / iş ilanı"),
   partner: mail("Kurumsal iş birliği"),
   story: mail("Mezun hikâyesi"),
+  // Hesabı olmayanlar için; hesabı olan mezun kaydını /mezun-agi/katil sayfasından siler
   removal: mail("Mezun ağı — bilgilerimin kaldırılması"),
 };
-
-/* ------------------------------------------------------------------ */
-/* Kurgusal örnekler (yalnızca geliştirmede)                            */
-/* ------------------------------------------------------------------ */
-
-/** Örnek kayıtları işaretler; tip parametresi alan değerlerinin kontrol edilmesini sağlar. */
-function asSamples<T extends { sample?: boolean }>(items: T[]): T[] {
-  return items.map((item) => ({ ...item, sample: true }));
-}
-
-const SAMPLE_ALUMNI = asSamples<Alumnus>([
-  { name: "Örnek Mezun A", gradYear: 2019, role: "Kıdemli Veri Bilimci", company: "Örnek Analitik", sector: "Veri Bilimi ve Analitik", mentor: true },
-  { name: "Örnek Mezun B", gradYear: 2021, role: "Risk Analisti", company: "Örnek Banka", sector: "Finans ve Bankacılık", mentor: true },
-  { name: "Örnek Mezun C", gradYear: 2022, role: "Aktüer Yardımcısı", company: "Örnek Sigorta", sector: "Sigorta ve Aktüerya" },
-  { name: "Örnek Mezun D", gradYear: 2020, role: "İstatistikçi", company: "Örnek Kamu Kurumu", sector: "Kamu ve Araştırma", mentor: true },
-  { name: "Örnek Mezun E", gradYear: 2023, role: "Pazar Araştırma Uzmanı", company: "Örnek Araştırma", sector: "Pazarlama ve Pazar Araştırması" },
-  { name: "Örnek Mezun F", gradYear: 2021, role: "Veri Analisti", company: "Örnek E-Ticaret", sector: "Veri Bilimi ve Analitik" },
-  { name: "Örnek Mezun G", gradYear: 2024, role: "Biyoistatistik Asistanı", company: "Örnek Hastanesi", sector: "Sağlık" },
-  { name: "Örnek Mezun H", gradYear: 2018, role: "Araştırma Görevlisi", company: "Örnek Üniversite", sector: "Akademi", mentor: true },
-  { name: "Örnek Mezun I", gradYear: 2022, role: "İş Zekâsı Uzmanı", company: "Örnek Banka", sector: "Finans ve Bankacılık" },
-  { name: "Örnek Mezun J", gradYear: 2025, role: "Junior Veri Bilimci", company: "Örnek Analitik", sector: "Veri Bilimi ve Analitik" },
-]);
-
-const inDays = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
-
-const SAMPLE_OPPORTUNITIES = asSamples<Opportunity>([
-  { title: "Veri Analitiği Stajyeri", company: "Örnek Analitik", type: "staj", location: "İstanbul · Hibrit", deadline: inDays(21), url: "#" },
-  { title: "Risk Modelleme Uzman Yardımcısı", company: "Örnek Banka", type: "tam-zamanli", location: "İstanbul", deadline: inDays(9), url: "#" },
-  { title: "Anket Verisi Temizleme Projesi", company: "Örnek Araştırma", type: "proje", location: "Uzaktan", url: "#" },
-]);
-
-/* ------------------------------------------------------------------ */
-
-export const SHOW_SAMPLES = process.env.NODE_ENV === "development";
-
-export function getAlumni(): Alumnus[] {
-  return [...alumni, ...(SHOW_SAMPLES ? SAMPLE_ALUMNI : [])].sort((a, b) => b.gradYear - a.gradYear || a.name.localeCompare(b.name, "tr"));
-}
-
-/** Süresi geçmemiş ilanlar, son başvurusu en yakın olan önce. */
-export function getOpportunities(): Opportunity[] {
-  const today = new Date().toISOString().slice(0, 10);
-  return [...opportunities, ...(SHOW_SAMPLES ? SAMPLE_OPPORTUNITIES : [])]
-    .filter((opportunity) => !opportunity.deadline || opportunity.deadline >= today)
-    .sort((a, b) => (a.deadline ?? "9999").localeCompare(b.deadline ?? "9999"));
-}
 
 export function countBy<T, K extends string | number>(items: T[], key: (item: T) => K) {
   const counts = new Map<K, number>();

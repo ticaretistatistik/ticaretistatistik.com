@@ -5,7 +5,27 @@ export type Database = {
   
   "public": {
           Tables: {
-            "authors": {
+            "alumni": {
+                  Row: {
+                    "city": string | null,"company": string | null,"consent_at": string,"created_at": string,"degree": string | null,"full_name": string,"grad_year": number,"job_title": string | null,"linkedin_url": string | null,"listed": boolean,"photo_url": string | null,"profile_id": string,"review_note": string | null,"reviewed_at": string | null,"sector": string | null,"show_company": boolean,"show_linkedin": boolean,"show_photo": boolean,"status": Database["public"]['Enums']["alumni_status"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "city"?: string | null,"company"?: string | null,"consent_at": string,"created_at"?: string,"degree"?: string | null,"full_name": string,"grad_year": number,"job_title"?: string | null,"linkedin_url"?: string | null,"listed"?: boolean,"photo_url"?: string | null,"profile_id": string,"review_note"?: string | null,"reviewed_at"?: string | null,"sector"?: string | null,"show_company"?: boolean,"show_linkedin"?: boolean,"show_photo"?: boolean,"status"?: Database["public"]['Enums']["alumni_status"],"updated_at"?: string
+                  }
+                  Update: {
+                    "city"?: string | null,"company"?: string | null,"consent_at"?: string,"created_at"?: string,"degree"?: string | null,"full_name"?: string,"grad_year"?: number,"job_title"?: string | null,"linkedin_url"?: string | null,"listed"?: boolean,"photo_url"?: string | null,"profile_id"?: string,"review_note"?: string | null,"reviewed_at"?: string | null,"sector"?: string | null,"show_company"?: boolean,"show_linkedin"?: boolean,"show_photo"?: boolean,"status"?: Database["public"]['Enums']["alumni_status"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "alumni_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"authors": {
                   Row: {
                     "created_at": string,"image_url": string | null,"key": string,"name": string,"profile_id": string | null,"title": string | null,"updated_at": string,"url": string | null
                   }
@@ -72,6 +92,26 @@ isOneToOne: false
     },{
       foreignKeyName: "mentorship_requests_student_id_fkey"
       columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"opportunities": {
+                  Row: {
+                    "company": string,"created_at": string,"created_by": string | null,"deadline": string | null,"description": string,"id": string,"location": string | null,"published": boolean,"title": string,"type": Database["public"]['Enums']["opportunity_type"],"updated_at": string,"url": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company": string,"created_at"?: string,"created_by"?: string | null,"deadline"?: string | null,"description"?: string,"id"?: string,"location"?: string | null,"published"?: boolean,"title": string,"type"?: Database["public"]['Enums']["opportunity_type"],"updated_at"?: string,"url": string
+                  }
+                  Update: {
+                    "company"?: string,"created_at"?: string,"created_by"?: string | null,"deadline"?: string | null,"description"?: string,"id"?: string,"location"?: string | null,"published"?: boolean,"title"?: string,"type"?: Database["public"]['Enums']["opportunity_type"],"updated_at"?: string,"url"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "opportunities_created_by_fkey"
+      columns: ["created_by"]
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
@@ -184,6 +224,11 @@ isOneToOne: false
 "is_staff":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"list_public_alumni":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "city": string,"company": string,"degree": string,"full_name": string,"grad_year": number,"is_mentor": boolean,"job_title": string,"linkedin_url": string,"mentor_available": boolean,"photo_url": string,"profile_id": string,"sector": string
+            }[]
+                           },
 "list_public_mentors":
 { Args: Record<PropertyKey, never>; Returns: {
               "accepting": boolean,"bio": string,"capacity": number,"company": string,"full_name": string,"grad_year": number,"is_alumni": boolean,"job_title": string,"linkedin_url": string,"meeting": Database["public"]['Enums']["meeting_pref"],"open_slots": number,"photo_url": string,"profile_id": string,"sector": string,"topics": (string)[]
@@ -216,7 +261,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "app_role": "admin"|"editor"|"author","meeting_pref": "online"|"yuz-yuze"|"farketmez","mentor_status": "pending"|"approved"|"rejected"|"inactive","mentorship_status": "pending"|"matched"|"active"|"completed"|"rejected"|"cancelled","post_status": "draft"|"review"|"published"|"archived","project_status": "planlaniyor"|"devam-ediyor"|"yayinda"|"bakimda"|"tamamlandi"|"acik"|"kapali"|"sonuclandi","project_type": "proje"|"anket"
+            "alumni_status": "pending"|"approved"|"rejected"|"inactive","app_role": "admin"|"editor"|"author","meeting_pref": "online"|"yuz-yuze"|"farketmez","mentor_status": "pending"|"approved"|"rejected"|"inactive","mentorship_status": "pending"|"matched"|"active"|"completed"|"rejected"|"cancelled","opportunity_type": "staj"|"tam-zamanli"|"yari-zamanli"|"proje","post_status": "draft"|"review"|"published"|"archived","project_status": "planlaniyor"|"devam-ediyor"|"yayinda"|"bakimda"|"tamamlandi"|"acik"|"kapali"|"sonuclandi","project_type": "proje"|"anket"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -332,7 +377,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "app_role": ["admin", "editor", "author"],"meeting_pref": ["online", "yuz-yuze", "farketmez"],"mentor_status": ["pending", "approved", "rejected", "inactive"],"mentorship_status": ["pending", "matched", "active", "completed", "rejected", "cancelled"],"post_status": ["draft", "review", "published", "archived"],"project_status": ["planlaniyor", "devam-ediyor", "yayinda", "bakimda", "tamamlandi", "acik", "kapali", "sonuclandi"],"project_type": ["proje", "anket"]
+            "alumni_status": ["pending", "approved", "rejected", "inactive"],"app_role": ["admin", "editor", "author"],"meeting_pref": ["online", "yuz-yuze", "farketmez"],"mentor_status": ["pending", "approved", "rejected", "inactive"],"mentorship_status": ["pending", "matched", "active", "completed", "rejected", "cancelled"],"opportunity_type": ["staj", "tam-zamanli", "yari-zamanli", "proje"],"post_status": ["draft", "review", "published", "archived"],"project_status": ["planlaniyor", "devam-ediyor", "yayinda", "bakimda", "tamamlandi", "acik", "kapali", "sonuclandi"],"project_type": ["proje", "anket"]
           }
         }
 } as const

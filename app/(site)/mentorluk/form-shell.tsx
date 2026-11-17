@@ -3,7 +3,21 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
 /** Başvuru sayfalarının ortak iskeleti. */
-export function FormShell({ eyebrow, title, intro, children }: { eyebrow: string; title: string; intro: ReactNode; children: ReactNode }) {
+export function FormShell({
+  eyebrow,
+  title,
+  intro,
+  children,
+  backHref = "/mentorluk",
+  backLabel = "Mentörlük programı",
+}: {
+  eyebrow: string;
+  title: string;
+  intro: ReactNode;
+  children: ReactNode;
+  backHref?: string;
+  backLabel?: string;
+}) {
   return (
     <section className="relative isolate overflow-hidden">
       <div
@@ -11,9 +25,9 @@ export function FormShell({ eyebrow, title, intro, children }: { eyebrow: string
         className="pointer-events-none absolute inset-0 -z-10 bg-grid opacity-60 [mask-image:radial-gradient(ellipse_70%_50%_at_50%_0%,black_10%,transparent_70%)]"
       />
       <div className="mx-auto w-full max-w-3xl px-4 pb-20 pt-10 sm:px-6 md:pt-16">
-        <Link href="/mentorluk" className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground">
+        <Link href={backHref} className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground">
           <ArrowLeft className="h-4 w-4" />
-          Mentörlük programı
+          {backLabel}
         </Link>
         <p className="mt-8 font-mono text-xs uppercase tracking-[0.2em] text-brand-accent">{eyebrow}</p>
         <h1 className="mt-3 font-serif text-4xl font-normal text-foreground md:text-5xl">{title}</h1>

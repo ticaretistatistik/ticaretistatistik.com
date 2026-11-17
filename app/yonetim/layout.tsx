@@ -25,11 +25,13 @@ export default async function PanelLayout({ children }: { children: ReactNode })
   const badges: Record<string, number> = {};
   if (role === "admin" || role === "editor") {
     const supabase = createClient();
-    const [{ count: requests }, { count: mentors }] = await Promise.all([
+    const [{ count: requests }, { count: mentors }, { count: alumni }] = await Promise.all([
       supabase.from("mentorship_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
       supabase.from("mentors").select("profile_id", { count: "exact", head: true }).eq("status", "pending"),
+      supabase.from("alumni").select("profile_id", { count: "exact", head: true }).eq("status", "pending"),
     ]);
     badges["/yonetim/mentorluk"] = (requests ?? 0) + (mentors ?? 0);
+    badges["/yonetim/mezun-agi"] = alumni ?? 0;
   }
 
   return (

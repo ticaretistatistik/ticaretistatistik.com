@@ -200,9 +200,13 @@ export function MentorshipRequestForm({ defaultName, mentors, preferredId }: { d
 // ---------------------------------------------------------------------
 // Mentör başvurusu / profil düzenleme
 // ---------------------------------------------------------------------
-export function MentorForm({ mode, defaultName, mentor }: { mode: "apply" | "edit"; defaultName?: string; mentor?: MentorRow }) {
+type MentorPrefill = Partial<Pick<MentorRow, "full_name" | "job_title" | "company" | "sector" | "is_alumni" | "grad_year" | "linkedin_url">>;
+
+export function MentorForm({ mode, defaultName, mentor, prefill }: { mode: "apply" | "edit"; defaultName?: string; mentor?: MentorRow; prefill?: MentorPrefill }) {
   const [state, action] = useFormState<MentorshipFormState, FormData>(mode === "apply" ? submitMentorApplication : updateMentorProfile, { status: "idle" });
-  const [isAlumni, setIsAlumni] = useState(mentor?.is_alumni ?? false);
+  // Başvuruda mezun kaydı varsa bilgiler oradan gelir
+  const base: MentorPrefill | undefined = mentor ?? prefill;
+  const [isAlumni, setIsAlumni] = useState(base?.is_alumni ?? false);
   const errors = state.fieldErrors ?? {};
   const id = (name: string) => `${mode}-${name}`;
 
@@ -210,16 +214,16 @@ export function MentorForm({ mode, defaultName, mentor }: { mode: "apply" | "edi
     <form action={action} onKeyDown={noEnterSubmit} className="space-y-6" noValidate>
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <Field id={id("full_name")} label="Ad soyad" error={errors.full_name}>
-          <input id={id("full_name")} name="full_name" defaultValue={mentor?.full_name ?? defaultName} maxLength={80} className={fieldClass} />
+          <input id={id("full_name")} name="full_name" defaultValue={base?.full_name ?? defaultName} maxLength={80} className={fieldClass} />
         </Field>
         <Field id={id("job_title")} label="Unvan" error={errors.job_title}>
-          <input id={id("job_title")} name="job_title" defaultValue={mentor?.job_title ?? ""} maxLength={100} placeholder="ör. Kıdemli Veri Bilimci" className={fieldClass} />
+          <input id={id("job_title")} name="job_title" defaultValue={base?.job_title ?? ""} maxLength={100} placeholder="ör. Kıdemli Veri Bilimci" className={fieldClass} />
         </Field>
         <Field id={id("company")} label="Kurum / şirket">
-          <input id={id("company")} name="company" defaultValue={mentor?.company ?? ""} maxLength={100} className={fieldClass} />
+          <input id={id("company")} name="company" defaultValue={base?.company ?? ""} maxLength={100} className={fieldClass} />
         </Field>
         <Field id={id("sector")} label="Sektör">
-          <select id={id("sector")} name="sector" defaultValue={mentor?.sector ?? ""} className={fieldClass}>
+          <select id={id("sector")} name="sector" defaultValue={base?.sector ?? ""} className={fieldClass}>
             <option value="">Seç</option>
             {SECTORS.map((sector) => (
               <option key={sector}>{sector}</option>
@@ -239,7 +243,7 @@ export function MentorForm({ mode, defaultName, mentor }: { mode: "apply" | "edi
           </label>
           {isAlumni && (
             <Field id={id("grad_year")} label="Mezuniyet yılı" error={errors.grad_year} className="w-40">
-              <input id={id("grad_year")} name="grad_year" defaultValue={mentor?.grad_year ?? ""} inputMode="numeric" maxLength={4} placeholder="2019" className={fieldClass} />
+              <input id={id("grad_year")} name="grad_year" defaultValue={base?.grad_year ?? ""} inputMode="numeric" maxLength={4} placeholder="2019" className={fieldClass} />
             </Field>
           )}
         </div>
@@ -271,7 +275,7 @@ export function MentorForm({ mode, defaultName, mentor }: { mode: "apply" | "edi
           <MeetingSelect id={id("meeting")} defaultValue={mentor?.meeting ?? "farketmez"} />
         </Field>
         <Field id={id("linkedin_url")} label="LinkedIn" error={errors.linkedin_url}>
-          <input id={id("linkedin_url")} name="linkedin_url" defaultValue={mentor?.linkedin_url ?? ""} inputMode="url" placeholder="https://linkedin.com/in/…" className={cn(fieldClass, "font-mono text-xs")} />
+          <input id={id("linkedin_url")} name="linkedin_url" defaultValue={base?.linkedin_url ?? ""} inputMode="url" placeholder="https://linkedin.com/in/…" className={cn(fieldClass, "font-mono text-xs")} />
         </Field>
       </div>
 

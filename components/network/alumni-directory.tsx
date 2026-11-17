@@ -8,7 +8,7 @@ import { cn, initials } from "@/lib/utils";
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
-function AlumnusCard({ alumnus, mentorRequestUrl }: { alumnus: Alumnus; mentorRequestUrl: string }) {
+function AlumnusCard({ alumnus }: { alumnus: Alumnus }) {
   return (
     <article className="flex h-full flex-col rounded-2xl border border-border bg-card p-5 transition-colors hover:border-foreground/15">
       <div className="flex items-start gap-4">
@@ -20,30 +20,25 @@ function AlumnusCard({ alumnus, mentorRequestUrl }: { alumnus: Alumnus; mentorRe
           </span>
         )}
         <div className="min-w-0 flex-1">
-          <div className="flex items-start justify-between gap-2">
-            <h3 className="font-semibold leading-snug text-foreground">{alumnus.name}</h3>
-            {alumnus.sample && (
-              <span className="shrink-0 rounded-full border border-dashed border-amber-500/60 bg-amber-500/10 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-amber-700 dark:text-amber-300">
-                Örnek
-              </span>
-            )}
-          </div>
-          <p className="mt-0.5 text-sm text-muted-foreground">{alumnus.role}</p>
-          <p className="text-sm font-medium text-foreground">{alumnus.company}</p>
+          <h3 className="font-semibold leading-snug text-foreground">{alumnus.name}</h3>
+          {alumnus.role && <p className="mt-0.5 text-sm text-muted-foreground">{alumnus.role}</p>}
+          {alumnus.company && <p className="text-sm font-medium text-foreground">{alumnus.company}</p>}
         </div>
       </div>
 
       <div className="mt-4 flex flex-wrap gap-1.5">
         <span className="rounded-full border border-border bg-muted/60 px-2.5 py-0.5 text-xs text-foreground">{alumnus.sector}</span>
-        <span className="rounded-full border border-border px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">{alumnus.gradYear} mezunu</span>
+        <span className="rounded-full border border-border px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+          {alumnus.gradYear} {alumnus.degree && alumnus.degree !== "Lisans" ? `${alumnus.degree.toLocaleLowerCase("tr")} ` : ""}mezunu
+        </span>
         {alumnus.mentor && (
           <span className="rounded-full border border-emerald-600/25 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-medium text-emerald-700 dark:text-emerald-300">
-            Mentorluğa açık
+            Mentör
           </span>
         )}
       </div>
 
-      {(alumnus.linkedin || alumnus.mentor) && (
+      {(alumnus.linkedin || alumnus.mentorHref) && (
         <div className="mt-auto flex flex-wrap items-center gap-2 pt-5">
           {alumnus.linkedin && (
             <a
@@ -57,13 +52,13 @@ function AlumnusCard({ alumnus, mentorRequestUrl }: { alumnus: Alumnus; mentorRe
               <span className="sr-only">— {alumnus.name} (yeni sekmede açılır)</span>
             </a>
           )}
-          {alumnus.mentor && (
+          {alumnus.mentorHref && (
             <a
-              href={mentorRequestUrl}
+              href={alumnus.mentorHref}
               className={cn("inline-flex h-9 items-center gap-2 rounded-full bg-brand-accent px-3.5 text-sm font-medium text-brand-accent-foreground transition-colors hover:bg-brand-mid dark:hover:bg-brand-light", focusRing)}
             >
               <MessageCircle className="h-4 w-4" />
-              Mentorluk iste
+              Mentörlük iste
               <span className="sr-only">— {alumnus.name}</span>
             </a>
           )}
@@ -73,8 +68,8 @@ function AlumnusCard({ alumnus, mentorRequestUrl }: { alumnus: Alumnus; mentorRe
   );
 }
 
-/** Mezun rehberi: arama, sektör filtresi ve "mentorluğa açık" süzgeci. */
-export function AlumniDirectory({ alumni, mentorRequestUrl }: { alumni: Alumnus[]; mentorRequestUrl: string }) {
+/** Mezun rehberi: arama, sektör filtresi ve "mentör" süzgeci. */
+export function AlumniDirectory({ alumni }: { alumni: Alumnus[] }) {
   const [query, setQuery] = useState("");
   const [sector, setSector] = useState<string | null>(null);
   const [mentorOnly, setMentorOnly] = useState(false);
@@ -87,7 +82,7 @@ export function AlumniDirectory({ alumni, mentorRequestUrl }: { alumni: Alumnus[
       (alumnus) =>
         (!sector || alumnus.sector === sector) &&
         (!mentorOnly || alumnus.mentor) &&
-        (!q || `${alumnus.name} ${alumnus.company} ${alumnus.role}`.toLocaleLowerCase("tr").includes(q)),
+        (!q || `${alumnus.name} ${alumnus.company ?? ""} ${alumnus.role ?? ""}`.toLocaleLowerCase("tr").includes(q)),
     );
   }, [alumni, query, sector, mentorOnly]);
 
@@ -113,7 +108,7 @@ export function AlumniDirectory({ alumni, mentorRequestUrl }: { alumni: Alumnus[
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" aria-pressed={mentorOnly} onClick={() => setMentorOnly((value) => !value)} className={chip(mentorOnly)}>
-            Mentorluğa açık
+            Mentörler
           </button>
           <label className="relative block">
             <span className="sr-only">Mezun ara</span>
@@ -136,8 +131,8 @@ export function AlumniDirectory({ alumni, mentorRequestUrl }: { alumni: Alumnus[
       {visible.length > 0 ? (
         <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {visible.map((alumnus) => (
-            <li key={alumnus.name}>
-              <AlumnusCard alumnus={alumnus} mentorRequestUrl={mentorRequestUrl} />
+            <li key={alumnus.id}>
+              <AlumnusCard alumnus={alumnus} />
             </li>
           ))}
         </ul>

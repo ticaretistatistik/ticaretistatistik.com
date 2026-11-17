@@ -9,9 +9,13 @@ import { FormShell, Notice, primaryButton } from "../form-shell";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Mentör ol", robots: { index: false } };
 
-export default async function BecomeMentorPage() {
+export default async function BecomeMentorPage({ searchParams }: { searchParams: { mezun?: string } }) {
   const { user, profile } = await requireSession("/mentorluk/mentor-ol");
-  const { data: mentor } = await createClient().from("mentors").select("status").eq("profile_id", user.id).maybeSingle();
+  const supabase = createClient();
+  const [{ data: mentor }, { data: alumnus }] = await Promise.all([
+    supabase.from("mentors").select("status").eq("profile_id", user.id).maybeSingle(),
+    supabase.from("alumni").select("full_name, job_title, company, sector, grad_year, linkedin_url").eq("profile_id", user.id).maybeSingle(),
+  ]);
 
   return (
     <FormShell
@@ -31,7 +35,14 @@ export default async function BecomeMentorPage() {
           Zaten bir mentör kaydın var.
         </Notice>
       ) : (
-        <MentorForm mode="apply" defaultName={profile?.full_name ?? ""} />
+        <>
+          {searchParams.mezun && (
+            <p role="status" className="mb-6 rounded-xl border border-emerald-600/25 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-800 dark:text-emerald-200">
+              Mezun profilin alındı. Mentör başvurun için bilgilerini aşağıya aktardık; destek verebileceğin konuları ve kısa tanıtımını ekle.
+            </p>
+          )}
+          <MentorForm mode="apply" defaultName={profile?.full_name ?? ""} prefill={alumnus ? { ...alumnus, is_alumni: true } : undefined} />
+        </>
       )}
     </FormShell>
   );

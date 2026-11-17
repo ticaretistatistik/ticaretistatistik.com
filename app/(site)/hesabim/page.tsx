@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AlertCircle, ArrowRight, Check, CheckCircle2, Linkedin, LayoutDashboard, Mail, UserPlus } from "lucide-react";
+import { AlertCircle, ArrowRight, Check, CheckCircle2, GraduationCap, Linkedin, LayoutDashboard, Mail, UserPlus } from "lucide-react";
 import { cancelMentorshipRequest } from "@/app/(site)/mentorluk/actions";
 import { UserAvatar } from "@/components/admin/user-avatar";
 import { ConfirmButton } from "@/components/mentorship/confirm-button";
 import { MeetingInfo, Pill, TopicChips, shortDate } from "@/components/mentorship/parts";
 import { requireSession } from "@/lib/auth";
 import { MENTOR_STATUS, REQUEST_STATUS, mentorHeadline, type MentorshipStatus } from "@/lib/mentorship";
+import { ALUMNI_STATUS } from "@/lib/network";
 import { getPublicMentors } from "@/lib/mentorship-data";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
@@ -19,6 +20,8 @@ const FLASH: Record<string, { ok: boolean; text: string }> = {
   "mentor=alindi": { ok: true, text: "Mentör başvurun alındı. Topluluk yönetimi inceledikten sonra mentör panelin açılacak." },
   "geri-cekildi=1": { ok: true, text: "Başvurun geri çekildi." },
   "hata=geri-cekilemedi": { ok: false, text: "Başvuru geri çekilemedi; durumu değişmiş olabilir." },
+  "mezun=alindi": { ok: true, text: "Mezun profilin alındı. Topluluk yönetimi onayladıktan sonra rehberde görünecek." },
+  "mezun=silindi": { ok: true, text: "Mezun kaydın silindi; rehberden kaldırıldı." },
 };
 
 const STEPS = ["Başvuru alındı", "Eşleştirme", "Mentör onayı", "Görüşmeler"];
@@ -30,12 +33,13 @@ const button =
 export default async function AccountPage({ searchParams }: { searchParams: Record<string, string | undefined> }) {
   const { user, profile } = await requireSession("/hesabim");
   const supabase = createClient();
-  const [{ data: requests }, { data: mentor }, { data: contacts }, { data: assigned }, publicMentors] = await Promise.all([
+  const [{ data: requests }, { data: mentor }, { data: contacts }, { data: assigned }, publicMentors, { data: alumnus }] = await Promise.all([
     supabase.from("mentorship_requests").select("*").eq("student_id", user.id).order("created_at", { ascending: false }),
     supabase.from("mentors").select("status, review_note").eq("profile_id", user.id).maybeSingle(),
     supabase.rpc("mentorship_contacts"),
     supabase.rpc("my_assigned_mentors"),
     getPublicMentors(),
+    supabase.from("alumni").select("status, listed").eq("profile_id", user.id).maybeSingle(),
   ]);
 
   const flash = Object.entries(searchParams)
@@ -242,6 +246,42 @@ export default async function AccountPage({ searchParams }: { searchParams: Reco
               <Link href="/mentorluk/mentor-ol" className={cn(button, "border border-border bg-background text-foreground hover:bg-muted")}>
                 <UserPlus className="h-4 w-4" />
                 Mentör ol
+              </Link>
+            </>
+          )}
+        </div>
+      </section>
+
+      {/* Mezun ağı */}
+      <section aria-labelledby="mezun-agi" className="mt-12">
+        <h2 id="mezun-agi" className="font-semibold text-foreground">
+          Mezun ağı
+        </h2>
+        <div className="mt-4 flex flex-col items-start gap-4 rounded-3xl border border-border bg-card p-6 sm:flex-row sm:items-center sm:justify-between md:p-8">
+          {alumnus ? (
+            <>
+              <div>
+                <Pill tone={ALUMNI_STATUS[alumnus.status].tone}>{ALUMNI_STATUS[alumnus.status].label}</Pill>
+                <p className="mt-3 max-w-md text-sm leading-relaxed text-muted-foreground">
+                  {alumnus.status === "approved"
+                    ? alumnus.listed
+                      ? "Profilin mezun rehberinde görünüyor."
+                      : "Profilin onaylı ama rehberde gizli."
+                    : alumnus.status === "pending"
+                      ? "Profilin onay bekliyor."
+                      : "Profilin şu an rehberde değil."}
+                </p>
+              </div>
+              <Link href="/mezun-agi/katil" className={cn(button, "border border-border bg-background text-foreground hover:bg-muted")}>
+                Profilimi düzenle
+              </Link>
+            </>
+          ) : (
+            <>
+              <p className="max-w-md text-sm leading-relaxed text-muted-foreground">Mezunsan rehbere katıl; öğrenciler ve diğer mezunlar seni bulabilsin.</p>
+              <Link href="/mezun-agi/katil" className={cn(button, "border border-border bg-background text-foreground hover:bg-muted")}>
+                <GraduationCap className="h-4 w-4" />
+                Ağa katıl
               </Link>
             </>
           )}

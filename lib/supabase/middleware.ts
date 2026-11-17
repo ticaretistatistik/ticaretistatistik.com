@@ -3,7 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import type { Database } from "./database.types";
 
 /** Oturum gerektiren sayfalar (yönetim paneli ve mentörlük hesap sayfaları). */
-const PROTECTED = [/^\/yonetim(\/|$)/, /^\/hesabim(\/|$)/, /^\/mentor(\/|$)/, /^\/mentorluk\/(basvuru|mentor-ol)(\/|$)/];
+const PROTECTED = [/^\/yonetim(\/|$)/, /^\/hesabim(\/|$)/, /^\/mentor(\/|$)/, /^\/mentorluk\/(basvuru|mentor-ol)(\/|$)/, /^\/mezun-agi\/katil(\/|$)/];
 
 /**
  * Oturum çerezlerini yeniler ve korunan sayfalara oturumsuz girişi /giris'e yönlendirir.

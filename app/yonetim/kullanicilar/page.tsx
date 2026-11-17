@@ -38,12 +38,14 @@ export default async function UsersPage({
   if (!session) return null;
 
   const supabase = createClient();
-  const [{ data: profiles }, { data: usersData }, { data: mentorRows }, { data: requestRows }] = await Promise.all([
+  const [{ data: profiles }, { data: usersData }, { data: mentorRows }, { data: requestRows }, { data: alumniRows }] = await Promise.all([
     supabase.from("profiles").select("id, full_name, avatar_url, role, created_at").order("created_at"),
     createAdminClient().auth.admin.listUsers({ perPage: 1000 }),
     supabase.from("mentors").select("profile_id, status"),
     supabase.from("mentorship_requests").select("student_id"),
+    supabase.from("alumni").select("profile_id"),
   ]);
+  const alumniIds = new Set((alumniRows ?? []).map((row) => row.profile_id));
   const mentorStatus = new Map((mentorRows ?? []).map((row) => [row.profile_id, row.status]));
   const students = new Set((requestRows ?? []).map((row) => row.student_id));
   // Panel ekibi (rolü olanlar) ile mentörlük için giriş yapan hesaplar ayrı listelenir
@@ -98,7 +100,7 @@ export default async function UsersPage({
       <nav aria-label="Hesap grubu" className="mt-8 flex flex-wrap gap-2">
         {[
           { key: "ekip", label: "Panel ekibi", count: teamCount },
-          { key: "diger", label: "Mentörlük hesapları", count: otherCount },
+          { key: "diger", label: "Mentörlük ve mezun hesapları", count: otherCount },
         ].map((item) => (
           <a
             key={item.key}
@@ -117,7 +119,7 @@ export default async function UsersPage({
       </nav>
       {group === "diger" && (
         <p className="mt-3 text-sm text-muted-foreground">
-          Mentörlük programı için Google ile giriş yapan öğrenci ve mentörler. Panel rolleri yoktur; mentörlük işlemleri Mentörlük sayfasından yönetilir.
+          Mentörlük ya da mezun ağı için Google ile giriş yapan öğrenci, mentör ve mezunlar. Panel rolleri yoktur; işlemleri Mentörlük ve Mezun ağı sayfalarından yönetilir.
         </p>
       )}
 
@@ -138,6 +140,9 @@ export default async function UsersPage({
                       <span className="ml-2 rounded-full border border-brand-accent/30 bg-brand-accent/10 px-2 py-px align-middle text-[11px] font-medium text-brand-accent">
                         {mentorStatus.get(profile.id) === "approved" ? "Mentör" : "Mentör başvurusu"}
                       </span>
+                    )}
+                    {alumniIds.has(profile.id) && (
+                      <span className="ml-2 rounded-full border border-border px-2 py-px align-middle text-[11px] font-medium text-muted-foreground">Mezun</span>
                     )}
                     {students.has(profile.id) && (
                       <span className="ml-2 rounded-full border border-border px-2 py-px align-middle text-[11px] font-medium text-muted-foreground">Öğrenci</span>
