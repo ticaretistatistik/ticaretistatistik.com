@@ -92,7 +92,8 @@
   .animate-fade-up,
   .animate-bar-grow,
   .animate-draw,
-  .animate-float {
+  .animate-float,
+  .animate-fade-in {
     animation: none !important;
   }
 }

@@ -52,6 +52,9 @@ const config: Config = {
           from: { strokeDashoffset: "1" },
           to: { strokeDashoffset: "0" },
         },
+        "fade-in": {
+          from: { opacity: "0" },
+        },
         float: {
           "0%, 100%": { transform: "translateY(0)" },
           "50%": { transform: "translateY(-6px)" },
@@ -63,6 +66,7 @@ const config: Config = {
         "bar-grow": "bar-grow 0.9s cubic-bezier(0.22, 1, 0.36, 1) both",
         draw: "draw 1.8s cubic-bezier(0.65, 0, 0.35, 1) both",
         float: "float 6s ease-in-out infinite",
+        "fade-in": "fade-in 0.9s ease-out both",
       },
       typography: (theme: any) => ({
         DEFAULT: {

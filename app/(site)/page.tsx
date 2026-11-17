@@ -112,6 +112,15 @@ function DistributionFigure() {
     return `${xOf(z).toFixed(1)},${(baseline - pdf(z) * maxBar).toFixed(1)}`;
   }).join(" ");
 
+  // %95 bölgesi: ±1,96σ arasında eğrinin altında kalan alan
+  const CI_Z = 1.96;
+  const areaTop = Array.from({ length: 41 }, (_, i) => {
+    const z = -CI_Z + (i / 40) * CI_Z * 2;
+    return `${xOf(z).toFixed(1)},${(baseline - pdf(z) * maxBar).toFixed(1)}`;
+  });
+  const area = `M${xOf(-CI_Z).toFixed(1)},${baseline} L${areaTop.join(" L")} L${xOf(CI_Z).toFixed(1)},${baseline} Z`;
+  const ciEdgeY = baseline - pdf(CI_Z) * maxBar;
+
   const ticks = [
     { z: -2, label: "−2σ" },
     { z: -1, label: "−σ" },
@@ -127,13 +136,13 @@ function DistributionFigure() {
       aria-label="Normal dağılıma uyan bir örneklemin histogramı ve üzerine çizilmiş çan eğrisi"
       className="h-auto w-full text-foreground"
     >
-      <rect
-        x={xOf(-1.96)}
-        y={baseline - maxBar - 6}
-        width={xOf(1.96) - xOf(-1.96)}
-        height={maxBar + 6}
-        className="fill-brand-tint/[0.22] dark:fill-brand-tint/[0.06]"
-      />
+      <defs>
+        <linearGradient id="ci-area" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" className="[stop-color:hsl(var(--brand-tint))] [stop-opacity:0.55] dark:[stop-opacity:0.28]" />
+          <stop offset="100%" className="[stop-color:hsl(var(--brand-tint))] [stop-opacity:0.12] dark:[stop-opacity:0.04]" />
+        </linearGradient>
+      </defs>
+      <path d={area} fill="url(#ci-area)" className="animate-fade-in [animation-delay:1100ms]" />
       {bars.map((bar) => (
         <rect
           key={bar.x}
@@ -159,6 +168,19 @@ function DistributionFigure() {
         strokeLinejoin="round"
         className="animate-draw [animation-delay:700ms]"
       />
+      {[-CI_Z, CI_Z].map((z) => (
+        <line
+          key={z}
+          x1={xOf(z)}
+          x2={xOf(z)}
+          y1={baseline}
+          y2={ciEdgeY - 10}
+          stroke="currentColor"
+          strokeWidth="1"
+          strokeDasharray="3 3"
+          className="animate-fade-in opacity-40 [animation-delay:1100ms]"
+        />
+      ))}
       <line x1="0" x2={width} y1={baseline} y2={baseline} stroke="currentColor" strokeWidth="1" />
       {ticks.map((tick) => (
         <g key={tick.label}>
@@ -407,7 +429,7 @@ export default async function Home() {
               </div>
               <DistributionFigure />
               <figcaption className="mt-4 border-t border-border pt-4 text-xs leading-relaxed text-muted-foreground">
-                Histogram ve normal dağılım eğrisi. Vurgulu çubuk: mod. Gölgeli alan: verinin ~%95&apos;i.
+                Histogram ve normal dağılım eğrisi. Vurgulu çubuk: mod. Gölgeli alan: eğrinin altındaki alanın ~%95&apos;i.
               </figcaption>
             </figure>
 
