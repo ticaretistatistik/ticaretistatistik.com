@@ -97,7 +97,7 @@ export const teamMembers: TeamMember[] = [
     name: "Tuana Uzunlar",
     role: "Sponsorluk ve Organizasyon Birimi Başkan Yardımcısı",
     bio: "Sponsor ve paydaşlarla iletişim süreçlerine destek olur. Etkinliklerin organizasyon ve lojistik planlamasında birim başkanıyla birlikte çalışır.",
-    image: null,
+    image: "/static/img/team/TuanaUzunlar.jpg",
     linkedin: null,
     github: null,
     medium: null,
