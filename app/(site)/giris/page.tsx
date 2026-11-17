@@ -11,7 +11,10 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 const ERRORS: Record<string, string> = {
-  baglanti: "Giriş bağlantısı geçersiz ya da süresi dolmuş. Yeni bir bağlantı isteyin.",
+  baglanti: "Giriş tamamlanamadı. Lütfen tekrar dene.",
+  iptal: "Google ile giriş iptal edildi.",
+  google: "Google ile giriş yapılamadı. Lütfen tekrar dene.",
+  "google-kapali": "Google ile giriş henüz etkinleştirilmedi.",
 };
 
 export default async function LoginPage({ searchParams }: { searchParams: { next?: string; hata?: string } }) {
@@ -29,9 +32,9 @@ export default async function LoginPage({ searchParams }: { searchParams: { next
         <img src="/img/logo-beyaz.png" alt="" width={602} height={273} className="hidden h-10 w-auto dark:block" />
         <h1 className="mt-8 font-serif text-3xl font-normal text-foreground">Yönetim paneli</h1>
         <p className="mb-8 mt-2 text-sm leading-relaxed text-muted-foreground">
-          Blog yazılarını ve site içeriğini yönetmek için giriş yap. Panel erişimi yöneticiler tarafından verilir.
+          Blog yazılarını ve site içeriğini yönetmek için Google hesabınla giriş yap. Panel erişimi yöneticiler tarafından verilir.
         </p>
-        <LoginForm next={next} initialError={searchParams.hata ? ERRORS[searchParams.hata] : undefined} />
+        <LoginForm next={next} error={searchParams.hata ? ERRORS[searchParams.hata] : undefined} />
       </div>
     </section>
   );

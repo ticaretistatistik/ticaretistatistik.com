@@ -1,16 +1,10 @@
 "use server";
 
 import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { safeNextPath } from "@/lib/auth";
+import { publicSupabaseEnv } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
-
-export interface LoginState {
-  status: "idle" | "sent" | "error";
-  message?: string;
-  email?: string;
-}
-
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function siteOrigin() {
   const h = headers();
@@ -21,31 +15,36 @@ function siteOrigin() {
   return `${proto}://${host}`;
 }
 
-/** E-postaya tek kullanımlık giriş bağlantısı gönderir. */
-export async function sendMagicLink(_prev: LoginState, formData: FormData): Promise<LoginState> {
-  const email = String(formData.get("email") ?? "").trim().toLowerCase();
-  const next = safeNextPath(String(formData.get("next") ?? ""));
-
-  if (!EMAIL_PATTERN.test(email)) {
-    return { status: "error", message: "Geçerli bir e-posta adresi yazın.", email };
+/** Supabase'de bir giriş sağlayıcısının (ör. Google) açık olup olmadığını döndürür. */
+async function isProviderEnabled(provider: string) {
+  try {
+    const { url, publishableKey } = publicSupabaseEnv();
+    const response = await fetch(`${url}/auth/v1/settings`, { headers: { apikey: publishableKey }, next: { revalidate: 60 } });
+    if (!response.ok) return false;
+    const settings = (await response.json()) as { external?: Record<string, boolean> };
+    return Boolean(settings.external?.[provider]);
+  } catch {
+    return false;
   }
+}
+
+/** Google hesabıyla giriş: Google'ın onay ekranına yönlendirir, dönüş /auth/callback'e gelir. */
+export async function signInWithGoogle(formData: FormData) {
+  const next = safeNextPath(String(formData.get("next") ?? ""));
+  const back = (hata: string) => `/giris?hata=${hata}&next=${encodeURIComponent(next)}`;
+
+  // Sağlayıcı kapalıyken kullanıcıyı Supabase'in ham hata sayfasına göndermemek için
+  if (!(await isProviderEnabled("google"))) redirect(back("google-kapali"));
 
   const supabase = createClient();
-  const { error } = await supabase.auth.signInWithOtp({
-    email,
-    options: { emailRedirectTo: `${siteOrigin()}/auth/callback?next=${encodeURIComponent(next)}` },
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: {
+      redirectTo: `${siteOrigin()}/auth/callback?next=${encodeURIComponent(next)}`,
+      // Birden fazla Google hesabı açıksa hangisiyle girileceğini sor
+      queryParams: { prompt: "select_account" },
+    },
   });
-
-  if (error) {
-    const rateLimited = error.status === 429 || /seconds|rate limit/i.test(error.message);
-    return {
-      status: "error",
-      email,
-      message: rateLimited
-        ? "Çok sık deneme yapıldı. Bir süre bekleyip tekrar deneyin."
-        : "Bağlantı gönderilemedi. Lütfen biraz sonra tekrar deneyin.",
-    };
-  }
-
-  return { status: "sent", email };
+  if (error || !data.url) redirect(back("google"));
+  redirect(data.url);
 }

@@ -89,7 +89,7 @@ npm run start    # Derlenmiş production çıktısını yerelde sunar
 Blog yazıları, dokümanlar ve arşiv verileri artık `content/` klasörü altından yönetilmektedir.
 
 ### Yeni Blog Yazısı Ekleme
-Blog yazıları artık veritabanında tutulur ve **yönetim panelinden** yazılır: `/giris` adresinden e-postanla giriş yap, `/yonetim/yazilar` → **Yeni yazı**. Ayrıntılar için [Yönetim Paneli](#yönetim-paneli) bölümüne bakın. (`blog/` klasöründeki eski MDX yazıları `npm run blog:import` ile veritabanına aktarıldı; bu klasör artık sitede kullanılmıyor.)
+Blog yazıları artık veritabanında tutulur ve **yönetim panelinden** yazılır: `/giris` adresinden Google hesabınla giriş yap, `/yonetim/yazilar` → **Yeni yazı**. Ayrıntılar için [Yönetim Paneli](#yönetim-paneli) bölümüne bakın. (`blog/` klasöründeki eski MDX yazıları `npm run blog:import` ile veritabanına aktarıldı; bu klasör artık sitede kullanılmıyor.)
 
 ### Proje veya Anket Ekleme (Veri ve Gelişim Birimi)
 
@@ -132,7 +132,7 @@ npm run db:check             # bağlantıyı ve erişim kurallarını (RLS) doğ
 
 ## Yönetim Paneli
 
-`/yonetim` altındaki panelde blog yazıları yazılır, önizlenir ve yayınlanır. Giriş şifresizdir: `/giris` sayfasına e-posta yazılır, gelen bağlantıya tıklanır.
+`/yonetim` altındaki panelde blog yazıları yazılır, önizlenir ve yayınlanır. Giriş yalnızca **Google hesabıyla** yapılır (`/giris`); ad ve profil fotoğrafı Google'dan alınır.
 
 | Rol | Yetki |
 | --- | --- |
@@ -144,7 +144,11 @@ npm run db:check             # bağlantıyı ve erişim kurallarını (RLS) doğ
 - **Komut satırından rol verme:** `npm run role -- ad@ornek.com admin` (`admin`, `editor`, `author` veya `yok`). İlk yöneticiyi atamak için de bu kullanılır.
 - **Yazı içeriği** Markdown'dır (başlık, liste, tablo, kod bloğu, görsel). Ham HTML gösterilmez. Görseller (PNG/JPG/WebP/GIF, en fazla 10 MB) Supabase Storage'daki `media` kovasına yüklenir.
 - Yayınlanan, güncellenen ya da silinen yazılar blog sayfalarında, ana sayfada ve site aramasında hemen yenilenir.
-- **Supabase ayarı (bir kez):** Authentication → URL Configuration altında *Site URL* olarak canlı alan adını, *Redirect URLs* listesine `http://localhost:3000/**` ve canlı alan adını (`https://<alan-adı>/**`) ekleyin.
+- **Google girişi kurulumu (bir kez):**
+  1. [Google Cloud Console](https://console.cloud.google.com/) → *Google Auth Platform*: uygulama adı ve destek e-postasıyla onay ekranını oluşturun, kitleyi **Harici (External)** seçip uygulamayı **yayına alın** (yalnızca e-posta/profil izni istendiği için Google incelemesi gerekmez).
+  2. *Clients* → **Web application** türünde istemci oluşturun; *Authorized redirect URIs* alanına `https://<supabase-proje-ref>.supabase.co/auth/v1/callback` yazın.
+  3. Supabase → Authentication → **Sign In / Providers** → Google: etkinleştirin, Client ID ve Client Secret'ı yapıştırın. Aynı sayfada **Email** sağlayıcısını kapatın (site e-postayla giriş kullanmıyor).
+  4. Supabase → Authentication → **URL Configuration**: *Site URL* olarak canlı alan adını, *Redirect URLs* listesine `http://localhost:3000/**` ve `https://<alan-adı>/**` ekleyin.
 
 ## Tasarım Sistemi
 

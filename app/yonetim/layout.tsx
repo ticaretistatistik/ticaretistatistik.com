@@ -5,6 +5,7 @@ import { ArrowUpRight, LogOut, ShieldAlert } from "lucide-react";
 import { PanelNav } from "@/components/admin/panel-nav";
 import { CopyButton } from "@/components/brand/copy-button";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { UserAvatar } from "@/components/admin/user-avatar";
 import { ROLE_LABEL, requireSession } from "@/lib/auth";
 import { signOut } from "./actions";
 
@@ -39,9 +40,12 @@ export default async function PanelLayout({ children }: { children: ReactNode })
               <ArrowUpRight className="h-3.5 w-3.5" />
             </Link>
             <ThemeToggle />
-            <div className="hidden text-right leading-tight lg:block">
-              <p className="max-w-[14rem] truncate text-xs font-medium text-foreground">{user.email}</p>
-              <p className="text-[11px] text-muted-foreground">{role ? ROLE_LABEL[role] : "Rol yok"}</p>
+            <div className="ml-1 flex items-center gap-2.5">
+              <div className="hidden text-right leading-tight lg:block">
+                <p className="max-w-[14rem] truncate text-xs font-medium text-foreground">{profile?.full_name || user.email}</p>
+                <p className="text-[11px] text-muted-foreground">{role ? ROLE_LABEL[role] : "Rol yok"}</p>
+              </div>
+              <UserAvatar name={profile?.full_name || user.email || "?"} src={profile?.avatar_url} />
             </div>
             <form action={signOut}>
               <button

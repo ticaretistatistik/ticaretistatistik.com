@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { AlertCircle, CheckCircle2 } from "lucide-react";
+import { UserAvatar } from "@/components/admin/user-avatar";
 import { ROLE_LABEL, requireRole, type AppRole } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -28,7 +29,7 @@ export default async function UsersPage({ searchParams }: { searchParams: { kayd
   if (!session) return null;
 
   const [{ data: profiles }, { data: usersData }] = await Promise.all([
-    createClient().from("profiles").select("id, full_name, role, created_at").order("created_at"),
+    createClient().from("profiles").select("id, full_name, avatar_url, role, created_at").order("created_at"),
     createAdminClient().auth.admin.listUsers({ perPage: 200 }),
   ]);
   const emails = new Map((usersData?.users ?? []).map((user) => [user.id, { email: user.email, lastSignIn: user.last_sign_in_at }]));
@@ -72,6 +73,7 @@ export default async function UsersPage({ searchParams }: { searchParams: { kayd
             const isSelf = profile.id === session.user.id;
             return (
               <li key={profile.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center md:px-6">
+                <UserAvatar name={profile.full_name || info?.email || "?"} src={profile.avatar_url} size="lg" className="hidden sm:flex" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold text-foreground">
                     {profile.full_name || info?.email || "İsimsiz kullanıcı"}

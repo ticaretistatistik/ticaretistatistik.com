@@ -1,85 +1,52 @@
 "use client";
 
-import { useFormState, useFormStatus } from "react-dom";
-import { ArrowRight, Loader2, Mail, MailCheck } from "lucide-react";
-import { sendMagicLink, type LoginState } from "@/app/(site)/giris/actions";
-import { cn } from "@/lib/utils";
+import { useFormStatus } from "react-dom";
+import { AlertCircle, Loader2 } from "lucide-react";
+import { signInWithGoogle } from "@/app/(site)/giris/actions";
 
-function SubmitButton() {
+function GoogleLogo({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 48 48" aria-hidden="true" className={className}>
+      <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z" />
+      <path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z" />
+      <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z" />
+      <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z" />
+    </svg>
+  );
+}
+
+function GoogleButton() {
   const { pending } = useFormStatus();
   return (
     <button
       type="submit"
       disabled={pending}
-      className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-brand-accent px-6 text-sm font-semibold text-brand-accent-foreground transition-colors hover:bg-brand-mid disabled:opacity-60 dark:hover:bg-brand-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+      className="inline-flex h-12 w-full items-center justify-center gap-3 rounded-full bg-brand-accent px-6 text-sm font-semibold text-brand-accent-foreground transition-colors hover:bg-brand-mid disabled:opacity-70 dark:hover:bg-brand-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-2 focus-visible:ring-offset-card"
     >
-      {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />}
-      {pending ? "Gönderiliyor…" : "Giriş bağlantısı gönder"}
+      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white">
+        {pending ? <Loader2 className="h-4 w-4 animate-spin text-brand-navy" /> : <GoogleLogo className="h-[18px] w-[18px]" />}
+      </span>
+      {pending ? "Google'a yönlendiriliyor…" : "Google ile devam et"}
     </button>
   );
 }
 
-export function LoginForm({ next, initialError }: { next: string; initialError?: string }) {
-  const [state, action] = useFormState<LoginState, FormData>(sendMagicLink, {
-    status: initialError ? "error" : "idle",
-    message: initialError,
-  });
-
-  if (state.status === "sent") {
-    return (
-      <div role="status" className="text-center">
-        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-          <MailCheck className="h-7 w-7" />
-        </span>
-        <h2 className="mt-5 text-xl font-semibold text-foreground">E-postanı kontrol et</h2>
-        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-          <strong className="text-foreground">{state.email}</strong> adresine bir giriş bağlantısı gönderdik. Bağlantıyı bu
-          tarayıcıda açman gerekiyor.
-        </p>
-        <form action={action} className="mt-6">
-          <input type="hidden" name="email" value={state.email} />
-          <input type="hidden" name="next" value={next} />
-          <button type="submit" className="text-sm font-medium text-brand-accent underline-offset-4 hover:underline">
-            Bağlantı gelmedi mi? Tekrar gönder
-          </button>
-        </form>
-      </div>
-    );
-  }
-
+export function LoginForm({ next, error }: { next: string; error?: string }) {
   return (
-    <form action={action} className="space-y-4" noValidate>
-      <input type="hidden" name="next" value={next} />
-      <div>
-        <label htmlFor="email" className="text-sm font-medium text-foreground">
-          E-posta adresi
-        </label>
-        <input
-          id="email"
-          name="email"
-          type="email"
-          autoComplete="email"
-          required
-          defaultValue={state.email}
-          aria-invalid={state.status === "error" || undefined}
-          aria-describedby={state.status === "error" ? "giris-hata" : undefined}
-          placeholder="ad.soyad@ornek.com"
-          className={cn(
-            "mt-2 h-12 w-full rounded-xl border bg-background px-4 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-brand-accent",
-            state.status === "error" ? "border-rose-500" : "border-border",
-          )}
-        />
-      </div>
-      {state.status === "error" && state.message && (
-        <p id="giris-hata" role="alert" className="text-sm text-rose-600 dark:text-rose-400">
-          {state.message}
+    <div className="space-y-4">
+      {error && (
+        <p role="alert" className="flex items-start gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-700 dark:text-rose-300">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          {error}
         </p>
       )}
-      <SubmitButton />
-      <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
-        Şifre yok; her girişte e-postana tek kullanımlık bir bağlantı gelir
-        <ArrowRight className="h-3 w-3" />
+      <form action={signInWithGoogle}>
+        <input type="hidden" name="next" value={next} />
+        <GoogleButton />
+      </form>
+      <p className="text-center text-xs leading-relaxed text-muted-foreground">
+        Şifre yok; Google hesabınla giriş yaparsın. İlk girişten sonra bir yönetici sana rol verir.
       </p>
-    </form>
+    </div>
   );
 }

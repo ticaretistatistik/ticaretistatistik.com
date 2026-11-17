@@ -2,14 +2,18 @@ import { NextResponse, type NextRequest } from "next/server";
 import { safeNextPath } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
-/**
- * E-postadaki giriş bağlantısı (PKCE) buraya döner: ?code=… oturuma çevrilir.
- * Not: PKCE'de bağlantı, girişin istendiği tarayıcıda açılmalıdır.
- */
+/** Google girişi (PKCE) buraya döner: ?code=… oturuma çevrilir, kullanıcı `next` sayfasına gider. */
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl;
   const code = searchParams.get("code");
   const next = safeNextPath(searchParams.get("next"));
+
+  // Google ekranında "İptal" ya da sağlayıcı hatası
+  const providerError = searchParams.get("error");
+  if (providerError) {
+    const hata = providerError === "access_denied" ? "iptal" : "google";
+    return NextResponse.redirect(new URL(`/giris?hata=${hata}&next=${encodeURIComponent(next)}`, origin));
+  }
 
   if (code) {
     const supabase = createClient();
