@@ -160,3 +160,51 @@
     display: none;
   }
 }
+
+/* Yönetim paneli: Tiptap düzenleyici (içerik sitedeki yazı tipografisiyle aynı görünür) */
+.tiptap-content .is-empty::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+  color: hsl(var(--muted-foreground) / 0.75);
+}
+
+.tiptap-content img.ProseMirror-selectednode,
+.tiptap-content hr.ProseMirror-selectednode {
+  outline: 3px solid hsl(var(--brand-accent));
+  outline-offset: 3px;
+}
+
+/* Bağlantılı görsel: düzenleyicide küçük bir işaretle belirtilir */
+.tiptap-content img[data-href] {
+  box-shadow: 0 0 0 2px hsl(var(--background)), 0 0 0 4px hsl(var(--brand-accent) / 0.45);
+}
+
+.tiptap-content .tableWrapper {
+  overflow-x: auto;
+}
+
+.tiptap-content td,
+.tiptap-content th {
+  position: relative;
+  border: 1px solid hsl(var(--border));
+  vertical-align: top;
+}
+
+.tiptap-content td > p,
+.tiptap-content th > p {
+  margin: 0;
+}
+
+.tiptap-content .selectedCell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: hsl(var(--brand-accent) / 0.12);
+}
+
+.tiptap-content a {
+  cursor: text;
+}

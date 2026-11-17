@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import dynamic from "next/dynamic";
 import { useFormState, useFormStatus } from "react-dom";
-import { AlertCircle, CheckCircle2, Eye, ImagePlus, Loader2, PenLine, Send, Trash2, Upload, X } from "lucide-react";
+import { AlertCircle, CheckCircle2, Loader2, PenLine, Send, Trash2, Upload, X } from "lucide-react";
 import { deletePost, savePost, type SaveState } from "@/app/yonetim/actions";
-import { MarkdownPreview } from "@/components/markdown/markdown-preview";
 import { slugify } from "@/lib/slug";
 import type { Database } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/client";
@@ -22,6 +22,17 @@ const SAVED_MESSAGES: Record<string, string> = {
   review: "İncelemeye gönderildi.",
   publish: "Yayınlandı.",
 };
+
+// Tiptap yalnızca tarayıcıda çalışır; ayrı parça olarak yüklenir
+const RichEditor = dynamic(() => import("./editor/rich-editor").then((module) => module.RichEditor), {
+  ssr: false,
+  loading: () => (
+    <div className="flex min-h-[36rem] items-center justify-center rounded-2xl border border-border bg-card text-sm text-muted-foreground" aria-busy="true">
+      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+      Düzenleyici yükleniyor…
+    </div>
+  ),
+});
 
 const fieldClass =
   "w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-brand-accent focus:outline-none focus:ring-2 focus:ring-brand-accent/30";
@@ -91,15 +102,12 @@ export function PostEditor({ post, authors, role, savedIntent }: PostEditorProps
   const [description, setDescription] = useState(post?.description ?? "");
   const [content, setContent] = useState(post?.content ?? "");
   const [coverUrl, setCoverUrl] = useState(post?.cover_url ?? "");
-  const [tab, setTab] = useState<"yaz" | "onizle">("yaz");
-  const [uploading, setUploading] = useState<null | "content" | "cover">(null);
+  const [coverUploading, setCoverUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [dirty, setDirty] = useState(false);
   const [activeIntent, setActiveIntent] = useState<string | null>(null);
 
   const intentRef = useRef<HTMLInputElement>(null);
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const contentFileRef = useRef<HTMLInputElement>(null);
   const coverFileRef = useRef<HTMLInputElement>(null);
 
   const effectiveSlug = slugTouched ? slug : slugify(title);
@@ -123,40 +131,37 @@ export function PostEditor({ post, authors, role, savedIntent }: PostEditorProps
     setActiveIntent(intent);
   }
 
-  function insertAtCursor(text: string) {
-    const element = textareaRef.current;
-    const start = element?.selectionStart ?? content.length;
-    const end = element?.selectionEnd ?? start;
-    const next = `${content.slice(0, start)}${text}${content.slice(end)}`;
-    setContent(next);
-    setDirty(true);
-    requestAnimationFrame(() => {
-      element?.focus();
-      element?.setSelectionRange(start + text.length, start + text.length);
-    });
-  }
-
-  async function upload(file: File | undefined, target: "content" | "cover") {
-    if (!file) return;
+  /** Görseli Supabase Storage'a yükler ve herkese açık adresini döndürür. */
+  async function uploadImage(file: File): Promise<string | null> {
     setUploadError(null);
-    if (!IMAGE_TYPES.includes(file.type)) return setUploadError("Yalnızca PNG, JPG, WebP veya GIF yükleyebilirsin.");
-    if (file.size > MAX_IMAGE_BYTES) return setUploadError("Görsel en fazla 10 MB olabilir.");
-
-    setUploading(target);
+    if (!IMAGE_TYPES.includes(file.type)) {
+      setUploadError("Yalnızca PNG, JPG, WebP veya GIF yükleyebilirsin.");
+      return null;
+    }
+    if (file.size > MAX_IMAGE_BYTES) {
+      setUploadError("Görsel en fazla 10 MB olabilir.");
+      return null;
+    }
     const supabase = createClient();
     const base = slugify(file.name.replace(/\.[^.]+$/, "")) || "gorsel";
     const extension = file.name.split(".").pop()?.toLowerCase() ?? "png";
     const path = `blog/${effectiveSlug || "taslak"}/${Date.now()}-${base}.${extension}`;
     const { error } = await supabase.storage.from("media").upload(path, file, { contentType: file.type, upsert: false });
-    setUploading(null);
-    if (error) return setUploadError(`Görsel yüklenemedi: ${error.message}`);
+    if (error) {
+      setUploadError(`Görsel yüklenemedi: ${error.message}`);
+      return null;
+    }
+    return supabase.storage.from("media").getPublicUrl(path).data.publicUrl;
+  }
 
-    const url = supabase.storage.from("media").getPublicUrl(path).data.publicUrl;
-    if (target === "cover") {
+  async function uploadCover(file: File | undefined) {
+    if (!file) return;
+    setCoverUploading(true);
+    const url = await uploadImage(file);
+    setCoverUploading(false);
+    if (url) {
       setCoverUrl(url);
       setDirty(true);
-    } else {
-      insertAtCursor(`\n![${base.replace(/-/g, " ")}](${url})\n`);
     }
   }
 
@@ -166,6 +171,7 @@ export function PostEditor({ post, authors, role, savedIntent }: PostEditorProps
         <input type="hidden" name="id" value={post?.id ?? ""} />
         <input ref={intentRef} type="hidden" name="intent" defaultValue="draft" />
         <input type="hidden" name="cover_url" value={coverUrl} />
+        <input type="hidden" name="content" value={content} />
 
         {/* Ana sütun */}
         <div className="min-w-0 space-y-4">
@@ -178,6 +184,13 @@ export function PostEditor({ post, authors, role, savedIntent }: PostEditorProps
               name="title"
               value={title}
               onChange={(event) => setTitle(event.target.value)}
+              onKeyDown={(event) => {
+                // Enter formu göndermesin, metne geçsin
+                if (event.key === "Enter") {
+                  event.preventDefault();
+                  document.querySelector<HTMLElement>(".tiptap-content")?.focus();
+                }
+              }}
               placeholder="Yazının başlığı"
               maxLength={200}
               aria-invalid={Boolean(state.fieldErrors?.title) || undefined}
@@ -186,85 +199,23 @@ export function PostEditor({ post, authors, role, savedIntent }: PostEditorProps
             {state.fieldErrors?.title && <p className="mt-1 text-sm text-rose-600 dark:text-rose-400">{state.fieldErrors.title}</p>}
           </div>
 
-          <div className="overflow-hidden rounded-2xl border border-border bg-card">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-3 py-2">
-              <div role="tablist" aria-label="Düzenleyici görünümü" className="flex gap-1">
-                {(
-                  [
-                    { id: "yaz", label: "Yaz", icon: PenLine },
-                    { id: "onizle", label: "Önizle", icon: Eye },
-                  ] as const
-                ).map(({ id, label, icon: Icon }) => (
-                  <button
-                    key={id}
-                    type="button"
-                    role="tab"
-                    aria-selected={tab === id}
-                    onClick={() => setTab(id)}
-                    className={cn(
-                      "inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-sm font-medium transition-colors",
-                      tab === id ? "bg-muted text-foreground" : "text-muted-foreground hover:text-foreground",
-                    )}
-                  >
-                    <Icon className="h-3.5 w-3.5" />
-                    {label}
-                  </button>
-                ))}
-              </div>
-              <div className="flex items-center gap-2">
-                <input
-                  ref={contentFileRef}
-                  type="file"
-                  accept={IMAGE_TYPES.join(",")}
-                  className="sr-only"
-                  tabIndex={-1}
-                  onChange={(event) => {
-                    upload(event.target.files?.[0], "content");
-                    event.target.value = "";
-                  }}
-                />
-                <button
-                  type="button"
-                  onClick={() => contentFileRef.current?.click()}
-                  disabled={uploading !== null}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-full border border-border px-3 text-sm text-foreground hover:bg-muted disabled:opacity-60"
-                >
-                  {uploading === "content" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ImagePlus className="h-3.5 w-3.5" />}
-                  Görsel ekle
-                </button>
-              </div>
-            </div>
-
-            <label htmlFor="content" className="sr-only">
-              İçerik (Markdown)
-            </label>
-            <textarea
-              id="content"
-              ref={textareaRef}
-              name="content"
-              value={content}
-              onChange={(event) => setContent(event.target.value)}
-              placeholder={"## Ara başlık\n\nMetnini Markdown ile yaz: **kalın**, _italik_, [bağlantı](https://…), - liste, ```kod```"}
-              className={cn(
-                "block min-h-[32rem] w-full resize-y border-0 bg-transparent p-5 font-mono text-sm leading-relaxed text-foreground placeholder:text-muted-foreground/70 focus:outline-none",
-                tab !== "yaz" && "hidden",
-              )}
-            />
-            {tab === "onizle" && (
-              <div className="min-h-[32rem] p-5 md:p-8">
-                <MarkdownPreview content={content} />
-              </div>
-            )}
-          </div>
+          <RichEditor
+            initialMarkdown={post?.content ?? ""}
+            onChange={(markdown) => {
+              setContent(markdown);
+              setDirty(true);
+            }}
+            onUploadImage={uploadImage}
+          />
           {uploadError && (
             <p role="alert" className="flex items-center gap-2 text-sm text-rose-600 dark:text-rose-400">
               <AlertCircle className="h-4 w-4" />
               {uploadError}
             </p>
           )}
-          <p className="text-xs text-muted-foreground">
-            Markdown desteklenir: <code>## başlık</code>, <code>**kalın**</code>, <code>- liste</code>, <code>[bağlantı](url)</code>, tablo ve kod blokları. Ham
-            HTML gösterilmez.
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            Kısayollar: satır başında <code>##</code> başlık, <code>-</code> liste, <code>&gt;</code> alıntı, <code>```</code> kod bloğu; metni seçince biçim
+            menüsü açılır. İçerik Markdown olarak kaydedilir.
           </p>
         </div>
 
@@ -381,17 +332,17 @@ export function PostEditor({ post, authors, role, savedIntent }: PostEditorProps
               className="sr-only"
               tabIndex={-1}
               onChange={(event) => {
-                upload(event.target.files?.[0], "cover");
+                uploadCover(event.target.files?.[0]);
                 event.target.value = "";
               }}
             />
             <button
               type="button"
               onClick={() => coverFileRef.current?.click()}
-              disabled={uploading !== null}
+              disabled={coverUploading}
               className="mt-3 inline-flex h-9 w-full items-center justify-center gap-2 rounded-full border border-border text-sm text-foreground hover:bg-muted disabled:opacity-60"
             >
-              {uploading === "cover" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+              {coverUploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
               {coverUrl ? "Kapağı değiştir" : "Kapak yükle"}
             </button>
           </Card>
