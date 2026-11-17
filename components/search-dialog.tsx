@@ -2,13 +2,13 @@
 
 import * as React from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { ArrowRight, BookOpen, CornerDownLeft, FileText, Search, X } from "lucide-react";
+import { ArrowRight, BookOpen, CornerDownLeft, FileText, FolderKanban, Search, X } from "lucide-react";
 import MiniSearch from "minisearch";
-import { docs, blog } from "#site/content";
+import { docs, blog, projects } from "#site/content";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 
-type ItemType = "Doc" | "Blog";
+type ItemType = "Doc" | "Blog" | "Project";
 
 interface SearchItem {
   id: string;
@@ -18,7 +18,7 @@ interface SearchItem {
   type: ItemType;
 }
 
-const TYPE_LABEL: Record<ItemType, string> = { Doc: "Doküman", Blog: "Blog" };
+const TYPE_LABEL: Record<ItemType, string> = { Doc: "Doküman", Blog: "Blog", Project: "Proje" };
 
 const SECTION_LABEL: Record<string, string> = { python: "Python", r: "R", jasp: "JASP", spss: "SPSS", tableau: "Tableau" };
 
@@ -54,6 +54,16 @@ if (searchIndex.documentCount === 0) {
       permalink: post.permalink,
       type: "Blog" as const,
     })),
+    ...projects
+      .filter((project) => process.env.NODE_ENV === "development" || !project.draft)
+      .map((project) => ({
+        id: `proje-${project.slug}`,
+        title: project.title,
+        description: project.summary,
+        content: project.content || "",
+        permalink: project.permalink,
+        type: "Project" as const,
+      })),
   ]);
 }
 
@@ -194,7 +204,7 @@ export function SearchDialog() {
                 </p>
                 <div role="listbox" id={listId} aria-label="Arama sonuçları" className="flex flex-col gap-0.5">
                   {items.map((item, index) => {
-                    const Icon = item.type === "Blog" ? FileText : BookOpen;
+                    const Icon = item.type === "Blog" ? FileText : item.type === "Project" ? FolderKanban : BookOpen;
                     const selected = index === active;
                     return (
                       <button

@@ -1,0 +1,183 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowLeft, ArrowRight, ArrowUpRight, CalendarDays } from "lucide-react";
+import { MDXContent } from "@/components/mdx-content";
+import { AuthorStack, DraftPill, GeneratedCover, StatusPill, SurveyFacts, SurveyResults, TypePill } from "@/components/projects/project-parts";
+import { getAuthors } from "@/lib/authors";
+import { dateFormatter, getProject, getProjects, isExternal } from "@/lib/projects";
+import { cn } from "@/lib/utils";
+
+export const revalidate = 3600;
+
+interface Props {
+  params: { slug: string };
+}
+
+export function generateStaticParams() {
+  return getProjects().map((project) => ({ slug: project.slug }));
+}
+
+export function generateMetadata({ params }: Props): Metadata {
+  const project = getProject(params.slug);
+  if (!project) return {};
+  return { title: project.title, description: project.summary };
+}
+
+const focusRing =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+
+export default function ProjectPage({ params }: Props) {
+  const project = getProject(params.slug);
+  if (!project) notFound();
+
+  const allAuthors = getAuthors();
+  const authors = project.authors.map((id) => allAuthors[id]).filter(Boolean);
+  const isSurvey = project.type === "anket";
+  const formUrl = project.survey?.formUrl;
+
+  return (
+    <article className="flex flex-col bg-background">
+      {/* BAŞLIK */}
+      <header className="relative isolate overflow-hidden border-b border-border">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -z-10 bg-grid opacity-60 [mask-image:radial-gradient(ellipse_70%_70%_at_50%_0%,black_15%,transparent_75%)]"
+        />
+        <div className="mx-auto w-full max-w-4xl px-4 pb-12 pt-10 sm:px-6 md:pb-16 md:pt-16 lg:px-8">
+          <Link
+            href="/projeler"
+            className={cn("group inline-flex items-center gap-2 rounded-full text-sm font-medium text-muted-foreground transition-colors hover:text-foreground", focusRing)}
+          >
+            <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-0.5 motion-reduce:transition-none" />
+            Projeler ve anketler
+          </Link>
+
+          <div className="mt-8 flex flex-wrap items-center gap-2">
+            <TypePill type={project.type} />
+            <StatusPill status={project.status} />
+            {project.draft && <DraftPill />}
+          </div>
+          <h1 className="mt-5 font-serif text-[clamp(2.25rem,5vw,3.75rem)] font-normal leading-[1.05] tracking-[-0.02em] text-foreground">
+            {project.title}
+          </h1>
+          <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">{project.summary}</p>
+
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-muted-foreground">
+            <span className="inline-flex items-center gap-2">
+              <CalendarDays className="h-4 w-4" />
+              {isSurvey ? "Yayın" : "Başlangıç"}: {dateFormatter.format(new Date(project.date))}
+            </span>
+            {isSurvey && project.endDate && (
+              <span className="inline-flex items-center gap-2">
+                <CalendarDays className="h-4 w-4" />
+                Son gün: {dateFormatter.format(new Date(project.endDate))}
+              </span>
+            )}
+            <AuthorStack authors={authors} size={30} />
+          </div>
+
+          {project.tags.length > 0 && (
+            <ul className="mt-5 flex flex-wrap gap-2">
+              {project.tags.map((tag) => (
+                <li key={tag} className="rounded-full border border-border bg-card px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+                  #{tag}
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {project.links.length > 0 && (
+            <div className="mt-8 flex flex-wrap gap-3">
+              {project.links.map((link, index) => {
+                const external = isExternal(link.url);
+                const className = cn(
+                  "inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold transition-colors",
+                  index === 0
+                    ? "bg-brand-accent text-brand-accent-foreground hover:bg-brand-mid dark:hover:bg-brand-light"
+                    : "border border-border bg-card text-foreground hover:border-foreground/20 hover:bg-muted",
+                  focusRing,
+                );
+                const Icon = external ? ArrowUpRight : ArrowRight;
+                return external ? (
+                  <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer" className={className}>
+                    {link.label}
+                    <Icon className="h-4 w-4" />
+                    <span className="sr-only">(yeni sekmede açılır)</span>
+                  </a>
+                ) : (
+                  <Link key={link.url} href={link.url} className={className}>
+                    {link.label}
+                    <Icon className="h-4 w-4" />
+                  </Link>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </header>
+
+      <div className="mx-auto w-full max-w-4xl px-4 py-12 sm:px-6 md:py-16 lg:px-8">
+        {/* ANKET KUTUSU */}
+        {isSurvey && (
+          <section aria-label="Anket bilgileri" className="mb-12 rounded-2xl border border-border bg-card p-6 md:p-8">
+            <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+              <div>
+                <p className="text-lg font-semibold text-foreground">
+                  {project.status === "acik"
+                    ? "Bu anket yanıtlara açık."
+                    : project.status === "kapali"
+                      ? "Yanıt toplama süresi sona erdi; sonuçlar hazırlanıyor."
+                      : "Anket tamamlandı, sonuçlar aşağıda."}
+                </p>
+                <SurveyFacts project={project} className="mt-3 text-muted-foreground" />
+              </div>
+              {project.status === "acik" && formUrl && (
+                <a
+                  href={formUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={cn(
+                    "inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-brand-accent px-6 text-sm font-semibold text-brand-accent-foreground transition-colors hover:bg-brand-mid dark:hover:bg-brand-light",
+                    focusRing,
+                  )}
+                >
+                  Ankete katıl
+                  <ArrowUpRight className="h-4 w-4" />
+                  <span className="sr-only">(yeni sekmede açılır)</span>
+                </a>
+              )}
+            </div>
+          </section>
+        )}
+
+        {/* SONUÇLAR */}
+        {project.results.length > 0 && (
+          <section aria-labelledby="sonuclar" className="mb-14">
+            <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+              <h2 id="sonuclar" className="font-serif text-3xl font-normal text-foreground">Sonuçlar</h2>
+              {project.survey?.participants && (
+                <p className="font-mono text-xs text-muted-foreground">n = {project.survey.participants}</p>
+              )}
+            </div>
+            <SurveyResults project={project} />
+          </section>
+        )}
+
+        {/* KAPAK */}
+        {project.cover ? (
+          <div className="mb-12 overflow-hidden rounded-2xl border border-border bg-muted">
+            <img src={project.cover.src} alt={`${project.title} ekran görüntüsü`} className="max-h-[32rem] w-full object-cover object-top" />
+          </div>
+        ) : (
+          !isSurvey && <GeneratedCover project={project} className="mb-12 aspect-[21/9] rounded-2xl" />
+        )}
+
+        {/* İÇERİK */}
+        <div className="prose prose-zinc max-w-none dark:prose-invert prose-headings:font-semibold prose-headings:text-foreground prose-a:text-brand-accent">
+          <MDXContent code={project.content} />
+        </div>
+      </div>
+    </article>
+  );
+}

@@ -61,6 +61,52 @@ export default defineConfig({
       }),
     },
 
+    // Veri ve Gelişim Birimi projeleri ve anketleri — projeler/<ad>/index.mdx
+    projects: {
+      name: "Project",
+      pattern: "projeler/**/*.{md,mdx}",
+      schema: s
+        .object({
+          title: s.string(),
+          summary: s.string(),
+          type: s.enum(["proje", "anket"]),
+          // proje: planlaniyor | devam-ediyor | yayinda | bakimda | tamamlandi
+          // anket: acik | kapali | sonuclandi
+          status: s.enum(["planlaniyor", "devam-ediyor", "yayinda", "bakimda", "tamamlandi", "acik", "kapali", "sonuclandi"]),
+          date: s.isodate(),
+          endDate: s.isodate().optional(),
+          cover: s.image().optional(),
+          tags: s.array(s.string()).default([]),
+          authors: s.array(s.string()).default([]),
+          links: s.array(s.object({ label: s.string(), url: s.string() })).default([]),
+          survey: s
+            .object({
+              formUrl: s.string().optional(),
+              duration: s.number().optional(),
+              questions: s.number().optional(),
+              participants: s.number().optional(),
+            })
+            .optional(),
+          results: s
+            .array(
+              s.object({
+                question: s.string(),
+                note: s.string().optional(),
+                unit: s.enum(["%", "kişi"]).default("%"),
+                items: s.array(s.object({ label: s.string(), value: s.number() })),
+              }),
+            )
+            .default([]),
+          draft: s.boolean().default(false),
+          slug: s.path(),
+          content: s.mdx(),
+        })
+        .transform((data) => {
+          const cleanSlug = data.slug.replace(/^projeler\//, "");
+          return { ...data, slug: cleanSlug, permalink: `/projeler/${cleanSlug}` };
+        }),
+    },
+
     archive: {
       name: "ArchiveEvent",
       pattern: "archive/**/*.{md,mdx}",

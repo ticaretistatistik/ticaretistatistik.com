@@ -11,6 +11,7 @@ const columns = [
       { label: "Yaklaşan etkinlikler", href: "/etkinlikler" },
       { label: "Geçmiş etkinlikler", href: "/arsiv" },
       { label: "Blog yazıları", href: "/blog" },
+      { label: "Projeler ve anketler", href: "/projeler" },
       { label: "Yönetim kurulu", href: "/ekibimiz" },
     ],
   },

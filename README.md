@@ -100,6 +100,25 @@ Yazınızın içeriği buraya gelecek...
 
 *Not: Tüm MDX dosyaları `velite` aracıyla otomatik olarak okunur ve `app/` altındaki sayfalarda derlenip tip (type) desteği ile sunulur.*
 
+### Proje veya Anket Ekleme (Veri ve Gelişim Birimi)
+
+Projeler ve anketler `/projeler` sayfasında listelenir. Her biri `projeler/<klasör-adı>/index.mdx` dosyasıdır; klasör adı sayfa adresi olur (`/projeler/<klasör-adı>`). En hızlı yol, `projeler/ornek-acik-anket` veya `projeler/ornek-sonuclanan-anket` klasörünü kopyalayıp alanları doldurmaktır.
+
+| Alan | Açıklama |
+| --- | --- |
+| `type` | `proje` veya `anket` |
+| `status` | Proje: `planlaniyor`, `devam-ediyor`, `yayinda`, `bakimda`, `tamamlandi` · Anket: `acik`, `kapali`, `sonuclandi` |
+| `date` / `endDate` | Başlangıç/yayın tarihi ve (anketlerde) son yanıt günü |
+| `summary` | Kartlarda görünen 1–2 cümlelik özet |
+| `cover` | İsteğe bağlı kapak görseli (aynı klasöre koyup `./gorsel.png` yazın); yoksa otomatik kapak üretilir |
+| `authors` | `blog/authors.yml` içindeki kişi anahtarları |
+| `links` | Butonlar: `- label: GitHub` / `url: https://…` (ilki ana buton olur) |
+| `survey` | Anketler için `formUrl`, `duration` (dk), `questions`, `participants` (yanıt sayısı) |
+| `results` | Sonuç grafikleri: her soru için `question`, `unit` (`%` veya `kişi`) ve `items` listesi |
+| `draft` | `true` ise yalnızca `npm run dev` ile görünür, canlı sitede yayınlanmaz |
+
+Açık (`status: acik`) anketler liste sayfasının en üstünde öne çıkarılır ve "Ankete katıl" butonu `survey.formUrl` adresine gider.
+
 ## Tasarım Sistemi
 
 Kurumsal kimliğin ana rengi logo laciverti **`#1F274B`**'dir. Renkler `app/globals.css` içinde CSS değişkeni olarak, `tailwind.config.ts` içinde Tailwind sınıfı olarak tanımlıdır:

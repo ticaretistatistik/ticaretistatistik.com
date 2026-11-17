@@ -12,6 +12,7 @@ import {
   ChevronDown,
   FileText,
   FolderArchive,
+  FolderKanban,
   Github,
   GraduationCap,
   Instagram,
@@ -38,6 +39,7 @@ interface NavItem {
 const primaryLinks: NavItem[] = [
   { label: "Etkinlikler", href: "/etkinlikler", icon: CalendarDays },
   { label: "Blog", href: "/blog", icon: BookOpen },
+  { label: "Projeler", href: "/projeler", icon: FolderKanban },
   { label: "Sözlük", href: "/sozluk", icon: BookText },
   { label: "Ekibimiz", href: "/ekibimiz", icon: Users },
 ];
@@ -301,7 +303,7 @@ export function Navbar() {
             )}
           >
             <Search className="h-4 w-4" />
-            <span className="hidden lg:inline">Sitede ara</span>
+            <span className="hidden xl:inline">Sitede ara</span>
             <kbd className="pointer-events-none ml-1 hidden h-6 select-none items-center rounded-full border border-border bg-background px-2 font-mono text-[10px] font-medium sm:inline-flex">
               ⌘K
             </kbd>
