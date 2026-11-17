@@ -43,7 +43,7 @@ export function ArchiveTabs({ archives }: { archives: ArchiveItem[] }) {
 
       {/* Tab Content: Events */}
       {activeTab === 'events' && (
-        <div className="animate-in fade-in duration-500">
+        <div className="animate-fade-in [animation-duration:500ms]">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {archives.map((item) => (
               <Link 
@@ -108,7 +108,7 @@ export function ArchiveTabs({ archives }: { archives: ArchiveItem[] }) {
 
       {/* Tab Content: Videos */}
       {activeTab === 'videos' && (
-        <div className="animate-in fade-in duration-500">
+        <div className="animate-fade-in [animation-duration:500ms]">
           <VideoGallery />
         </div>
       )}

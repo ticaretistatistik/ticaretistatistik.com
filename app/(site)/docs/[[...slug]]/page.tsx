@@ -77,7 +77,7 @@ export default async function DocPage({ params }: DocPageProps) {
                     </div>
                     <h3 className="text-lg font-bold text-brand-ink dark:text-white group-hover:text-brand-accent transition-colors">{item.name}</h3>
                   </div>
-                  <ChevronRightIcon className="w-5 h-5 text-zinc-400 group-hover:text-brand-accent group-hover:tranzinc-x-1 transition-all z-10" />
+                  <ChevronRightIcon className="w-5 h-5 text-zinc-400 group-hover:text-brand-accent group-hover:translate-x-1 transition-all z-10" />
                 </a>
               ))}
             </div>

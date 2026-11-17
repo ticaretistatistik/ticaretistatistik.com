@@ -55,6 +55,10 @@ const config: Config = {
         "fade-in": {
           from: { opacity: "0" },
         },
+        "dialog-in": {
+          from: { opacity: "0", transform: "scale(0.97) translateY(8px)" },
+          to: { opacity: "1", transform: "none" },
+        },
         heartbeat: {
           "0%, 60%, 100%": { transform: "scale(1)" },
           "15%": { transform: "scale(1.25)" },
@@ -74,6 +78,7 @@ const config: Config = {
         float: "float 6s ease-in-out infinite",
         "fade-in": "fade-in 0.9s ease-out both",
         heartbeat: "heartbeat 1.4s ease-in-out infinite",
+        "dialog-in": "dialog-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both",
       },
       typography: (theme: any) => ({
         DEFAULT: {

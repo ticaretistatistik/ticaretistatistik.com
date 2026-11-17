@@ -50,7 +50,7 @@ export default async function ArchiveEventPage({ params }: ArchivePageProps) {
       <header className="pt-24 pb-12 md:pt-32 md:pb-16 bg-zinc-50 dark:bg-zinc-900/30 border-b border-zinc-100 dark:border-zinc-800">
         <div className="container max-w-[900px] mx-auto px-6 text-center">
           <Link href="/arsiv" className="inline-flex items-center text-sm font-medium text-brand-accent hover:text-brand-ink dark:hover:text-white transition-colors mb-8 group">
-            <ArrowLeft className="w-4 h-4 mr-2 group-hover:-tranzinc-x-1 transition-transform" />
+            <ArrowLeft className="w-4 h-4 mr-2 group-hover:-translate-x-1 transition-transform" />
             Arşive Dön
           </Link>
           

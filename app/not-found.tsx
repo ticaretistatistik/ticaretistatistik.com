@@ -10,12 +10,12 @@ export default function NotFound() {
   return (
     <div className="min-h-[85vh] flex items-center justify-center bg-zinc-50 dark:bg-background relative overflow-hidden">
       {/* Background 404 Watermark */}
-      <div className="absolute pointer-events-none select-none opacity-[0.03] dark:opacity-[0.02] text-[15rem] sm:text-[25rem] md:text-[35rem] font-black top-1/2 left-1/2 -tranzinc-x-1/2 -tranzinc-y-1/2 z-0 tracking-tighter">
+      <div className="absolute pointer-events-none select-none opacity-[0.03] dark:opacity-[0.02] text-[15rem] sm:text-[25rem] md:text-[35rem] font-black top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-0 tracking-tighter">
         404
       </div>
       
       {/* Subtle glowing ambient effect */}
-      <div className="absolute top-1/2 left-1/2 -tranzinc-x-1/2 -tranzinc-y-1/2 w-64 h-64 md:w-96 md:h-96 bg-brand-accent/20 dark:bg-brand-accent/10 rounded-full blur-[100px] animate-pulse z-0" style={{ animationDuration: '4s' }}></div>
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 md:w-96 md:h-96 bg-brand-accent/20 dark:bg-brand-accent/10 rounded-full blur-[100px] animate-pulse z-0" style={{ animationDuration: '4s' }}></div>
 
       <div className="relative z-10 flex flex-col items-center text-center px-6 max-w-2xl mx-auto">
         {/* Floating Icon */}
@@ -38,7 +38,7 @@ export default function NotFound() {
           href="/" 
           className="inline-flex items-center justify-center px-8 py-3.5 bg-brand-navy dark:bg-white text-white dark:text-brand-navy font-semibold rounded-full hover:scale-105 hover:shadow-xl hover:bg-brand-mid dark:hover:bg-brand-accent dark:hover:text-brand-accent-foreground transition-all duration-300 group"
         >
-          <ArrowLeft className="w-5 h-5 mr-2 group-hover:-tranzinc-x-1 transition-transform" />
+          <ArrowLeft className="w-5 h-5 mr-2 group-hover:-translate-x-1 transition-transform" />
           Ana Sayfaya Dön
         </Link>
       </div>
