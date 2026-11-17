@@ -196,6 +196,26 @@ export async function inviteUser(_prev: InviteState, formData: FormData): Promis
   };
 }
 
+/**
+ * Kullanıcıyı sistemden tamamen kaldırır (davet edilmiş ama hiç girmemiş kişilerde daveti geri alır).
+ * Profil de silinir; açtığı yazılar ve projeler sitede kalır, kişi listesindeki kaydı panel hesabından ayrılır.
+ */
+export async function deleteUser(formData: FormData) {
+  const session = await getSession();
+  if (session?.profile?.role !== "admin") throw new Error("Yalnızca yöneticiler kullanıcı silebilir.");
+
+  const userId = String(formData.get("user_id") ?? "");
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId)) redirect("/yonetim/kullanicilar?hata=silinemedi");
+  // Kendi hesabını silmek paneli yöneticisiz bırakabilir
+  if (userId === session.user.id) redirect("/yonetim/kullanicilar?hata=kendini-silemezsin");
+
+  // Gizli anahtarlı istemci yalnızca yukarıdaki yönetici kontrolünden sonra kullanılır
+  const { error } = await createAdminClient().auth.admin.deleteUser(userId);
+  revalidatePath("/yonetim/kullanicilar");
+  revalidatePath("/yonetim/kisiler");
+  redirect(error ? "/yonetim/kullanicilar?hata=silinemedi" : "/yonetim/kullanicilar?silindi=1");
+}
+
 export async function signOut() {
   const supabase = createClient();
   await supabase.auth.signOut();

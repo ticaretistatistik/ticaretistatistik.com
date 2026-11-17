@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { AlertCircle, CheckCircle2 } from "lucide-react";
+import { DeleteUserButton } from "@/components/admin/delete-user-button";
 import { InviteForm } from "@/components/admin/invite-form";
 import { UserAvatar } from "@/components/admin/user-avatar";
 import { ROLE_LABEL, requireRole, type AppRole } from "@/lib/auth";
@@ -22,9 +23,12 @@ const MESSAGES: Record<string, { ok: boolean; text: string }> = {
   kaydedildi: { ok: true, text: "Rol güncellendi." },
   "kendi-rolun": { ok: false, text: "Kendi yönetici rolünü kaldıramazsın; önce başka bir yöneticiye devret." },
   kaydedilemedi: { ok: false, text: "Rol güncellenemedi." },
+  silindi: { ok: true, text: "Kullanıcı sistemden kaldırıldı." },
+  "kendini-silemezsin": { ok: false, text: "Kendi hesabını silemezsin." },
+  silinemedi: { ok: false, text: "Kullanıcı silinemedi. Lütfen tekrar dene." },
 };
 
-export default async function UsersPage({ searchParams }: { searchParams: { kaydedildi?: string; hata?: string } }) {
+export default async function UsersPage({ searchParams }: { searchParams: { kaydedildi?: string; silindi?: string; hata?: string } }) {
   // Yalnızca yöneticiler: aşağıdaki gizli anahtarlı istemci bu kontrolden sonra kullanılır
   const session = await requireRole(["admin"]);
   if (!session) return null;
@@ -34,7 +38,13 @@ export default async function UsersPage({ searchParams }: { searchParams: { kayd
     createAdminClient().auth.admin.listUsers({ perPage: 200 }),
   ]);
   const emails = new Map((usersData?.users ?? []).map((user) => [user.id, { email: user.email, lastSignIn: user.last_sign_in_at }]));
-  const message = searchParams.kaydedildi ? MESSAGES.kaydedildi : searchParams.hata ? MESSAGES[searchParams.hata] : null;
+  const message = searchParams.kaydedildi
+    ? MESSAGES.kaydedildi
+    : searchParams.silindi
+      ? MESSAGES.silindi
+      : searchParams.hata
+        ? MESSAGES[searchParams.hata]
+        : null;
 
   return (
     <div>
@@ -122,6 +132,15 @@ export default async function UsersPage({ searchParams }: { searchParams: { kayd
                     Kaydet
                   </button>
                 </form>
+                {isSelf ? (
+                  <span aria-hidden="true" className="hidden w-9 sm:block" />
+                ) : (
+                  <DeleteUserButton
+                    userId={profile.id}
+                    label={profile.full_name || info?.email || "Bu kullanıcı"}
+                    invitedOnly={!info?.lastSignIn}
+                  />
+                )}
               </li>
             );
           })}
