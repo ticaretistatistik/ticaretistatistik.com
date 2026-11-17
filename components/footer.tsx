@@ -35,7 +35,7 @@ const socials = [
 export function Footer() {
   return (
     <footer className="relative mt-auto overflow-hidden border-t border-border bg-card/40">
-      <div className="container-custom relative z-10 pb-10 pt-16 md:pt-20">
+      <div className="container-custom relative z-10 pb-6 pt-16 md:pb-10 md:pt-20">
         <div className="grid grid-cols-2 gap-x-6 gap-y-12 md:grid-cols-12">
           <div className="col-span-2 md:col-span-5">
             <Link href="/" aria-label="İstatistik Ticaret — Ana sayfa" className={`inline-flex rounded-xl ${focusRing}`}>
@@ -116,8 +116,17 @@ export function Footer() {
             </ul>
           </div>
         </div>
+      </div>
 
-        <div className="mt-16 flex flex-col gap-3 border-t border-border pt-8 text-sm text-muted-foreground md:flex-row md:items-center md:justify-between">
+      {/* Dev yazı: düz dolgu + ince kontur, alt kısmı aşağıdaki çizgide kesilir */}
+      <div aria-hidden="true" className="pointer-events-none select-none overflow-hidden pt-6">
+        <div className="footer-wordmark translate-y-[16%] whitespace-nowrap text-center font-sans text-[19.5vw] font-extrabold leading-[0.8] tracking-[-0.055em]">
+          istatistik
+        </div>
+      </div>
+
+      <div className="relative z-10 border-t border-border">
+        <div className="container-custom flex flex-col gap-3 py-6 text-sm text-muted-foreground md:flex-row md:items-center md:justify-between">
           <p>© {new Date().getFullYear()} İstanbul Ticaret Üniversitesi İstatistik Topluluğu.</p>
           <p>
             Geliştirici:{" "}
@@ -131,13 +140,6 @@ export function Footer() {
             </a>
           </p>
         </div>
-      </div>
-
-      <div
-        aria-hidden="true"
-        className="pointer-events-none mt-2 select-none whitespace-nowrap text-center font-serif text-[22vw] leading-[0.8] tracking-tighter text-transparent [-webkit-text-stroke:1px_hsl(var(--border))] [mask-image:linear-gradient(to_bottom,black_30%,transparent)]"
-      >
-        İstatistik
       </div>
     </footer>
   );

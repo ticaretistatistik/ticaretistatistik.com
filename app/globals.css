@@ -87,6 +87,20 @@
   background-size: 18px 18px;
 }
 
+/* Footer'daki dev "istatistik" yazısı: geçişsiz düz dolgu + ince kontur */
+/* Dolgu opak; kontur dolgunun altına çizilir (paint-order) ki harflerin iç birleşim çizgileri görünmesin.
+   2px konturun yalnızca dış yarısı görünür = 1px çerçeve. */
+.footer-wordmark {
+  color: hsl(228 24% 93.5%);
+  -webkit-text-stroke: 2px hsl(var(--brand-navy) / 0.18);
+  paint-order: stroke fill;
+}
+
+.dark .footer-wordmark {
+  color: hsl(229 28% 12.5%);
+  -webkit-text-stroke: 2px hsl(var(--brand-tint) / 0.22);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-marquee,
   .animate-fade-up,
