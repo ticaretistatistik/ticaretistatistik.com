@@ -151,6 +151,7 @@
   .animate-float,
   .animate-fade-in,
   .animate-dialog-in,
+  .animate-dash-flow,
   .animate-heartbeat {
     animation: none !important;
   }

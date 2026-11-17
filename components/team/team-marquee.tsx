@@ -1,11 +1,8 @@
 import { Marquee } from "@/components/ui/marquee";
-import { cn } from "@/lib/utils";
+import { cn, initials } from "@/lib/utils";
 import type { TeamMember } from "@/lib/team";
 
-export function initials(name: string) {
-  const parts = name.trim().split(/\s+/);
-  return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toLocaleUpperCase("tr");
-}
+export { initials };
 
 export function TeamTile({ member, className }: { member: TeamMember; className?: string }) {
   return (

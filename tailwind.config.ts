@@ -56,6 +56,9 @@ const config: Config = {
         "fade-in": {
           from: { opacity: "0" },
         },
+        "dash-flow": {
+          to: { strokeDashoffset: "-24" },
+        },
         "dialog-in": {
           from: { opacity: "0", transform: "scale(0.97) translateY(8px)" },
           to: { opacity: "1", transform: "none" },
@@ -80,6 +83,7 @@ const config: Config = {
         "fade-in": "fade-in 0.9s ease-out both",
         heartbeat: "heartbeat 1.4s ease-in-out infinite",
         "dialog-in": "dialog-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both",
+        "dash-flow": "dash-flow 1.6s linear infinite",
       },
       typography: (theme: any) => ({
         DEFAULT: {

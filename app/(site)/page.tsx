@@ -640,8 +640,13 @@ export default async function Home() {
 
             <Reveal>
               <SpotlightCard className="h-full">
-                <div className="flex h-full flex-col p-7 md:p-8">
-                  <IconBadge icon={Network} />
+                <Link href="/mezun-agi" className="flex h-full flex-col p-7 focus-visible:outline-none md:p-8">
+                  <div className="flex items-start justify-between gap-4">
+                    <IconBadge icon={Network} />
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full border border-border transition-colors group-hover/spot:border-brand-accent group-hover/spot:bg-brand-accent group-hover/spot:text-brand-accent-foreground">
+                      <ArrowUpRight className="h-4 w-4 transition-transform group-hover/spot:rotate-45 motion-reduce:transition-none" />
+                    </span>
+                  </div>
                   <h3 className="mt-6 text-xl font-semibold text-foreground">Mezun ve sektör ağı</h3>
                   <p className="mt-3 leading-relaxed text-muted-foreground">
                     Mezunlarımızla ve sektör profesyonelleriyle bağ kuruyor, staj ve kariyer fırsatları için köprü
@@ -650,7 +655,7 @@ export default async function Home() {
                   <div className="mt-auto pt-6">
                     <NetworkFigure />
                   </div>
-                </div>
+                </Link>
               </SpotlightCard>
             </Reveal>
 

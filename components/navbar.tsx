@@ -17,6 +17,7 @@ import {
   GraduationCap,
   Instagram,
   Menu,
+  Network,
   Palette,
   Search,
   Users,
@@ -61,6 +62,7 @@ const resourceLinks: NavItem[] = [
     description: "Final notu ve AGNO hesabı",
     external: true,
   },
+  { label: "Mezun ve Sektör Ağı", href: "/mezun-agi", icon: Network, description: "Mentorluk, staj ve kariyer fırsatları" },
   { label: "Marka Kimliği", href: "/marka-kimligi", icon: Palette, description: "Logo, renkler ve indirilebilir marka dosyaları" },
 ];
 
