@@ -121,7 +121,20 @@ export function AlumniForm({ alumnus, defaultName, isMentor }: { alumnus?: Alumn
         <div>
           <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border bg-background p-4 text-sm leading-relaxed text-muted-foreground">
             <input type="checkbox" name="consent" className="mt-0.5 h-4 w-4 shrink-0 accent-[hsl(var(--brand-accent))]" />
-            <span>{ALUMNI_CONSENT_TEXT}</span>
+            <span>
+              {ALUMNI_CONSENT_TEXT}
+              <span className="mt-1 block text-xs">
+          <a href="/kvkk" target="_blank" rel="noopener noreferrer" className="font-medium text-brand-accent underline-offset-4 hover:underline">
+            KVKK Aydınlatma Metni
+            <span className="sr-only"> (yeni sekmede açılır)</span>
+          </a>
+          {" · "}
+          <a href="/kullanim-kosullari" target="_blank" rel="noopener noreferrer" className="font-medium text-brand-accent underline-offset-4 hover:underline">
+            Kullanım Koşulları
+            <span className="sr-only"> (yeni sekmede açılır)</span>
+          </a>
+        </span>
+            </span>
           </label>
           {errors.consent && <p className="mt-1.5 text-sm text-rose-600 dark:text-rose-400">{errors.consent}</p>}
         </div>

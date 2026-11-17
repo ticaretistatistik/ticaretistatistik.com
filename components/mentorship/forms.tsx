@@ -85,7 +85,20 @@ function Consent({ text, error }: { text: string; error?: string }) {
     <div>
       <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border bg-background p-4 text-sm leading-relaxed text-muted-foreground">
         <input type="checkbox" name="consent" className="mt-0.5 h-4 w-4 shrink-0 accent-[hsl(var(--brand-accent))]" />
-        <span>{text}</span>
+        <span>
+          {text}
+          <span className="mt-1 block text-xs">
+          <a href="/kvkk" target="_blank" rel="noopener noreferrer" className="font-medium text-brand-accent underline-offset-4 hover:underline">
+            KVKK Aydınlatma Metni
+            <span className="sr-only"> (yeni sekmede açılır)</span>
+          </a>
+          {" · "}
+          <a href="/kullanim-kosullari" target="_blank" rel="noopener noreferrer" className="font-medium text-brand-accent underline-offset-4 hover:underline">
+            Kullanım Koşulları
+            <span className="sr-only"> (yeni sekmede açılır)</span>
+          </a>
+        </span>
+        </span>
       </label>
       <FieldError message={error} />
     </div>

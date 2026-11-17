@@ -94,8 +94,10 @@ const components = {
   ReactPlayer: ({ url, height, width }: any) => {
     let embedUrl = url;
     if (url?.includes('youtu.be/')) {
-      embedUrl = `https://www.youtube.com/embed/${url.split('youtu.be/')[1]}`;
+      embedUrl = `https://www.youtube-nocookie.com/embed/${url.split('youtu.be/')[1]}`;
     }
+    // Gizlilik geliştirilmiş mod (bkz. /gizlilik)
+    embedUrl = embedUrl?.replace("https://www.youtube.com/embed/", "https://www.youtube-nocookie.com/embed/");
     return (
       <iframe src={embedUrl} width={width || "100%"} height={height || "400px"} className="rounded-xl mt-4 border border-border" allowFullScreen></iframe>
     );

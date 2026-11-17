@@ -79,9 +79,9 @@ export const MENTOR_STATUS: Record<MentorStatus, { label: string; tone: Tone }> 
 /** Öğrenci ve mentör formlarındaki zorunlu onay (KVKK). */
 export const CONSENT_TEXT = {
   student:
-    "Başvurumdaki bilgilerin mentörlük eşleştirmesi amacıyla İstatistik Topluluğu yönetimi tarafından işlenmesini ve eşleştiğim mentörle paylaşılmasını; mentörüm talebimi kabul ettiğinde e-posta adresimin kendisine gösterilmesini kabul ediyorum.",
+    "Başvurumdaki bilgilerin mentörlük eşleştirmesi amacıyla İstatistik Topluluğu yönetimi tarafından işlenmesini ve eşleştiğim mentörle paylaşılmasını; mentörüm talebimi kabul ettiğinde e-posta adresimin kendisine gösterilmesini kabul ediyorum. Bu bilgilerin, sitenin altyapı hizmet sağlayıcıları aracılığıyla yurt dışındaki sunucularda işlenmesine açık rıza veriyorum.",
   mentor:
-    "Profil bilgilerimin (e-posta hariç) sitedeki mentör listesinde yayınlanmasını, başvurumun İstatistik Topluluğu yönetimi tarafından değerlendirilmesini ve bir öğrenciyle eşleşmemi kabul ettiğimde e-posta adresimin o öğrenciyle paylaşılmasını kabul ediyorum.",
+    "Profil bilgilerimin (e-posta hariç) sitedeki mentör listesinde yayınlanmasını, başvurumun İstatistik Topluluğu yönetimi tarafından değerlendirilmesini ve bir öğrenciyle eşleşmemi kabul ettiğimde e-posta adresimin o öğrenciyle paylaşılmasını kabul ediyorum. Bu bilgilerin, sitenin altyapı hizmet sağlayıcıları aracılığıyla yurt dışındaki sunucularda işlenmesine açık rıza veriyorum.",
 };
 
 export function mentorHeadline(mentor: { job_title: string | null; company: string | null }) {

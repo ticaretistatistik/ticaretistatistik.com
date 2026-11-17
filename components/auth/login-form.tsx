@@ -45,7 +45,15 @@ export function LoginForm({ next, error }: { next: string; error?: string }) {
         <GoogleButton />
       </form>
       <p className="text-center text-xs leading-relaxed text-muted-foreground">
-        Şifre yok; Google hesabınla giriş yaparsın. İlk girişten sonra bir yönetici sana rol verir.
+        Şifre yok; Google hesabınla giriş yaparsın. Devam ederek{" "}
+        <a href="/kullanim-kosullari" className="font-medium text-foreground underline underline-offset-2">
+          Kullanım Koşulları
+        </a>
+        &apos;nı kabul etmiş olursun; kişisel verilerinin nasıl işlendiği{" "}
+        <a href="/kvkk" className="font-medium text-foreground underline underline-offset-2">
+          KVKK Aydınlatma Metni
+        </a>
+        &apos;nde anlatılır.
       </p>
     </div>
   );

@@ -16,9 +16,10 @@
 8. [Veritabanı (Supabase)](#veritabanı-supabase)
 9. [Yönetim Paneli](#yönetim-paneli)
 10. [Mentörlük Programı](#mentörlük-programı)
-11. [Tasarım Sistemi](#tasarım-sistemi)
-12. [Katkıda Bulunma Rehberi](#katkıda-bulunma-rehberi)
-13. [Lisans](#lisans)
+11. [Mezun Ağı ve Yasal Metinler](#mezun-ağı-ve-yasal-metinler)
+12. [Tasarım Sistemi](#tasarım-sistemi)
+13. [Katkıda Bulunma Rehberi](#katkıda-bulunma-rehberi)
+14. [Lisans](#lisans)
 
 ## Proje Hakkında
 
@@ -170,6 +171,12 @@ npm run db:check             # bağlantıyı ve erişim kurallarını (RLS) doğ
 - **Gizlilik:** e-posta adresleri tablolarda tutulmaz. Öğrenci ile mentör birbirinin e-postasını ancak mentör talebi kabul ettikten sonra görür; birim tüm başvuru sahiplerininkini görür. Durum geçişleri veritabanı fonksiyonlarıyla yapılır (`supabase/migrations/20261118004000_mentorluk.sql`), öğrenci ya da mentör kendi kaydını onaylayamaz.
 - **Kayıt ayarı:** öğrenci ve mentörlerin giriş yapabilmesi için Supabase → Authentication → Sign In / Providers → **Allow new users to sign up** açık olmalıdır.
 - **Onay metinleri** (`lib/mentorship.ts` → `CONSENT_TEXT`) taslaktır; KVKK aydınlatma metniyle birlikte gözden geçirilmelidir.
+
+## Mezun Ağı ve Yasal Metinler
+
+- **Mezun rehberi:** mezunlar `/mezun-agi/katil` sayfasından Google ile girip profil oluşturur; neyin görüneceğini (rehber, kurum, LinkedIn, fotoğraf) kendileri seçer ve kayıtlarını silebilir. Birim `/yonetim/mezun-agi` sayfasından onaylar. Herkese açık rehber `list_public_alumni()` ile okunur; gizlenen alanlar ve e-posta hiç dönmez. Onaylı mentör olan mezunlarda "Mentör" rozeti ve mentörlük bağlantısı görünür.
+- **Staj ve iş ilanları:** birim `/yonetim/mezun-agi?sekme=ilanlar` sayfasından ekler, düzenler, gizler; son başvuru tarihi geçen ilan sitede gösterilmez.
+- **Yasal metinler:** `/kvkk` (aydınlatma metni), `/gizlilik` ve `/kullanim-kosullari`; ortak bilgiler (veri sorumlusu, iletişim, güncelleme tarihi) `lib/legal.ts` içindedir. Formlardaki onay metinleri `lib/mentorship.ts` ve `lib/network.ts` içindedir. **Metinler taslaktır; yayına almadan önce hukuki olarak gözden geçirilmelidir.** Siteye yeni bir veri toplama ya da üçüncü taraf hizmet eklendiğinde bu metinler de güncellenmelidir.
 
 ## Tasarım Sistemi
 

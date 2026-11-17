@@ -52,7 +52,7 @@ export function VideoGallery() {
           <iframe 
             key={activeVideo.id} // Re-mount iframe when id changes
             className="absolute inset-0 w-full h-full"
-            src={`https://www.youtube.com/embed/${activeVideo.id}?autoplay=1`} 
+            src={`https://www.youtube-nocookie.com/embed/${activeVideo.id}?autoplay=1`} 
             title={activeVideo.title} 
             frameBorder="0" 
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 

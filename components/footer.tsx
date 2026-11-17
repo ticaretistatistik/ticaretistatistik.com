@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight, Github, Heart, Instagram, Mail, MapPin } from "lucide-react";
+import { LEGAL_PAGES } from "@/lib/legal";
 
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background";
@@ -132,7 +133,16 @@ export function Footer() {
 
       <div className="relative z-10 border-t border-border">
         <div className="container-custom flex flex-col gap-3 py-6 text-sm text-muted-foreground md:flex-row md:items-center md:justify-between">
-          <p>© {new Date().getFullYear()} İstanbul Ticaret Üniversitesi İstatistik Topluluğu.</p>
+          <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-5">
+            <p>© {new Date().getFullYear()} İstanbul Ticaret Üniversitesi İstatistik Topluluğu.</p>
+            <nav aria-label="Yasal" className="flex flex-wrap gap-x-4 gap-y-1">
+              {LEGAL_PAGES.map((page) => (
+                <Link key={page.href} href={page.href} className={`rounded transition-colors hover:text-foreground ${focusRing}`}>
+                  {page.label}
+                </Link>
+              ))}
+            </nav>
+          </div>
           <p className="group/made flex flex-wrap items-center gap-x-1.5 gap-y-1">
             <Heart
               aria-hidden="true"

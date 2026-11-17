@@ -74,7 +74,7 @@ export const ALUMNI_STATUS: Record<AlumniStatus, { label: string; tone: "wait" |
 
 /** Mezun formundaki zorunlu onay (KVKK). */
 export const ALUMNI_CONSENT_TEXT =
-  "Mezun rehberine katılmak için verdiğim bilgilerin, yalnızca seçtiğim alanlarla (e-posta hariç) sitede yayınlanmasını ve İstatistik Topluluğu yönetimi tarafından mezun ağı çalışmaları için işlenmesini kabul ediyorum. Kaydımı dilediğim zaman Hesabım sayfasından silebilirim.";
+  "Mezun rehberine katılmak için verdiğim bilgilerin, yalnızca seçtiğim alanlarla (e-posta hariç) sitede yayınlanmasını ve İstatistik Topluluğu yönetimi tarafından mezun ağı çalışmaları için işlenmesini kabul ediyorum. Kaydımı dilediğim zaman profil sayfamdan silebilirim. Bu bilgilerin, sitenin altyapı hizmet sağlayıcıları aracılığıyla yurt dışındaki sunucularda işlenmesine açık rıza veriyorum.";
 
 /** Site içi formlar ve henüz e-postayla çalışan bağlantılar. */
 const MAIL = "ticaretstat@gmail.com";
