@@ -46,7 +46,7 @@ function socialLinks(member: TeamMember): { label: string; href: string; icon: I
 
 function MemberCard({ member, unit }: { member: TeamMember; unit?: string }) {
   const links = socialLinks(member);
-  // Birim etiketi kartta gösteriliyorsa görevi kısalt: "Veri ve Gelişim Birimi Başkanı" → "Birim Başkanı"
+  // Birim adı başlıkta yazdığı için görevi kısalt: "Veri ve Gelişim Birimi Başkanı" → "Birim Başkanı"
   const role = unit && member.role.startsWith(unit) ? `Birim ${member.role.slice(unit.length).trim()}` : member.role;
   return (
     <SpotlightCard className="h-full">
@@ -63,11 +63,6 @@ function MemberCard({ member, unit }: { member: TeamMember; unit?: string }) {
             <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-brand-mid to-brand-navy font-serif text-7xl text-white/90">
               {initials(member.name)}
             </div>
-          )}
-          {unit && (
-            <span className="absolute left-3 top-3 max-w-[calc(100%-1.5rem)] truncate rounded-full bg-brand-navy/85 px-3 py-1 text-xs font-medium text-white backdrop-blur">
-              {unit}
-            </span>
           )}
         </div>
         <div className="flex flex-1 flex-col p-5 md:p-6">
@@ -106,9 +101,7 @@ export default function TeamPage() {
   const groups = groupTeam();
   const leadership = groups.find((group) => group.name === "Başkanlık");
   const units = groups.filter((group) => group.name !== "Başkanlık");
-  const unitMembers = units.flatMap((group) =>
-    group.members.map((member, index) => ({ member, unit: group.name, first: index === 0 })),
-  );
+  const unitMemberCount = units.reduce((total, group) => total + group.members.length, 0);
   const unitCount = units.length;
 
   const stats = [
@@ -204,17 +197,33 @@ export default function TeamPage() {
         <section id="birimler" className="scroll-mt-24 border-t border-border bg-card/40">
           <div className="container-custom py-16 md:py-24">
             <SectionHeading
-              eyebrow={`02 · ${units.length} birim · ${unitMembers.length} kişi`}
+              eyebrow={`02 · ${units.length} birim · ${unitMemberCount} kişi`}
               title="Birimler"
               description="Eğitim içerikleri, tasarım ve sosyal medya, sponsorluk ve organizasyon çalışmalarını yürüten birim yöneticileri."
             />
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
-              {unitMembers.map(({ member, unit, first }, index) => (
-                <Reveal key={member.name} delay={(index % 4) * 80} className="h-full">
-                  <div id={first ? slugify(unit) : undefined} className="h-full scroll-mt-28">
-                    <MemberCard member={member} unit={unit} />
+            <div className="flex flex-col divide-y divide-border">
+              {units.map((group) => (
+                <div
+                  key={group.name}
+                  id={slugify(group.name)}
+                  className="grid scroll-mt-28 grid-cols-1 gap-6 py-10 first:pt-0 last:pb-0 lg:grid-cols-12 lg:gap-10"
+                >
+                  <div className="lg:col-span-3">
+                    <div className="lg:sticky lg:top-28">
+                      <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
+                        {group.members.length} kişi
+                      </p>
+                      <h3 className="mt-2 font-serif text-2xl font-normal leading-tight text-foreground md:text-3xl">{group.name}</h3>
+                    </div>
                   </div>
-                </Reveal>
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-9 lg:gap-5 xl:grid-cols-3">
+                    {group.members.map((member, index) => (
+                      <Reveal key={member.name} delay={index * 80} className="h-full">
+                        <MemberCard member={member} unit={group.name} />
+                      </Reveal>
+                    ))}
+                  </div>
+                </div>
               ))}
             </div>
           </div>

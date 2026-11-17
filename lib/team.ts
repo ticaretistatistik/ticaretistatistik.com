@@ -58,6 +58,15 @@ export const teamMembers: TeamMember[] = [
     medium: null,
   },
   {
+    name: "Öznur Irmak",
+    role: "Veri ve Gelişim Birimi Başkan Yardımcısı",
+    bio: "Atölye ve eğitim etkinliklerinin yürütülmesine destek olur. Uygulamalı çalışmalar için örnek veri setleri ve alıştırmaların hazırlanmasında birimle birlikte çalışır.",
+    image: "/static/img/team/OznurIrmak.jpg",
+    linkedin: null,
+    github: null,
+    medium: null,
+  },
+  {
     name: "Burcu Avcu",
     role: "Tasarım ve Sosyal Medya Birimi Başkanı",
     bio: "Topluluğun marka kimliğini ve dijital görünürlüğünü yönetir. Özgün tasarımlar hazırlayarak sosyal medya stratejilerine yön verir.",
@@ -65,7 +74,16 @@ export const teamMembers: TeamMember[] = [
     linkedin: "https://www.linkedin.com/in/burcu-avcu-b2939b389/",
     github: null,
     medium: null,
-  }, 
+  },
+  {
+    name: "Nisa Nur Vanlı",
+    role: "Tasarım ve Sosyal Medya Birimi Başkan Yardımcısı",
+    bio: "Etkinlik duyuruları ve sosyal medya içeriklerinin hazırlanmasına destek olur. Görsellerin marka kimliğine uygun üretilmesinde birim başkanıyla birlikte çalışır.",
+    image: null,
+    linkedin: null,
+    github: null,
+    medium: null,
+  },
   {
     name: "Elif Nur Yıldırım",
     role: "Sponsorluk ve Organizasyon Birimi Başkanı",
@@ -74,7 +92,16 @@ export const teamMembers: TeamMember[] = [
     linkedin: "https://www.linkedin.com/in/elifnuryildirim-istatistik/",
     github: null,
     medium: null,
-  }, 
+  },
+  {
+    name: "Tuana Uzunlar",
+    role: "Sponsorluk ve Organizasyon Birimi Başkan Yardımcısı",
+    bio: "Sponsor ve paydaşlarla iletişim süreçlerine destek olur. Etkinliklerin organizasyon ve lojistik planlamasında birim başkanıyla birlikte çalışır.",
+    image: null,
+    linkedin: null,
+    github: null,
+    medium: null,
+  },
 ];
 
 /** Yönetim kurulu dönemi */
