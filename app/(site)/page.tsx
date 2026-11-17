@@ -29,7 +29,7 @@ import {
 import { blog, docs } from "#site/content";
 import { getEvents } from "@/lib/calendar";
 import { getAuthors } from "@/lib/authors";
-import { teamMembers } from "@/lib/team";
+import { teamMembers, type TeamMember } from "@/lib/team";
 import { getStudyScatter, type StudyScatter } from "@/lib/datasets";
 import { cn } from "@/lib/utils";
 import { Marquee } from "@/components/ui/marquee";
@@ -292,6 +292,29 @@ function Waveform() {
   );
 }
 
+function initials(name: string) {
+  const parts = name.trim().split(/\s+/);
+  return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toLocaleUpperCase("tr");
+}
+
+function TeamTile({ member }: { member: TeamMember }) {
+  return (
+    <div className="relative h-48 w-40 shrink-0 overflow-hidden rounded-2xl bg-white/10 ring-1 ring-white/15">
+      {member.image ? (
+        <img src={member.image} alt="" loading="lazy" className="h-full w-full object-cover" />
+      ) : (
+        <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-brand-mid to-brand-navy font-serif text-5xl text-white/90">
+          {initials(member.name)}
+        </div>
+      )}
+      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/45 to-transparent p-3 pt-10">
+        <p className="text-sm font-semibold leading-tight text-white">{member.name}</p>
+        <p className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-white/70">{member.role}</p>
+      </div>
+    </div>
+  );
+}
+
 function IconBadge({ icon: Icon }: { icon: Icon }) {
   return (
     <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-background text-foreground shadow-sm">
@@ -322,7 +345,6 @@ export default async function Home() {
     .sort((a, b) => a.label.localeCompare(b.label, "tr"));
 
   const scatter = getStudyScatter();
-  const teamWithPhotos = teamMembers.filter((member) => member.image);
 
   const stats = [
     { value: events.length, label: "Takvimdeki etkinlik" },
@@ -658,47 +680,46 @@ export default async function Home() {
               <Link
                 href="/ekibimiz"
                 className={cn(
-                  "group relative isolate flex h-full flex-col justify-between gap-10 overflow-hidden rounded-2xl bg-brand-navy p-7 text-white ring-1 ring-transparent dark:ring-white/10 md:p-10",
+                  "group relative isolate flex h-full min-h-[26rem] flex-col overflow-hidden rounded-2xl bg-brand-navy text-white ring-1 ring-transparent dark:ring-white/10 md:flex-row",
                   focusRing,
                 )}
               >
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 -z-10 bg-dots text-white/[0.12] [mask-image:radial-gradient(ellipse_at_top_right,black,transparent_70%)]"
+                  className="pointer-events-none absolute inset-0 -z-10 bg-dots text-white/[0.10] [mask-image:radial-gradient(ellipse_at_top_left,black,transparent_65%)]"
                 />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -right-20 -top-24 -z-10 h-72 w-72 rounded-full bg-brand-tint/30 blur-3xl transition-opacity duration-500 group-hover:opacity-80"
-                />
-                <div className="relative">
-                  <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-white/55">Yönetim kurulu</p>
-                  <h3 className="mt-4 max-w-md font-serif text-3xl font-normal leading-tight text-white md:text-4xl">
-                    Topluluğu yürüten ekiple tanış.
-                  </h3>
-                </div>
-                <div className="relative flex flex-wrap items-end justify-between gap-6">
-                  {teamWithPhotos.length > 0 && (
-                    <div className="flex -space-x-3">
-                      {teamWithPhotos.slice(0, 6).map((member) => (
-                        <img
-                          key={member.name}
-                          src={member.image!}
-                          alt={member.name}
-                          loading="lazy"
-                          className="h-12 w-12 rounded-full border-2 border-brand-navy object-cover transition-transform group-hover:-translate-y-0.5 motion-reduce:transition-none"
-                        />
-                      ))}
-                      {teamWithPhotos.length > 6 && (
-                        <span className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-brand-navy bg-white/15 text-sm font-medium text-white">
-                          +{teamWithPhotos.length - 6}
-                        </span>
-                      )}
-                    </div>
-                  )}
-                  <span className="inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-brand-navy transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none">
+
+                <div className="relative z-10 flex flex-col justify-between gap-8 p-7 md:w-[44%] md:p-10">
+                  <div>
+                    <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-white/55">Yönetim kurulu</p>
+                    <h3 className="mt-4 font-serif text-3xl font-normal leading-tight text-white md:text-4xl">
+                      Topluluğu yürüten ekiple tanış.
+                    </h3>
+                    <p className="mt-4 text-sm leading-relaxed text-white/65">
+                      {teamMembers.length} kişilik ekip; etkinlikleri, içerikleri ve sponsorlukları planlıyor.
+                    </p>
+                  </div>
+                  <span className="inline-flex h-11 w-fit items-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-brand-navy transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none">
                     Ekiple tanış
                     <ArrowRight className="h-4 w-4" />
                   </span>
+                </div>
+
+                {/* Çapraz, iki yönlü sonsuz akış — dekoratif; kişiler /ekibimiz sayfasında listelenir */}
+                <div aria-hidden="true" className="relative h-80 overflow-hidden md:absolute md:inset-y-0 md:right-0 md:h-auto md:w-[60%]">
+                  <div className="absolute left-1/2 top-1/2 flex w-[150%] -translate-x-1/2 -translate-y-1/2 -rotate-[9deg] flex-col gap-4">
+                    <Marquee duration="55s" gap="1rem">
+                      {teamMembers.map((member) => (
+                        <TeamTile key={member.name} member={member} />
+                      ))}
+                    </Marquee>
+                    <Marquee duration="55s" gap="1rem" reverse>
+                      {[...teamMembers].reverse().map((member) => (
+                        <TeamTile key={member.name} member={member} />
+                      ))}
+                    </Marquee>
+                  </div>
+                  <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-brand-navy to-transparent md:inset-y-0 md:left-0 md:right-auto md:h-auto md:w-28 md:bg-gradient-to-r" />
                 </div>
               </Link>
             </Reveal>

@@ -8,12 +8,14 @@ interface MarqueeProps {
   duration?: string;
   /** Öğeler arası boşluk, ör. "1rem". */
   gap?: string;
+  /** true ise soldan sağa akar. */
+  reverse?: boolean;
 }
 
 /**
  * Sonsuz yatay kayan şerit. Üzerine gelince durur; hareket azaltma tercihinde sabit kalır.
  */
-export function Marquee({ children, className, duration = "40s", gap = "1rem" }: MarqueeProps) {
+export function Marquee({ children, className, duration = "40s", gap = "1rem", reverse = false }: MarqueeProps) {
   return (
     <div
       style={{ "--duration": duration, "--gap": gap } as CSSProperties}
@@ -27,7 +29,10 @@ export function Marquee({ children, className, duration = "40s", gap = "1rem" }:
         <div
           key={copy}
           aria-hidden={copy === 1 ? true : undefined}
-          className="flex min-w-full shrink-0 items-center justify-around gap-[var(--gap)] animate-marquee group-hover:[animation-play-state:paused]"
+          className={cn(
+            "flex min-w-full shrink-0 items-center justify-around gap-[var(--gap)] animate-marquee group-hover:[animation-play-state:paused]",
+            reverse && "[animation-direction:reverse]",
+          )}
         >
           {children}
         </div>
