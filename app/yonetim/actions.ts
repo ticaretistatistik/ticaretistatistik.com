@@ -2,9 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { canPublish, getSession, type AppRole } from "@/lib/auth";
+import { ROLE_LABEL, canPublish, getSession, type AppRole } from "@/lib/auth";
 import { SLUG_PATTERN, slugify } from "@/lib/slug";
 import type { Database } from "@/lib/supabase/database.types";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 type PostStatus = Database["public"]["Enums"]["post_status"];
@@ -136,6 +137,63 @@ export async function updateUserRole(formData: FormData) {
   const { error } = await supabase.from("profiles").update({ role }).eq("id", userId);
   revalidatePath("/yonetim/kullanicilar");
   redirect(error ? "/yonetim/kullanicilar?hata=kaydedilemedi" : "/yonetim/kullanicilar?kaydedildi=1");
+}
+
+export interface InviteState {
+  status: "idle" | "ok" | "error";
+  message?: string;
+}
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+async function findUserIdByEmail(admin: ReturnType<typeof createAdminClient>, email: string) {
+  for (let page = 1; page <= 20; page += 1) {
+    const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 200 });
+    if (error) return null;
+    const match = data.users.find((user) => user.email?.toLowerCase() === email);
+    if (match) return match.id;
+    if (data.users.length < 200) return null;
+  }
+  return null;
+}
+
+/**
+ * Yeni üyeyi e-postasıyla davet eder: hesabı önceden oluşturur ve rolünü verir.
+ * Kişi aynı adresle Google'dan giriş yaptığında bu hesaba bağlanır
+ * (Supabase'de yeni kayıtlar kapalıyken de çalışır).
+ */
+export async function inviteUser(_prev: InviteState, formData: FormData): Promise<InviteState> {
+  const session = await getSession();
+  if (session?.profile?.role !== "admin") return { status: "error", message: "Yalnızca yöneticiler davet edebilir." };
+
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const rawRole = String(formData.get("role") ?? "");
+  if (!EMAIL_PATTERN.test(email)) return { status: "error", message: "Geçerli bir e-posta adresi yaz." };
+  if (!["admin", "editor", "author"].includes(rawRole)) return { status: "error", message: "Bir rol seç." };
+  const role = rawRole as AppRole;
+
+  // Gizli anahtarlı istemci yalnızca yukarıdaki yönetici kontrolünden sonra kullanılır
+  const admin = createAdminClient();
+  const created = await admin.auth.admin.createUser({ email, email_confirm: true });
+  const existed = !created.data.user;
+  const userId = created.data.user?.id ?? (await findUserIdByEmail(admin, email));
+  if (!userId) return { status: "error", message: "Davet oluşturulamadı. Lütfen tekrar dene." };
+
+  if (userId === session.user.id && role !== "admin") {
+    return { status: "error", message: "Kendi yönetici rolünü kaldıramazsın." };
+  }
+
+  // Rol, oturumdaki yöneticinin yetkisiyle yazılır (erişim kuralları ve rol koruması devrede kalır)
+  const { error } = await createClient().from("profiles").update({ role }).eq("id", userId);
+  if (error) return { status: "error", message: "Hesap oluştu ama rol verilemedi. Listeden rolü elle seç." };
+
+  revalidatePath("/yonetim/kullanicilar");
+  return {
+    status: "ok",
+    message: existed
+      ? `${email} zaten kayıtlıydı; rolü ${ROLE_LABEL[role]} olarak güncellendi.`
+      : `${email} ${ROLE_LABEL[role]} olarak davet edildi. /giris sayfasından bu adresle Google'a girdiğinde panele erişebilir.`,
+  };
 }
 
 export async function signOut() {

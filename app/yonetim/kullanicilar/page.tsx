@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { AlertCircle, CheckCircle2 } from "lucide-react";
+import { InviteForm } from "@/components/admin/invite-form";
 import { UserAvatar } from "@/components/admin/user-avatar";
 import { ROLE_LABEL, requireRole, type AppRole } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -39,9 +40,13 @@ export default async function UsersPage({ searchParams }: { searchParams: { kayd
     <div>
       <h1 className="font-serif text-3xl font-normal text-foreground md:text-4xl">Kullanıcılar</h1>
       <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-        Panele giriş yapan herkes burada listelenir. Rolü olmayanlar panelde hiçbir şey göremez; yönetim kurulu için{" "}
+        Davet edilen ve giriş yapan herkes burada listelenir. Rolü olmayanlar panelde hiçbir şey göremez; yönetim kurulu için{" "}
         <strong className="text-foreground">Editör</strong>, birim üyeleri için <strong className="text-foreground">Yazar</strong> önerilir.
       </p>
+
+      <div className="mt-6">
+        <InviteForm />
+      </div>
 
       {message && (
         <p
@@ -80,9 +85,19 @@ export default async function UsersPage({ searchParams }: { searchParams: { kayd
                     {isSelf && <span className="ml-2 text-xs font-normal text-muted-foreground">(sen)</span>}
                   </p>
                   {profile.full_name && <p className="truncate text-sm text-muted-foreground">{info?.email}</p>}
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    Katılım {dateFormatter.format(new Date(profile.created_at))}
-                    {info?.lastSignIn && ` · son giriş ${dateFormatter.format(new Date(info.lastSignIn))}`}
+                  <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
+                    {info?.lastSignIn ? (
+                      <>
+                        Eklendi {dateFormatter.format(new Date(profile.created_at))} · son giriş {dateFormatter.format(new Date(info.lastSignIn))}
+                      </>
+                    ) : (
+                      <>
+                        Davet edildi {dateFormatter.format(new Date(profile.created_at))}
+                        <span className="rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-px font-medium text-amber-700 dark:text-amber-300">
+                          Henüz giriş yapmadı
+                        </span>
+                      </>
+                    )}
                   </p>
                 </div>
                 <form action={updateUserRole} className="flex items-center gap-2">

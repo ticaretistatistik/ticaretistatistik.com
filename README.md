@@ -140,8 +140,9 @@ npm run db:check             # bağlantıyı ve erişim kurallarını (RLS) doğ
 | **Editör** (`editor`) | Tüm yazıları düzenler ve yayınlar (yönetim kurulu) |
 | **Yazar** (`author`) | Kendi yazılarını yazar, incelemeye gönderir; yayınlayamaz (birim üyeleri) |
 
-- **Yeni üye ekleme:** kişi önce `/giris` üzerinden bir kez giriş yapar (rolsüz olarak "erişim yok" ekranını görür), ardından bir yönetici `/yonetim/kullanicilar` sayfasından rol verir.
-- **Komut satırından rol verme:** `npm run role -- ad@ornek.com admin` (`admin`, `editor`, `author` veya `yok`). İlk yöneticiyi atamak için de bu kullanılır.
+- **Yeni üye ekleme:** bir yönetici `/yonetim/kullanicilar` sayfasındaki **Üye davet et** alanına kişinin Google hesabının e-postasını yazıp rolünü seçer. Kişi `/giris` sayfasından bu adresle Google'a girdiğinde doğrudan o rolle panele erişir. Supabase'de yeni kayıtlar kapalı olduğundan davet edilmeyen biri giriş yapamaz.
+- **Rol değiştirme / erişimi kaldırma:** aynı sayfadaki listeden rol seçilir; "Rol yok" erişimi kaldırır.
+- **Komut satırından:** `npm run role -- ad@gmail.com admin` (`admin`, `editor`, `author` veya `yok`). Hesap yoksa davet gibi oluşturur; ilk yöneticiyi atamak için kullanılır.
 - **Yazı içeriği** Markdown'dır (başlık, liste, tablo, kod bloğu, görsel). Ham HTML gösterilmez. Görseller (PNG/JPG/WebP/GIF, en fazla 10 MB) Supabase Storage'daki `media` kovasına yüklenir.
 - Yayınlanan, güncellenen ya da silinen yazılar blog sayfalarında, ana sayfada ve site aramasında hemen yenilenir.
 - **Google girişi kurulumu (bir kez):**
