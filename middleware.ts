@@ -7,5 +7,5 @@ export async function middleware(request: NextRequest) {
 
 // Yalnızca oturum gerektiren sayfalarda çalışır; herkese açık sayfalar etkilenmez.
 export const config = {
-  matcher: ["/yonetim/:path*", "/giris"],
+  matcher: ["/yonetim/:path*", "/giris", "/hesabim/:path*", "/mentor/:path*", "/mentorluk/basvuru", "/mentorluk/mentor-ol"],
 };

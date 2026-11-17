@@ -22,6 +22,7 @@ import {
   Search,
   Users,
   X,
+  Handshake,
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -63,6 +64,7 @@ const resourceLinks: NavItem[] = [
     external: true,
   },
   { label: "Mezun ve Sektör Ağı", href: "/mezun-agi", icon: Network, description: "Mentorluk, staj ve kariyer fırsatları" },
+  { label: "Mentörlük Programı", href: "/mentorluk", icon: Handshake, description: "Mentör bul, mentör ol, başvurunu takip et" },
   { label: "Marka Kimliği", href: "/marka-kimligi", icon: Palette, description: "Logo, renkler ve indirilebilir marka dosyaları" },
 ];
 

@@ -2,9 +2,12 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import type { Database } from "./database.types";
 
+/** Oturum gerektiren sayfalar (yönetim paneli ve mentörlük hesap sayfaları). */
+const PROTECTED = [/^\/yonetim(\/|$)/, /^\/hesabim(\/|$)/, /^\/mentor(\/|$)/, /^\/mentorluk\/(basvuru|mentor-ol)(\/|$)/];
+
 /**
- * Oturum çerezlerini yeniler ve /yonetim altına oturumsuz girişi /giris'e yönlendirir.
- * Rol kontrolü (admin/editör/yazar) sayfa düzeyinde yapılır.
+ * Oturum çerezlerini yeniler ve korunan sayfalara oturumsuz girişi /giris'e yönlendirir.
+ * Rol kontrolü (admin/editör/yazar, mentör) sayfa düzeyinde yapılır.
  */
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -32,7 +35,7 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user && request.nextUrl.pathname.startsWith("/yonetim")) {
+  if (!user && PROTECTED.some((pattern) => pattern.test(request.nextUrl.pathname))) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/giris";
     loginUrl.search = `?next=${encodeURIComponent(request.nextUrl.pathname + request.nextUrl.search)}`;

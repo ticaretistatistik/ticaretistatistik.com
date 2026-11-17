@@ -25,6 +25,58 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"mentors": {
+                  Row: {
+                    "accepting": boolean,"bio": string,"capacity": number,"company": string | null,"consent_at": string,"created_at": string,"full_name": string,"grad_year": number | null,"is_alumni": boolean,"job_title": string | null,"linkedin_url": string | null,"listed": boolean,"meeting": Database["public"]['Enums']["meeting_pref"],"motivation": string,"photo_url": string | null,"profile_id": string,"review_note": string | null,"reviewed_at": string | null,"sector": string | null,"status": Database["public"]['Enums']["mentor_status"],"topics": (string)[],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accepting"?: boolean,"bio"?: string,"capacity"?: number,"company"?: string | null,"consent_at": string,"created_at"?: string,"full_name": string,"grad_year"?: number | null,"is_alumni"?: boolean,"job_title"?: string | null,"linkedin_url"?: string | null,"listed"?: boolean,"meeting"?: Database["public"]['Enums']["meeting_pref"],"motivation"?: string,"photo_url"?: string | null,"profile_id": string,"review_note"?: string | null,"reviewed_at"?: string | null,"sector"?: string | null,"status"?: Database["public"]['Enums']["mentor_status"],"topics"?: (string)[],"updated_at"?: string
+                  }
+                  Update: {
+                    "accepting"?: boolean,"bio"?: string,"capacity"?: number,"company"?: string | null,"consent_at"?: string,"created_at"?: string,"full_name"?: string,"grad_year"?: number | null,"is_alumni"?: boolean,"job_title"?: string | null,"linkedin_url"?: string | null,"listed"?: boolean,"meeting"?: Database["public"]['Enums']["meeting_pref"],"motivation"?: string,"photo_url"?: string | null,"profile_id"?: string,"review_note"?: string | null,"reviewed_at"?: string | null,"sector"?: string | null,"status"?: Database["public"]['Enums']["mentor_status"],"topics"?: (string)[],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "mentors_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"mentorship_requests": {
+                  Row: {
+                    "accepted_at": string | null,"class_year": string | null,"closed_at": string | null,"consent_at": string,"created_at": string,"declined_by": (string)[],"full_name": string,"goals": string,"id": string,"linkedin_url": string | null,"matched_at": string | null,"meeting": Database["public"]['Enums']["meeting_pref"],"mentor_id": string | null,"preferred_mentor_id": string | null,"program": string | null,"status": Database["public"]['Enums']["mentorship_status"],"status_note": string | null,"student_id": string,"topics": (string)[],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accepted_at"?: string | null,"class_year"?: string | null,"closed_at"?: string | null,"consent_at": string,"created_at"?: string,"declined_by"?: (string)[],"full_name": string,"goals": string,"id"?: string,"linkedin_url"?: string | null,"matched_at"?: string | null,"meeting"?: Database["public"]['Enums']["meeting_pref"],"mentor_id"?: string | null,"preferred_mentor_id"?: string | null,"program"?: string | null,"status"?: Database["public"]['Enums']["mentorship_status"],"status_note"?: string | null,"student_id": string,"topics"?: (string)[],"updated_at"?: string
+                  }
+                  Update: {
+                    "accepted_at"?: string | null,"class_year"?: string | null,"closed_at"?: string | null,"consent_at"?: string,"created_at"?: string,"declined_by"?: (string)[],"full_name"?: string,"goals"?: string,"id"?: string,"linkedin_url"?: string | null,"matched_at"?: string | null,"meeting"?: Database["public"]['Enums']["meeting_pref"],"mentor_id"?: string | null,"preferred_mentor_id"?: string | null,"program"?: string | null,"status"?: Database["public"]['Enums']["mentorship_status"],"status_note"?: string | null,"student_id"?: string,"topics"?: (string)[],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "mentorship_requests_mentor_id_fkey"
+      columns: ["mentor_id"]
+isOneToOne: false
+      referencedRelation: "mentors"
+      referencedColumns: ["profile_id"]
+    },{
+      foreignKeyName: "mentorship_requests_preferred_mentor_id_fkey"
+      columns: ["preferred_mentor_id"]
+isOneToOne: false
+      referencedRelation: "mentors"
+      referencedColumns: ["profile_id"]
+    },{
+      foreignKeyName: "mentorship_requests_student_id_fkey"
+      columns: ["student_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"posts": {
                   Row: {
                     "author_keys": (string)[],"content": string,"cover_url": string | null,"created_at": string,"created_by": string | null,"description": string | null,"id": string,"published_at": string | null,"slug": string,"status": Database["public"]['Enums']["post_status"],"tags": (string)[],"title": string,"updated_at": string
@@ -111,8 +163,17 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "can_edit_project":
+            "assign_mentor":
+{ Args: { "p_mentor_id": string,"p_request_id": string }; Returns: undefined
+                           },
+"can_edit_project":
 { Args: { "p_project_id": string }; Returns: boolean
+                           },
+"cancel_mentorship_request":
+{ Args: { "p_request_id": string }; Returns: undefined
+                           },
+"complete_mentorship":
+{ Args: { "p_request_id": string }; Returns: undefined
                            },
 "current_app_role":
 { Args: Record<PropertyKey, never>; Returns: Database["public"]['Enums']["app_role"]
@@ -120,12 +181,42 @@ isOneToOne: false
 "is_project_member":
 { Args: { "p_project_id": string }; Returns: boolean
                            },
+"is_staff":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"list_public_mentors":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "accepting": boolean,"bio": string,"capacity": number,"company": string,"full_name": string,"grad_year": number,"is_alumni": boolean,"job_title": string,"linkedin_url": string,"meeting": Database["public"]['Enums']["meeting_pref"],"open_slots": number,"photo_url": string,"profile_id": string,"sector": string,"topics": (string)[]
+            }[]
+                           },
+"mentorship_contacts":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "mentor_email": string,"request_id": string,"student_email": string
+            }[]
+                           },
+"my_assigned_mentors":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "bio": string,"company": string,"full_name": string,"job_title": string,"linkedin_url": string,"meeting": Database["public"]['Enums']["meeting_pref"],"photo_url": string,"profile_id": string,"sector": string
+            }[]
+                           },
+"reject_mentorship_request":
+{ Args: { "p_note": string,"p_request_id": string }; Returns: undefined
+                           },
+"respond_to_mentorship":
+{ Args: { "p_accept": boolean,"p_request_id": string }; Returns: undefined
+                           },
+"review_mentor":
+{ Args: { "p_mentor_id": string,"p_note"?: string,"p_status": Database["public"]['Enums']["mentor_status"] }; Returns: undefined
+                           },
 "set_project_members":
 { Args: { "p_members": Json,"p_project_id": string }; Returns: undefined
+                           },
+"unassign_mentor":
+{ Args: { "p_request_id": string }; Returns: undefined
                            }
           }
           Enums: {
-            "app_role": "admin"|"editor"|"author","post_status": "draft"|"review"|"published"|"archived","project_status": "planlaniyor"|"devam-ediyor"|"yayinda"|"bakimda"|"tamamlandi"|"acik"|"kapali"|"sonuclandi","project_type": "proje"|"anket"
+            "app_role": "admin"|"editor"|"author","meeting_pref": "online"|"yuz-yuze"|"farketmez","mentor_status": "pending"|"approved"|"rejected"|"inactive","mentorship_status": "pending"|"matched"|"active"|"completed"|"rejected"|"cancelled","post_status": "draft"|"review"|"published"|"archived","project_status": "planlaniyor"|"devam-ediyor"|"yayinda"|"bakimda"|"tamamlandi"|"acik"|"kapali"|"sonuclandi","project_type": "proje"|"anket"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -241,7 +332,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "app_role": ["admin", "editor", "author"],"post_status": ["draft", "review", "published", "archived"],"project_status": ["planlaniyor", "devam-ediyor", "yayinda", "bakimda", "tamamlandi", "acik", "kapali", "sonuclandi"],"project_type": ["proje", "anket"]
+            "app_role": ["admin", "editor", "author"],"meeting_pref": ["online", "yuz-yuze", "farketmez"],"mentor_status": ["pending", "approved", "rejected", "inactive"],"mentorship_status": ["pending", "matched", "active", "completed", "rejected", "cancelled"],"post_status": ["draft", "review", "published", "archived"],"project_status": ["planlaniyor", "devam-ediyor", "yayinda", "bakimda", "tamamlandi", "acik", "kapali", "sonuclandi"],"project_type": ["proje", "anket"]
           }
         }
 } as const

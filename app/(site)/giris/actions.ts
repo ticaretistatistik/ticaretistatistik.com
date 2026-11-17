@@ -30,8 +30,9 @@ async function isProviderEnabled(provider: string) {
 
 /** Google hesabıyla giriş: Google'ın onay ekranına yönlendirir, dönüş /auth/callback'e gelir. */
 export async function signInWithGoogle(formData: FormData) {
-  const next = safeNextPath(String(formData.get("next") ?? ""));
-  const back = (hata: string) => `/giris?hata=${hata}&next=${encodeURIComponent(next)}`;
+  const next = safeNextPath(String(formData.get("next") ?? ""), "");
+  const nextQuery = next ? `next=${encodeURIComponent(next)}` : "";
+  const back = (hata: string) => `/giris?hata=${hata}${nextQuery ? `&${nextQuery}` : ""}`;
 
   // Sağlayıcı kapalıyken kullanıcıyı Supabase'in ham hata sayfasına göndermemek için
   if (!(await isProviderEnabled("google"))) redirect(back("google-kapali"));
@@ -40,7 +41,7 @@ export async function signInWithGoogle(formData: FormData) {
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",
     options: {
-      redirectTo: `${siteOrigin()}/auth/callback?next=${encodeURIComponent(next)}`,
+      redirectTo: `${siteOrigin()}/auth/callback${nextQuery ? `?${nextQuery}` : ""}`,
       // Birden fazla Google hesabı açıksa hangisiyle girileceğini sor
       queryParams: { prompt: "select_account" },
     },

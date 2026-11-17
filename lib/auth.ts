@@ -53,6 +53,11 @@ export function canPublish(role: AppRole | null | undefined) {
   return role === "admin" || role === "editor";
 }
 
+/** Girişten sonra varsayılan sayfa: panel ekibi yönetim paneline, diğerleri Hesabım sayfasına. */
+export function homeFor(role: AppRole | null | undefined) {
+  return role ? "/yonetim" : "/hesabim";
+}
+
 /** Yalnızca site içi göreli yollara izin verir (açık yönlendirme açığını önler). */
 export function safeNextPath(value: string | null | undefined, fallback = "/yonetim") {
   if (!value || !value.startsWith("/") || value.startsWith("//") || value.startsWith("/\\")) return fallback;

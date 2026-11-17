@@ -59,7 +59,7 @@ function AlumnusCard({ alumnus, mentorRequestUrl }: { alumnus: Alumnus; mentorRe
           )}
           {alumnus.mentor && (
             <a
-              href={`${mentorRequestUrl}${encodeURIComponent(` — ${alumnus.name}`)}`}
+              href={mentorRequestUrl}
               className={cn("inline-flex h-9 items-center gap-2 rounded-full bg-brand-accent px-3.5 text-sm font-medium text-brand-accent-foreground transition-colors hover:bg-brand-mid dark:hover:bg-brand-light", focusRing)}
             >
               <MessageCircle className="h-4 w-4" />

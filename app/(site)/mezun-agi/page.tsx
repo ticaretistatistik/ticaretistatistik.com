@@ -39,7 +39,7 @@ const focusRing =
 const deadlineFormatter = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", timeZone: "Europe/Istanbul" });
 
 const entryPoints: { icon: Icon; who: string; title: string; text: string; href: string; cta: string }[] = [
-  { icon: GraduationCap, who: "Öğrenciysen", title: "Mentor bul, fırsatları yakala", text: "Sektördeki mezunlarımızdan rehberlik al; staj ve iş ilanlarını takip et.", href: "#mentorluk", cta: "Mentorluk programı" },
+  { icon: GraduationCap, who: "Öğrenciysen", title: "Mentor bul, fırsatları yakala", text: "Sektördeki mezunlarımızdan rehberlik al; staj ve iş ilanlarını takip et.", href: "/mentorluk", cta: "Mentörlük programı" },
   { icon: Users, who: "Mezunsan", title: "Ağa katıl, deneyimini paylaş", text: "Rehbere eklen, mentor ol, kariyer hikâyeni öğrencilerle paylaş.", href: "#katil", cta: "Ağa katıl" },
   { icon: Building2, who: "Kurumsan", title: "Yetenekle tanış", text: "Staj ilanı ver, etkinliklerimizde konuşmacı ol, birlikte proje geliştirelim.", href: "#is-birligi", cta: "İş birliği" },
 ];

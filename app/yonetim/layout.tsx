@@ -7,6 +7,7 @@ import { CopyButton } from "@/components/brand/copy-button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { UserAvatar } from "@/components/admin/user-avatar";
 import { ROLE_LABEL, requireSession } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
 import { signOut } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -20,6 +21,17 @@ export default async function PanelLayout({ children }: { children: ReactNode })
   const { user, profile } = await requireSession("/yonetim");
   const role = profile?.role ?? null;
 
+  // Menüdeki bekleyen iş rozetleri (mentörlük: eşleştirme bekleyen başvurular + mentör başvuruları)
+  const badges: Record<string, number> = {};
+  if (role === "admin" || role === "editor") {
+    const supabase = createClient();
+    const [{ count: requests }, { count: mentors }] = await Promise.all([
+      supabase.from("mentorship_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
+      supabase.from("mentors").select("profile_id", { count: "exact", head: true }).eq("status", "pending"),
+    ]);
+    badges["/yonetim/mentorluk"] = (requests ?? 0) + (mentors ?? 0);
+  }
+
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur-xl">
@@ -29,7 +41,7 @@ export default async function PanelLayout({ children }: { children: ReactNode })
               <img src="/img/icon.svg" alt="" width={32} height={32} className="h-8 w-8 rounded-lg" />
               <span className="hidden whitespace-nowrap text-sm font-semibold text-foreground 2xl:inline">Yönetim paneli</span>
             </Link>
-            {role && <PanelNav role={role} />}
+            {role && <PanelNav role={role} badges={badges} />}
           </div>
           <div className="flex items-center gap-1.5">
             <Link
@@ -70,8 +82,11 @@ export default async function PanelLayout({ children }: { children: ReactNode })
             </span>
             <h1 className="mt-6 font-serif text-2xl font-normal text-foreground">Panel erişimin henüz yok</h1>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-              Giriş yaptın, ancak hesabına bir rol atanmamış. Bir yöneticiden aşağıdaki bilgilerle yetki iste.
+              Giriş yaptın, ancak hesabına bir panel rolü atanmamış. Bir yöneticiden aşağıdaki bilgilerle yetki iste.
             </p>
+            <Link href="/hesabim" className="mt-4 inline-flex text-sm font-medium text-brand-accent underline-offset-4 hover:underline">
+              Mentörlük başvurun için Hesabım sayfasına git
+            </Link>
             <dl className="mt-6 space-y-2 rounded-2xl border border-border bg-muted/40 p-4 text-left text-sm">
               <div className="flex items-center justify-between gap-3">
                 <dt className="text-muted-foreground">E-posta</dt>

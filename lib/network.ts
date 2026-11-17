@@ -68,8 +68,9 @@ const mail = (subject: string) => `mailto:${MAIL}?subject=${encodeURIComponent(s
 
 export const NETWORK_LINKS = {
   join: mail("Mezun ağına katılım"),
-  mentorRequest: mail("Mentor talebi"),
-  mentorApply: mail("Mentor olmak istiyorum"),
+  // Mentörlük artık sitede: başvuru ve mentör olma formları (/mentorluk)
+  mentorRequest: "/mentorluk/basvuru",
+  mentorApply: "/mentorluk/mentor-ol",
   postOpportunity: mail("Staj / iş ilanı"),
   partner: mail("Kurumsal iş birliği"),
   story: mail("Mezun hikâyesi"),

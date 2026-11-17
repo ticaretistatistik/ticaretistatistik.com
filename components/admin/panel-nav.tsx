@@ -2,16 +2,21 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Contact, FileText, FolderKanban, Users } from "lucide-react";
+import { Contact, FileText, FolderKanban, Handshake, Users } from "lucide-react";
 import type { AppRole } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 
-export function PanelNav({ role }: { role: AppRole }) {
+export function PanelNav({ role, badges = {} }: { role: AppRole; badges?: Record<string, number> }) {
   const pathname = usePathname();
   const links = [
     { href: "/yonetim/yazilar", label: "Yazılar", icon: FileText },
     { href: "/yonetim/projeler", label: "Projeler", icon: FolderKanban },
-    ...(role === "admin" || role === "editor" ? [{ href: "/yonetim/kisiler", label: "Kişiler", icon: Contact }] : []),
+    ...(role === "admin" || role === "editor"
+      ? [
+          { href: "/yonetim/mentorluk", label: "Mentörlük", icon: Handshake },
+          { href: "/yonetim/kisiler", label: "Kişiler", icon: Contact },
+        ]
+      : []),
     ...(role === "admin" ? [{ href: "/yonetim/kullanicilar", label: "Kullanıcılar", icon: Users }] : []),
   ];
   return (
@@ -31,6 +36,12 @@ export function PanelNav({ role }: { role: AppRole }) {
           >
             <Icon className="h-4 w-4" />
             <span className="hidden md:inline">{label}</span>
+            {badges[href] ? (
+              <span className="rounded-full bg-brand-accent px-1.5 py-px font-mono text-[10px] leading-4 text-brand-accent-foreground">
+                {badges[href]}
+                <span className="sr-only"> bekleyen</span>
+              </span>
+            ) : null}
           </Link>
         );
       })}

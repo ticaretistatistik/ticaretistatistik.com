@@ -15,9 +15,10 @@
 7. [İçerik Yönetimi (MDX)](#i̇çerik-yönetimi-mdx)
 8. [Veritabanı (Supabase)](#veritabanı-supabase)
 9. [Yönetim Paneli](#yönetim-paneli)
-10. [Tasarım Sistemi](#tasarım-sistemi)
-11. [Katkıda Bulunma Rehberi](#katkıda-bulunma-rehberi)
-12. [Lisans](#lisans)
+10. [Mentörlük Programı](#mentörlük-programı)
+11. [Tasarım Sistemi](#tasarım-sistemi)
+12. [Katkıda Bulunma Rehberi](#katkıda-bulunma-rehberi)
+13. [Lisans](#lisans)
 
 ## Proje Hakkında
 
@@ -139,7 +140,7 @@ npm run db:check             # bağlantıyı ve erişim kurallarını (RLS) doğ
 | **Editör** (`editor`) | Tüm yazıları düzenler ve yayınlar (yönetim kurulu) |
 | **Yazar** (`author`) | Kendi yazılarını yazar, incelemeye gönderir; yayınlayamaz (birim üyeleri) |
 
-- **Yeni üye ekleme:** bir yönetici `/yonetim/kullanicilar` sayfasındaki **Üye davet et** alanına kişinin Google hesabının e-postasını yazıp rolünü seçer. Kişi `/giris` sayfasından bu adresle Google'a girdiğinde doğrudan o rolle panele erişir. Supabase'de yeni kayıtlar kapalı olduğundan davet edilmeyen biri giriş yapamaz.
+- **Yeni üye ekleme:** bir yönetici `/yonetim/kullanicilar` sayfasındaki **Üye davet et** alanına kişinin Google hesabının e-postasını yazıp rolünü seçer. Kişi `/giris` sayfasından bu adresle Google'a girdiğinde doğrudan o rolle panele erişir. Davet edilmeden Google ile giren biri (ör. mentörlük için gelen öğrenci) rolsüz bir hesap açar ve yönetim panelinde hiçbir şey göremez.
 - **Rol değiştirme / erişimi kaldırma:** aynı sayfadaki listeden rol seçilir; "Rol yok" erişimi kaldırır.
 - **Kullanıcıyı silme:** listedeki çöp kutusu düğmesi hesabı sistemden tamamen kaldırır (hiç giriş yapmamış davetlilerde daveti geri alır). Açık oturumu hemen geçersiz olur; yazdığı yazılar, projeler ve yüklediği dosyalar sitede kalır, kişi listesindeki kaydı panel hesabından ayrılır. Yönetici kendi hesabını silemez. Tekrar eklemek için yeniden davet gerekir.
 - **Komut satırından:** `npm run role -- ad@gmail.com admin` (`admin`, `editor`, `author` veya `yok`). Hesap yoksa davet gibi oluşturur; ilk yöneticiyi atamak için kullanılır.
@@ -151,6 +152,24 @@ npm run db:check             # bağlantıyı ve erişim kurallarını (RLS) doğ
   2. *Clients* → **Web application** türünde istemci oluşturun; *Authorized redirect URIs* alanına `https://<supabase-proje-ref>.supabase.co/auth/v1/callback` yazın.
   3. Supabase → Authentication → **Sign In / Providers** → Google: etkinleştirin, Client ID ve Client Secret'ı yapıştırın. Aynı sayfada **Email** sağlayıcısını kapatın (site e-postayla giriş kullanmıyor).
   4. Supabase → Authentication → **URL Configuration**: *Site URL* olarak canlı alan adını, *Redirect URLs* listesine `http://localhost:3000/**` ve `https://<alan-adı>/**` ekleyin.
+
+## Mentörlük Programı
+
+Öğrencileri mezunlar ve sektör profesyonelleriyle eşleştiren program. Tüm taraflar Google ile giriş yapar; mentörlük hesapları panel rollerinden ayrıdır (öğrenci ve mentörler yönetim paneline giremez).
+
+| Sayfa | Kim | Ne yapılır |
+| --- | --- | --- |
+| `/mentorluk` | Herkes | Program tanıtımı, onaylı mentörlerin listesi (e-posta ve başvuru notu olmadan) |
+| `/mentorluk/basvuru` | Öğrenci | Hedef, ilgi alanları ve isteğe bağlı mentör tercihiyle başvuru (aynı anda tek açık başvuru) |
+| `/mentorluk/mentor-ol` | Mentör adayı | Unvan, kurum, konular, tanıtım, kontenjan; fotoğraf olarak Google fotoğrafı kullanılır |
+| `/hesabim` | Giriş yapan herkes | Başvuru durumu ve adımları, eşleşilen mentör, geri çekme; mentör başvurusunun durumu |
+| `/mentor` | Onaylı mentör | Yanıt bekleyen talepler (kabul / uygun değilim), süren mentörlükler, tamamlama, profil ve kontenjan |
+| `/yonetim/mentorluk` | Yönetici, editör | Başvuruları mentöre atama (tercih, ortak konu ve boş kontenjana göre sıralı), kapatma; mentör başvurularını onaylama / pasife alma |
+
+- **Akış:** başvuru → birim eşleştirir → mentör kabul eder (ya da reddeder, başvuru yeniden eşleştirmeye döner) → görüşmeler → tamamlandı.
+- **Gizlilik:** e-posta adresleri tablolarda tutulmaz. Öğrenci ile mentör birbirinin e-postasını ancak mentör talebi kabul ettikten sonra görür; birim tüm başvuru sahiplerininkini görür. Durum geçişleri veritabanı fonksiyonlarıyla yapılır (`supabase/migrations/20261118004000_mentorluk.sql`), öğrenci ya da mentör kendi kaydını onaylayamaz.
+- **Kayıt ayarı:** öğrenci ve mentörlerin giriş yapabilmesi için Supabase → Authentication → Sign In / Providers → **Allow new users to sign up** açık olmalıdır.
+- **Onay metinleri** (`lib/mentorship.ts` → `CONSENT_TEXT`) taslaktır; KVKK aydınlatma metniyle birlikte gözden geçirilmelidir.
 
 ## Tasarım Sistemi
 

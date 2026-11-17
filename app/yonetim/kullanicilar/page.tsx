@@ -28,15 +28,29 @@ const MESSAGES: Record<string, { ok: boolean; text: string }> = {
   silinemedi: { ok: false, text: "Kullanıcı silinemedi. Lütfen tekrar dene." },
 };
 
-export default async function UsersPage({ searchParams }: { searchParams: { kaydedildi?: string; silindi?: string; hata?: string } }) {
+export default async function UsersPage({
+  searchParams,
+}: {
+  searchParams: { kaydedildi?: string; silindi?: string; hata?: string; grup?: string };
+}) {
   // Yalnızca yöneticiler: aşağıdaki gizli anahtarlı istemci bu kontrolden sonra kullanılır
   const session = await requireRole(["admin"]);
   if (!session) return null;
 
-  const [{ data: profiles }, { data: usersData }] = await Promise.all([
-    createClient().from("profiles").select("id, full_name, avatar_url, role, created_at").order("created_at"),
-    createAdminClient().auth.admin.listUsers({ perPage: 200 }),
+  const supabase = createClient();
+  const [{ data: profiles }, { data: usersData }, { data: mentorRows }, { data: requestRows }] = await Promise.all([
+    supabase.from("profiles").select("id, full_name, avatar_url, role, created_at").order("created_at"),
+    createAdminClient().auth.admin.listUsers({ perPage: 1000 }),
+    supabase.from("mentors").select("profile_id, status"),
+    supabase.from("mentorship_requests").select("student_id"),
   ]);
+  const mentorStatus = new Map((mentorRows ?? []).map((row) => [row.profile_id, row.status]));
+  const students = new Set((requestRows ?? []).map((row) => row.student_id));
+  // Panel ekibi (rolü olanlar) ile mentörlük için giriş yapan hesaplar ayrı listelenir
+  const group = searchParams.grup === "diger" ? "diger" : "ekip";
+  const teamCount = (profiles ?? []).filter((profile) => profile.role).length;
+  const otherCount = (profiles ?? []).length - teamCount;
+  const visible = (profiles ?? []).filter((profile) => (group === "ekip" ? profile.role : !profile.role));
   const emails = new Map((usersData?.users ?? []).map((user) => [user.id, { email: user.email, lastSignIn: user.last_sign_in_at }]));
   const message = searchParams.kaydedildi
     ? MESSAGES.kaydedildi
@@ -50,7 +64,7 @@ export default async function UsersPage({ searchParams }: { searchParams: { kayd
     <div>
       <h1 className="font-serif text-3xl font-normal text-foreground md:text-4xl">Kullanıcılar</h1>
       <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-        Davet edilen ve giriş yapan herkes burada listelenir. Rolü olmayanlar panelde hiçbir şey göremez; yönetim kurulu için{" "}
+        Davet edilen ve giriş yapan herkes burada listelenir. Rolü olmayanlar yönetim panelinde hiçbir şey göremez; yönetim kurulu için{" "}
         <strong className="text-foreground">Editör</strong>, birim üyeleri için <strong className="text-foreground">Yazar</strong> önerilir.
       </p>
 
@@ -81,9 +95,36 @@ export default async function UsersPage({ searchParams }: { searchParams: { kayd
         ))}
       </dl>
 
-      <div className="mt-6 overflow-hidden rounded-2xl border border-border bg-card">
+      <nav aria-label="Hesap grubu" className="mt-8 flex flex-wrap gap-2">
+        {[
+          { key: "ekip", label: "Panel ekibi", count: teamCount },
+          { key: "diger", label: "Mentörlük hesapları", count: otherCount },
+        ].map((item) => (
+          <a
+            key={item.key}
+            href={item.key === "ekip" ? "/yonetim/kullanicilar" : "/yonetim/kullanicilar?grup=diger"}
+            aria-current={group === item.key ? "page" : undefined}
+            className={
+              group === item.key
+                ? "inline-flex h-9 items-center gap-2 rounded-full border border-brand-accent bg-brand-accent px-3.5 text-sm text-brand-accent-foreground"
+                : "inline-flex h-9 items-center gap-2 rounded-full border border-border bg-card px-3.5 text-sm text-muted-foreground hover:text-foreground"
+            }
+          >
+            {item.label}
+            <span className="font-mono text-[11px] opacity-70">{item.count}</span>
+          </a>
+        ))}
+      </nav>
+      {group === "diger" && (
+        <p className="mt-3 text-sm text-muted-foreground">
+          Mentörlük programı için Google ile giriş yapan öğrenci ve mentörler. Panel rolleri yoktur; mentörlük işlemleri Mentörlük sayfasından yönetilir.
+        </p>
+      )}
+
+      <div className="mt-4 overflow-hidden rounded-2xl border border-border bg-card">
+        {visible.length === 0 && <p className="px-6 py-10 text-center text-sm text-muted-foreground">Bu grupta hesap yok.</p>}
         <ul className="divide-y divide-border">
-          {(profiles ?? []).map((profile) => {
+          {visible.map((profile) => {
             const info = emails.get(profile.id);
             const isSelf = profile.id === session.user.id;
             return (
@@ -93,6 +134,14 @@ export default async function UsersPage({ searchParams }: { searchParams: { kayd
                   <p className="truncate font-semibold text-foreground">
                     {profile.full_name || info?.email || "İsimsiz kullanıcı"}
                     {isSelf && <span className="ml-2 text-xs font-normal text-muted-foreground">(sen)</span>}
+                    {mentorStatus.has(profile.id) && (
+                      <span className="ml-2 rounded-full border border-brand-accent/30 bg-brand-accent/10 px-2 py-px align-middle text-[11px] font-medium text-brand-accent">
+                        {mentorStatus.get(profile.id) === "approved" ? "Mentör" : "Mentör başvurusu"}
+                      </span>
+                    )}
+                    {students.has(profile.id) && (
+                      <span className="ml-2 rounded-full border border-border px-2 py-px align-middle text-[11px] font-medium text-muted-foreground">Öğrenci</span>
+                    )}
                   </p>
                   {profile.full_name && <p className="truncate text-sm text-muted-foreground">{info?.email}</p>}
                   <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
