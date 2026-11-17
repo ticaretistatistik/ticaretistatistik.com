@@ -93,7 +93,7 @@ export default async function EventsPage() {
                     </p>
                     
                     <div className="flex flex-wrap justify-center gap-4">
-                      <a href="https://instagram.com/ticaretistatistik" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-zinc-900 dark:bg-white text-white dark:text-black px-6 py-3 rounded-full text-sm font-medium hover:bg-zinc-800 dark:hover:bg-zinc-100 transition-colors shadow-sm">
+                      <a href="https://instagram.com/istatistikticaret" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-zinc-900 dark:bg-white text-white dark:text-black px-6 py-3 rounded-full text-sm font-medium hover:bg-zinc-800 dark:hover:bg-zinc-100 transition-colors shadow-sm">
                         <Instagram className="w-4 h-4" />
                         Instagram'dan Takip Et
                       </a>

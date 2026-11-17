@@ -27,7 +27,7 @@ const columns = [
 ];
 
 const socials = [
-  { label: "Instagram", href: "https://instagram.com/iticu.istatistik", icon: Instagram },
+  { label: "Instagram", href: "https://instagram.com/istatistikticaret", icon: Instagram },
   { label: "GitHub", href: "https://github.com/ticaretistatistik", icon: Github },
   { label: "E-posta", href: "mailto:ticaretstat@gmail.com", icon: Mail },
 ];
@@ -39,8 +39,8 @@ export function Footer() {
         <div className="grid grid-cols-2 gap-x-6 gap-y-12 md:grid-cols-12">
           <div className="col-span-2 md:col-span-5">
             <Link href="/" aria-label="İstatistik Ticaret — Ana sayfa" className={`inline-flex rounded-xl ${focusRing}`}>
-              <img src="/img/logo-lacivert.png" alt="" width={100} height={48} className="h-14 w-auto dark:hidden" />
-              <img src="/img/logo-beyaz.png" alt="" width={100} height={48} className="hidden h-14 w-auto dark:block" />
+              <img src="/img/logo-lacivert.png" alt="" width={602} height={273} className="h-14 w-auto dark:hidden" />
+              <img src="/img/logo-beyaz.png" alt="" width={602} height={273} className="hidden h-14 w-auto dark:block" />
             </Link>
             <p className="mt-6 max-w-sm text-sm leading-relaxed text-muted-foreground">
               İstanbul Ticaret Üniversitesi İstatistik Bölümü öğrencileri tarafından kurulan, veri bilimi ve istatistik

@@ -113,7 +113,8 @@ Kurumsal kimliğin ana rengi logo laciverti **`#1F274B`**'dir. Renkler `app/glob
 | `brand-mid` / `brand-tint` / `brand-light` | `#364BA1` / `#94A6F0` / `#E1E6FA` | | Ara tonlar, ışımalar, yumuşak zeminler |
 
 - Lacivert koyu zeminde görünmediği için dark modda vurgu rengi aynı tonun açık hâline (`#94A6F0`) geçer. Vurgulu bir zeminin üzerine metin yazarken her zaman `text-brand-accent-foreground` kullanın.
-- Logo dosyaları: `public/img/logo-lacivert.png` (light), `public/img/logo-beyaz.png` (dark), orijinal: `public/img/istatistik-ticaret-logo.png`.
+- **Logo:** `public/img/logo-lacivert.png` (light) ve `public/img/logo-beyaz.png` (dark) şeffaf zeminlidir; resmi orijinaller `public/img/brand/logo-lacivert-orijinal.jpg` ve `logo-beyaz-orijinal.jpg`.
+- **İkon:** Logodaki işaretten (sağ alt çeyreği kesik disk + 5 düğümlü yükselen çizgi) türetilmiştir. Ana çizim `public/img/brand/icon-app.svg`; sekme ikonu küçük boyutlarda okunsun diye daha kalın çizilmiş `public/img/icon.svg` ve `public/favicon.ico` (16/32/48). Apple ana ekran ikonu `public/img/apple-touch-icon.png`, Android/PWA ikonları `public/img/icon-192.png` ve `public/img/brand/icon-512.png`.
 - Ortak arayüz bileşenleri `components/ui/` altındadır (`SpotlightCard`, `Marquee`, `NumberTicker`, `Reveal`, `SectionHeading`).
 
 ## Katkıda Bulunma Rehberi

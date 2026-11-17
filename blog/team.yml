@@ -31,7 +31,7 @@ ikrademir:
   bio: Başkana iç işleyiş ve birimler arası koordinasyonda destek olur; etkinlik ve proje takibini yürütür.
   email: ikrademir013@gmail.com
   url: https://ticaretistatistik.com/
-  image_url: /img/icon-cropped.png
+  image_url: /img/icon-192.png
 
 melikecumak:
   name: Melike Çumak
@@ -41,7 +41,7 @@ melikecumak:
   bio: Topluluğun resmi yazışmalarını, üye kayıtlarını ve belge yönetimini yürütür; toplantı tutanaklarını tutar.
   email: melikecumak@gmail.com
   url: https://ticaretistatistik.com/
-  image_url: /img/icon-cropped.png
+  image_url: /img/icon-192.png
 
 # --- Birimler ---
 ezgihaleozturk:
@@ -54,7 +54,7 @@ ezgihaleozturk:
   bio: Topluluğun veri tabanını ve web sitesini yönetir; topluluk içi veri analizi ve raporlama süreçlerini yürütür.
   email: ezgi.hale07@gmail.com
   url: https://github.com/ticaretistatistik
-  image_url: /img/icon-cropped.png
+  image_url: /img/icon-192.png
 
 burcuavcu:
   name: Burcu Avcu
@@ -66,7 +66,7 @@ burcuavcu:
   bio: Topluluğun görsel kimliğini ve sosyal medya iletişimini yönetir.
   email: burcuavcu@gmail.com
   url: https://github.com/ticaretistatistik
-  image_url: /img/icon-cropped.png
+  image_url: /img/icon-192.png
 
 elifnuryildirim:
   name: Elif Nur Yıldırım
@@ -78,7 +78,7 @@ elifnuryildirim:
   bio: Sponsorluk anlaşmaları ve kurumsal iş birliklerinin geliştirilmesinden sorumludur.
   email: ticaretstat@gmail.com
   url: https://ticaret.edu.tr/istatistik/
-  image_url: /img/icon-cropped.png
+  image_url: /img/icon-192.png
 
 # --- Akademik Danışmanlar ---
 
@@ -89,4 +89,4 @@ denizgerceker:
   role_rank: 1
   email: dgerceker@ticaret.edu.tr
   url: https://ticaret.edu.tr
-  image_url: /img/icon-cropped.png
+  image_url: /img/icon-192.png

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Fraunces, Inter } from "next/font/google";
 import "@/app/globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -15,8 +15,19 @@ export const metadata: Metadata = {
   title: "İstanbul Ticaret Üniversitesi İstatistik Topluluğu",
   description: "İstatistik ve Veri Bilimi alanında etkinlikler, eğitimler ve projeler düzenleyen öğrenci topluluğu.",
   icons: {
-    icon: "/img/favicon.png",
+    icon: [
+      { url: "/img/icon.svg", type: "image/svg+xml" },
+      { url: "/favicon.ico", sizes: "16x16 32x32 48x48" },
+    ],
+    apple: { url: "/img/apple-touch-icon.png", sizes: "180x180" },
   },
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f8f9fc" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a0c15" },
+  ],
 };
 
 export default function RootLayout({

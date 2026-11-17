@@ -69,7 +69,7 @@ const curriculumLinks: NavItem[] = [
 ].map((item) => ({ ...item, icon: GraduationCap, description: "Müfredat (PDF)", external: true }));
 
 const socialLinks = [
-  { label: "Instagram", href: "https://instagram.com/iticu.istatistik", icon: Instagram },
+  { label: "Instagram", href: "https://instagram.com/istatistikticaret", icon: Instagram },
   { label: "GitHub", href: "https://github.com/ticaretistatistik", icon: Github },
 ];
 
@@ -252,8 +252,8 @@ export function Navbar() {
             className={cn("flex shrink-0 items-center rounded-lg", focusRing)}
             onClick={closeMobile}
           >
-            <img src="/img/logo-lacivert.png" alt="" width={100} height={48} className="h-10 w-auto dark:hidden" />
-            <img src="/img/logo-beyaz.png" alt="" width={100} height={48} className="hidden h-10 w-auto dark:block" />
+            <img src="/img/logo-lacivert.png" alt="" width={602} height={273} className="h-10 w-auto dark:hidden" />
+            <img src="/img/logo-beyaz.png" alt="" width={602} height={273} className="hidden h-10 w-auto dark:block" />
           </Link>
 
           <nav aria-label="Ana menü" className="hidden items-center gap-0.5 lg:flex">
