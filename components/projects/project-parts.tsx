@@ -2,8 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight, CalendarClock, ClipboardList, FlaskConical, ListChecks, Timer, Users } from "lucide-react";
 import { BrandMark } from "@/components/brand/brand-mark";
 import { SpotlightCard } from "@/components/ui/spotlight-card";
-import type { Author } from "@/lib/authors";
-import { STATUS_META, TONE_CLASS, TYPE_LABEL, daysLeft, shortDateFormatter, type Project } from "@/lib/projects";
+import { STATUS_META, TONE_CLASS, TYPE_LABEL, daysLeft, isExternal, shortDateFormatter, type Project, type ProjectMember } from "@/lib/project-meta";
 import { cn } from "@/lib/utils";
 
 export function StatusPill({ status, className }: { status: Project["status"]; className?: string }) {
@@ -28,14 +27,6 @@ export function TypePill({ type, className }: { type: Project["type"]; className
     <span className={cn("inline-flex items-center gap-1.5 rounded-full border border-border bg-background/80 px-2.5 py-1 text-xs font-medium text-foreground backdrop-blur", className)}>
       <Icon className="h-3.5 w-3.5" />
       {TYPE_LABEL[type]}
-    </span>
-  );
-}
-
-export function DraftPill() {
-  return (
-    <span className="inline-flex items-center rounded-full border border-dashed border-amber-500/60 bg-amber-500/10 px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider text-amber-700 dark:text-amber-300">
-      Taslak · yalnızca geliştirmede
     </span>
   );
 }
@@ -80,15 +71,15 @@ export function SurveyFacts({ project, className }: { project: Project; classNam
   );
 }
 
-export function AuthorStack({ authors, size = 28 }: { authors: Author[]; size?: number }) {
-  if (!authors.length) return null;
+export function AuthorStack({ members, size = 28 }: { members: ProjectMember[]; size?: number }) {
+  if (!members.length) return null;
   return (
     <div className="flex min-w-0 items-center gap-2.5">
       <div className="flex shrink-0 -space-x-2">
-        {authors.slice(0, 4).map((author) => (
+        {members.slice(0, 4).map((member) => (
           <img
-            key={author.key}
-            src={author.image_url || "/img/icon-192.png"}
+            key={member.key}
+            src={member.imageUrl || "/img/icon-192.png"}
             alt=""
             width={size}
             height={size}
@@ -99,21 +90,67 @@ export function AuthorStack({ authors, size = 28 }: { authors: Author[]; size?: 
         ))}
       </div>
       <span className="truncate text-sm text-muted-foreground">
-        {authors[0].name}
-        {authors.length > 1 && ` +${authors.length - 1}`}
+        {members[0].name}
+        {members.length > 1 && ` +${members.length - 1}`}
       </span>
     </div>
   );
 }
 
-export function ProjectCard({ project, authors }: { project: Project; authors: Author[] }) {
+/** Proje sayfasındaki ekip listesi: fotoğraf, ad, projedeki görev. */
+export function ProjectTeam({ members }: { members: ProjectMember[] }) {
+  if (!members.length) return null;
+  return (
+    <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      {members.map((member) => {
+        const body = (
+          <>
+            <img
+              src={member.imageUrl || "/img/icon-192.png"}
+              alt=""
+              width={48}
+              height={48}
+              loading="lazy"
+              className="h-12 w-12 shrink-0 rounded-full border border-border bg-muted object-cover"
+            />
+            <span className="min-w-0">
+              <span className="block truncate font-semibold text-foreground">{member.name}</span>
+              <span className="block truncate text-sm text-muted-foreground">{member.role || member.title || "Ekip üyesi"}</span>
+            </span>
+            {member.url && <ArrowUpRight className="ml-auto h-4 w-4 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground" />}
+          </>
+        );
+        const className = "group flex items-center gap-4 rounded-2xl border border-border bg-card p-4";
+        return (
+          <li key={member.key}>
+            {member.url ? (
+              <a
+                href={member.url}
+                target={isExternal(member.url) ? "_blank" : undefined}
+                rel={isExternal(member.url) ? "noopener noreferrer" : undefined}
+                className={cn(className, "transition-colors hover:border-foreground/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent")}
+              >
+                {body}
+                {isExternal(member.url) && <span className="sr-only">(yeni sekmede açılır)</span>}
+              </a>
+            ) : (
+              <div className={className}>{body}</div>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+export function ProjectCard({ project }: { project: Project }) {
   return (
     <SpotlightCard className="h-full">
       <Link href={project.permalink} className="flex h-full flex-col focus-visible:outline-none">
         <div className="relative aspect-[16/9] overflow-hidden border-b border-border bg-muted">
-          {project.cover ? (
+          {project.coverUrl ? (
             <img
-              src={project.cover.src}
+              src={project.coverUrl}
               alt=""
               loading="lazy"
               className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover/spot:scale-[1.03] motion-reduce:transition-none"
@@ -129,7 +166,6 @@ export function ProjectCard({ project, authors }: { project: Project; authors: A
         <div className="flex flex-1 flex-col p-5 md:p-6">
           <div className="flex flex-wrap items-center gap-2">
             <StatusPill status={project.status} />
-            {project.draft && <DraftPill />}
           </div>
           <h3 className="mt-4 text-lg font-semibold leading-snug text-foreground">{project.title}</h3>
           <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted-foreground">{project.summary}</p>
@@ -137,8 +173,8 @@ export function ProjectCard({ project, authors }: { project: Project; authors: A
           {project.type === "anket" && <SurveyFacts project={project} className="mt-4 text-muted-foreground" />}
 
           <div className="mt-auto flex items-center justify-between gap-4 pt-6">
-            {authors.length > 0 ? (
-              <AuthorStack authors={authors} />
+            {project.members.length > 0 ? (
+              <AuthorStack members={project.members} />
             ) : (
               <time dateTime={project.date} className="text-sm text-muted-foreground">
                 {shortDateFormatter.format(new Date(project.date))}

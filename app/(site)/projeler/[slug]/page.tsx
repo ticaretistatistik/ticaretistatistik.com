@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, ArrowUpRight, CalendarDays } from "lucide-react";
-import { MDXContent } from "@/components/mdx-content";
-import { AuthorStack, DraftPill, GeneratedCover, StatusPill, SurveyFacts, SurveyResults, TypePill } from "@/components/projects/project-parts";
-import { getAuthors } from "@/lib/authors";
+import { Markdown } from "@/components/markdown/markdown";
+import { PROSE_CLASS } from "@/components/markdown/markdown-components";
+import { AuthorStack, GeneratedCover, ProjectTeam, StatusPill, SurveyFacts, SurveyResults, TypePill } from "@/components/projects/project-parts";
 import { dateFormatter, getProject, getProjects, isExternal } from "@/lib/projects";
 import { cn } from "@/lib/utils";
 
@@ -14,25 +14,26 @@ interface Props {
   params: { slug: string };
 }
 
-export function generateStaticParams() {
-  return getProjects().map((project) => ({ slug: project.slug }));
+export async function generateStaticParams() {
+  return (await getProjects()).map((project) => ({ slug: project.slug }));
 }
 
-export function generateMetadata({ params }: Props): Metadata {
-  const project = getProject(params.slug);
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const project = await getProject(params.slug);
   if (!project) return {};
-  return { title: project.title, description: project.summary };
+  return {
+    title: project.title,
+    description: project.summary,
+    openGraph: { title: project.title, description: project.summary, images: project.coverUrl ? [project.coverUrl] : undefined },
+  };
 }
 
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
-export default function ProjectPage({ params }: Props) {
-  const project = getProject(params.slug);
+export default async function ProjectPage({ params }: Props) {
+  const project = await getProject(params.slug);
   if (!project) notFound();
-
-  const allAuthors = getAuthors();
-  const authors = project.authors.map((id) => allAuthors[id]).filter(Boolean);
   const isSurvey = project.type === "anket";
   const formUrl = project.survey?.formUrl;
 
@@ -56,7 +57,6 @@ export default function ProjectPage({ params }: Props) {
           <div className="mt-8 flex flex-wrap items-center gap-2">
             <TypePill type={project.type} />
             <StatusPill status={project.status} />
-            {project.draft && <DraftPill />}
           </div>
           <h1 className="mt-5 font-serif text-[clamp(2.25rem,5vw,3.75rem)] font-normal leading-[1.05] tracking-[-0.02em] text-foreground">
             {project.title}
@@ -74,7 +74,7 @@ export default function ProjectPage({ params }: Props) {
                 Son gün: {dateFormatter.format(new Date(project.endDate))}
               </span>
             )}
-            <AuthorStack authors={authors} size={30} />
+            <AuthorStack members={project.members} size={30} />
           </div>
 
           {project.tags.length > 0 && (
@@ -165,18 +165,32 @@ export default function ProjectPage({ params }: Props) {
         )}
 
         {/* KAPAK */}
-        {project.cover ? (
+        {project.coverUrl ? (
           <div className="mb-12 overflow-hidden rounded-2xl border border-border bg-muted">
-            <img src={project.cover.src} alt={`${project.title} ekran görüntüsü`} className="max-h-[32rem] w-full object-cover object-top" />
+            <img src={project.coverUrl} alt={`${project.title} kapak görseli`} className="max-h-[32rem] w-full object-cover object-top" />
           </div>
         ) : (
           !isSurvey && <GeneratedCover project={project} className="mb-12 aspect-[21/9] rounded-2xl" />
         )}
 
         {/* İÇERİK */}
-        <div className="prose prose-zinc max-w-none dark:prose-invert prose-headings:font-semibold prose-headings:text-foreground prose-a:text-brand-accent">
-          <MDXContent code={project.content} />
-        </div>
+        {project.content.trim() && (
+          <div className={PROSE_CLASS}>
+            <Markdown content={project.content} />
+          </div>
+        )}
+
+        {/* EKİP */}
+        {project.members.length > 0 && (
+          <section aria-labelledby="ekip" className="mt-14 border-t border-border pt-10">
+            <h2 id="ekip" className="font-serif text-3xl font-normal text-foreground">
+              Proje ekibi
+            </h2>
+            <div className="mt-6">
+              <ProjectTeam members={project.members} />
+            </div>
+          </section>
+        )}
       </div>
     </article>
   );

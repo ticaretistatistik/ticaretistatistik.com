@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Lock } from "lucide-react";
 import { PostEditor } from "@/components/admin/post-editor";
 import { requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -29,7 +29,15 @@ export default async function EditPostPage({ params, searchParams }: { params: {
         <ArrowLeft className="h-4 w-4" />
         Yazılar
       </Link>
-      <PostEditor post={post} authors={authors ?? []} role={session.role} savedIntent={searchParams.kaydedildi} />
+      {session.role === "author" && !["draft", "review"].includes(post.status) ? (
+        <div className="mx-auto max-w-lg rounded-3xl border border-border bg-card p-8 text-center">
+          <Lock className="mx-auto h-8 w-8 text-muted-foreground" />
+          <h1 className="mt-4 font-serif text-2xl text-foreground">{post.title}</h1>
+          <p className="mt-2 text-sm text-muted-foreground">Bu yazı yayında. Değişiklik için bir editöre ya da yöneticiye başvur.</p>
+        </div>
+      ) : (
+        <PostEditor post={post} authors={authors ?? []} role={session.role} savedIntent={searchParams.kaydedildi} />
+      )}
     </div>
   );
 }

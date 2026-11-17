@@ -93,22 +93,21 @@ Blog yazıları artık veritabanında tutulur ve **yönetim panelinden** yazıl�
 
 ### Proje veya Anket Ekleme (Veri ve Gelişim Birimi)
 
-Projeler ve anketler `/projeler` sayfasında listelenir. Her biri `projeler/<klasör-adı>/index.mdx` dosyasıdır; klasör adı sayfa adresi olur (`/projeler/<klasör-adı>`). En hızlı yol, `projeler/ornek-acik-anket` veya `projeler/ornek-sonuclanan-anket` klasörünü kopyalayıp alanları doldurmaktır.
+Projeler ve anketler veritabanında tutulur ve **yönetim panelinden** eklenir: `/yonetim/projeler` → **Yeni proje**. Sitede `/projeler` sayfasında listelenir, her biri `/projeler/<adres>` sayfasında açılır.
 
 | Alan | Açıklama |
 | --- | --- |
-| `type` | `proje` veya `anket` |
-| `status` | Proje: `planlaniyor`, `devam-ediyor`, `yayinda`, `bakimda`, `tamamlandi` · Anket: `acik`, `kapali`, `sonuclandi` |
-| `date` / `endDate` | Başlangıç/yayın tarihi ve (anketlerde) son yanıt günü |
-| `summary` | Kartlarda görünen 1–2 cümlelik özet |
-| `cover` | İsteğe bağlı kapak görseli (aynı klasöre koyup `./gorsel.png` yazın); yoksa otomatik kapak üretilir |
-| `authors` | `blog/authors.yml` içindeki kişi anahtarları |
-| `links` | Butonlar: `- label: GitHub` / `url: https://…` (ilki ana buton olur) |
-| `survey` | Anketler için `formUrl`, `duration` (dk), `questions`, `participants` (yanıt sayısı) |
-| `results` | Sonuç grafikleri: her soru için `question`, `unit` (`%` veya `kişi`) ve `items` listesi |
-| `draft` | `true` ise yalnızca `npm run dev` ile görünür, canlı sitede yayınlanmaz |
+| Tür ve durum | **Proje** (planlanıyor, devam ediyor, yayında, bakımda, tamamlandı) ya da **anket** (yanıtlara açık, kapandı, sonuçlar açıklandı) |
+| Tarihler | Başlangıç / yayın tarihi; anketlerde son yanıt günü |
+| Ekip | Kişiler listesinden seçilir; her kişiye projedeki görevi yazılır (ör. Proje lideri) ve sıralanabilir. Sitede proje sayfasında "Proje ekibi" olarak görünür |
+| Bağlantılar | Proje sayfasının başındaki düğmeler; ilki ana düğmedir. Adresler `https://` ya da site içi `/…` olmalı |
+| Anket bilgileri | Form adresi, süre, soru ve yanıt sayısı. "Yanıtlara açık" anketlerde "Ankete katıl" düğmesi forma gider ve anket liste sayfasının en üstünde öne çıkar |
+| Sonuçlar | Her soru için seçenekler ve değerleri (`%` ya da `kişi`); sitede çubuk grafik olarak gösterilir |
+| Açıklama | Yazılardaki Tiptap düzenleyicisiyle yazılır (Markdown olarak saklanır) |
 
-Açık (`status: acik`) anketler liste sayfasının en üstünde öne çıkarılır ve "Ankete katıl" butonu `survey.formUrl` adresine gider.
+- **Yetki:** yönetici ve editörler tüm projeleri yayınlar. Yazarlar proje açabilir ve incelemeye gönderebilir; ayrıca **ekibine atandıkları** projeleri (kişi kayıtları panel hesaplarına bağlıysa) taslak ya da incelemedeyken düzenleyebilir.
+- **Kişiler (`/yonetim/kisiler`, yönetici ve editör):** blog yazarları ve proje ekipleri bu ortak listeden seçilir (ad, unvan, bağlantı, fotoğraf). Yönetici bir kişiyi panel hesabına bağlayabilir. Bir projede ya da yazıda geçen kişi silinemez.
+- `projeler/` klasöründeki eski MDX dosyaları `npm run projects:import` ile veritabanına aktarıldı (ekip üyeleri de kişi listesine eklendi); bu klasör artık sitede kullanılmıyor.
 
 ## Veritabanı (Supabase)
 

@@ -4,7 +4,7 @@ import * as React from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { ArrowRight, BookOpen, CornerDownLeft, FileText, FolderKanban, Search, X } from "lucide-react";
 import MiniSearch from "minisearch";
-import { docs, projects } from "#site/content";
+import { docs } from "#site/content";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 
@@ -46,16 +46,6 @@ if (searchIndex.documentCount === 0) {
       permalink: doc.permalink,
       type: "Doc" as const,
     })),
-    ...projects
-      .filter((project) => process.env.NODE_ENV === "development" || !project.draft)
-      .map((project) => ({
-        id: `proje-${project.slug}`,
-        title: project.title,
-        description: project.summary,
-        content: project.content || "",
-        permalink: project.permalink,
-        type: "Project" as const,
-      })),
   ]);
 }
 
@@ -64,7 +54,7 @@ const docQuickLinks: SearchItem[] = docs
   .filter((doc) => doc.slug !== "index" && !doc.slug.includes("/"))
   .map((doc) => ({ id: doc.slug, title: doc.title, description: doc.description, permalink: doc.permalink, type: "Doc" as const }));
 
-interface RemotePost {
+interface RemoteItem {
   slug: string;
   title: string;
   description: string;
@@ -72,22 +62,27 @@ interface RemotePost {
   permalink: string;
 }
 
-/** Blog yazıları veritabanında; arama ilk açıldığında /api/arama'dan bir kez yüklenir. */
+/**
+ * Blog yazıları ve projeler veritabanında; arama ilk açıldığında /api/arama'dan bir kez yüklenir.
+ * Hızlı erişim listesi için en yeni blog yazılarını döndürür.
+ */
 let blogLoad: Promise<SearchItem[]> | null = null;
 function loadBlogPosts() {
   blogLoad ??= fetch("/api/arama")
-    .then((response) => (response.ok ? response.json() : { posts: [] }))
-    .then(({ posts }: { posts: RemotePost[] }) => {
-      const items = posts.map((post) => ({
-        id: `blog-${post.slug}`,
-        title: post.title,
-        description: post.description,
-        content: post.content,
-        permalink: post.permalink,
-        type: "Blog" as const,
-      }));
-      searchIndex.addAll(items.filter((item) => !searchIndex.has(item.id)));
-      return items.map(({ content: _content, ...item }) => item);
+    .then((response) => (response.ok ? response.json() : { posts: [], projects: [] }))
+    .then(({ posts = [], projects = [] }: { posts?: RemoteItem[]; projects?: RemoteItem[] }) => {
+      const toItem = (type: "Blog" | "Project", prefix: string) => (item: RemoteItem) => ({
+        id: `${prefix}-${item.slug}`,
+        title: item.title,
+        description: item.description,
+        content: item.content,
+        permalink: item.permalink,
+        type,
+      });
+      const postItems = posts.map(toItem("Blog", "blog"));
+      const projectItems = projects.map(toItem("Project", "proje"));
+      searchIndex.addAll([...postItems, ...projectItems].filter((item) => !searchIndex.has(item.id)));
+      return postItems.map(({ content: _content, ...item }) => item);
     })
     .catch(() => {
       blogLoad = null;

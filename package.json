@@ -11,7 +11,8 @@
     "db:types": "dotenv -e .env.local -- sh scripts/db.sh types",
     "db:check": "dotenv -e .env.local -- node scripts/db-check.mjs",
     "blog:import": "dotenv -e .env.local -- node scripts/import-blog.mjs",
-    "role": "dotenv -e .env.local -- node scripts/set-role.mjs"
+    "role": "dotenv -e .env.local -- node scripts/set-role.mjs",
+    "projects:import": "dotenv -e .env.local -- node scripts/import-projects.mjs"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.1",

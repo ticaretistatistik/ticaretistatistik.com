@@ -3,10 +3,9 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Lightbulb, Mail } from "lucide-react";
 import { BrandMark } from "@/components/brand/brand-mark";
 import { ProjectsBrowser } from "@/components/projects/projects-browser";
-import { DraftPill, ProjectCard, StatusPill, SurveyFacts } from "@/components/projects/project-parts";
+import { ProjectCard, StatusPill, SurveyFacts } from "@/components/projects/project-parts";
 import { Eyebrow } from "@/components/ui/section-heading";
 import { Reveal } from "@/components/ui/reveal";
-import { getAuthors } from "@/lib/authors";
 import { getProjects } from "@/lib/projects";
 import { cn } from "@/lib/utils";
 
@@ -20,10 +19,8 @@ export const metadata: Metadata = {
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
-export default function ProjectsPage() {
-  const projects = getProjects();
-  const allAuthors = getAuthors();
-  const authorsOf = (ids: string[]) => ids.map((id) => allAuthors[id]).filter(Boolean);
+export default async function ProjectsPage() {
+  const projects = await getProjects();
 
   const openSurveys = projects.filter((project) => project.type === "anket" && project.status === "acik");
   const stats = [
@@ -79,7 +76,6 @@ export default function ProjectsPage() {
                     <div className="lg:col-span-8">
                       <div className="flex flex-wrap items-center gap-2">
                         <StatusPill status={survey.status} className="border-white/15 bg-white/10 text-white" />
-                        {survey.draft && <DraftPill />}
                       </div>
                       <h2 className="mt-5 font-serif text-3xl font-normal leading-tight text-white md:text-4xl">{survey.title}</h2>
                       <p className="mt-3 max-w-2xl leading-relaxed text-white/75">{survey.summary}</p>
@@ -121,7 +117,7 @@ export default function ProjectsPage() {
             items={projects.map((project) => ({
               key: project.slug,
               type: project.type,
-              card: <ProjectCard project={project} authors={authorsOf(project.authors)} />,
+              card: <ProjectCard project={project} />,
             }))}
           />
         </div>

@@ -27,14 +27,14 @@ export default async function PanelLayout({ children }: { children: ReactNode })
           <div className="flex min-w-0 items-center gap-5">
             <Link href="/yonetim" className="flex shrink-0 items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent">
               <img src="/img/icon.svg" alt="" width={32} height={32} className="h-8 w-8 rounded-lg" />
-              <span className="hidden text-sm font-semibold text-foreground sm:inline">Yönetim paneli</span>
+              <span className="hidden whitespace-nowrap text-sm font-semibold text-foreground 2xl:inline">Yönetim paneli</span>
             </Link>
-            {role && <PanelNav isAdmin={role === "admin"} />}
+            {role && <PanelNav role={role} />}
           </div>
           <div className="flex items-center gap-1.5">
             <Link
               href="/"
-              className="hidden h-9 items-center gap-1.5 rounded-full px-3 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground md:inline-flex"
+              className="hidden h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground lg:inline-flex"
             >
               Siteye dön
               <ArrowUpRight className="h-3.5 w-3.5" />
@@ -42,7 +42,7 @@ export default async function PanelLayout({ children }: { children: ReactNode })
             <ThemeToggle />
             <div className="ml-1 flex items-center gap-2.5">
               <div className="hidden text-right leading-tight lg:block">
-                <p className="max-w-[14rem] truncate text-xs font-medium text-foreground">{profile?.full_name || user.email}</p>
+                <p className="max-w-[11rem] truncate text-xs font-medium text-foreground">{profile?.full_name || user.email}</p>
                 <p className="text-[11px] text-muted-foreground">{role ? ROLE_LABEL[role] : "Rol yok"}</p>
               </div>
               <UserAvatar name={profile?.full_name || user.email || "?"} src={profile?.avatar_url} />

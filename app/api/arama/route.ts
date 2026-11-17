@@ -3,25 +3,32 @@ import { createPublicClient, isSupabaseConfigured } from "@/lib/supabase/public"
 
 export const revalidate = 3600;
 
-/** Site araması için yayınlanmış blog yazıları (içerik ilk 4000 karakterle sınırlı). */
+const LIMIT = 4000;
+
+/** Site araması için yayınlanmış blog yazıları ve projeler (içerik ilk 4000 karakterle sınırlı). */
 export async function GET() {
-  if (!isSupabaseConfigured()) return NextResponse.json({ posts: [] });
+  if (!isSupabaseConfigured()) return NextResponse.json({ posts: [], projects: [] });
 
-  const { data, error } = await createPublicClient()
-    .from("posts")
-    .select("slug, title, description, content, published_at")
-    .eq("status", "published")
-    .order("published_at", { ascending: false });
-
-  if (error) return NextResponse.json({ posts: [] }, { status: 200 });
+  const supabase = createPublicClient();
+  const [posts, projects] = await Promise.all([
+    supabase.from("posts").select("slug, title, description, content, published_at").eq("status", "published").order("published_at", { ascending: false }),
+    supabase.from("projects").select("slug, title, summary, content, start_date").eq("publish_status", "published").order("start_date", { ascending: false }),
+  ]);
 
   return NextResponse.json({
-    posts: data.map((post) => ({
+    posts: (posts.data ?? []).map((post) => ({
       slug: post.slug,
       title: post.title,
       description: post.description ?? "",
-      content: post.content.slice(0, 4000),
+      content: post.content.slice(0, LIMIT),
       permalink: `/blog/${post.slug}`,
+    })),
+    projects: (projects.data ?? []).map((project) => ({
+      slug: project.slug,
+      title: project.title,
+      description: project.summary,
+      content: project.content.slice(0, LIMIT),
+      permalink: `/projeler/${project.slug}`,
     })),
   });
 }

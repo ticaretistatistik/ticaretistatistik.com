@@ -2,17 +2,20 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FileText, Users } from "lucide-react";
+import { Contact, FileText, FolderKanban, Users } from "lucide-react";
+import type { AppRole } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 
-export function PanelNav({ isAdmin }: { isAdmin: boolean }) {
+export function PanelNav({ role }: { role: AppRole }) {
   const pathname = usePathname();
   const links = [
     { href: "/yonetim/yazilar", label: "Yazılar", icon: FileText },
-    ...(isAdmin ? [{ href: "/yonetim/kullanicilar", label: "Kullanıcılar", icon: Users }] : []),
+    { href: "/yonetim/projeler", label: "Projeler", icon: FolderKanban },
+    ...(role === "admin" || role === "editor" ? [{ href: "/yonetim/kisiler", label: "Kişiler", icon: Contact }] : []),
+    ...(role === "admin" ? [{ href: "/yonetim/kullanicilar", label: "Kullanıcılar", icon: Users }] : []),
   ];
   return (
-    <nav aria-label="Panel" className="flex items-center gap-1">
+    <nav aria-label="Panel" className="flex min-w-0 items-center gap-1 overflow-x-auto">
       {links.map(({ href, label, icon: Icon }) => {
         const active = pathname.startsWith(href);
         return (
@@ -20,13 +23,14 @@ export function PanelNav({ isAdmin }: { isAdmin: boolean }) {
             key={href}
             href={href}
             aria-current={active ? "page" : undefined}
+            title={label}
             className={cn(
-              "inline-flex h-9 items-center gap-2 rounded-full px-3.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent",
+              "inline-flex h-9 shrink-0 items-center gap-2 rounded-full px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent",
               active ? "bg-muted text-foreground" : "text-muted-foreground hover:bg-muted/70 hover:text-foreground",
             )}
           >
             <Icon className="h-4 w-4" />
-            {label}
+            <span className="hidden md:inline">{label}</span>
           </Link>
         );
       })}

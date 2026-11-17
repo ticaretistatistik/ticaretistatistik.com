@@ -59,18 +59,73 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"project_members": {
+                  Row: {
+                    "person_key": string,"position": number,"project_id": string,"role": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "person_key": string,"position"?: number,"project_id": string,"role"?: string | null
+                  }
+                  Update: {
+                    "person_key"?: string,"position"?: number,"project_id"?: string,"role"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "project_members_person_key_fkey"
+      columns: ["person_key"]
+isOneToOne: false
+      referencedRelation: "authors"
+      referencedColumns: ["key"]
+    },{
+      foreignKeyName: "project_members_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "projects"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"projects": {
+                  Row: {
+                    "content": string,"cover_url": string | null,"created_at": string,"created_by": string | null,"end_date": string | null,"id": string,"links": NonNullable<Json>,"publish_status": Database["public"]['Enums']["post_status"],"results": NonNullable<Json>,"slug": string,"start_date": string,"status": Database["public"]['Enums']["project_status"],"summary": string,"survey": Json | null,"tags": (string)[],"title": string,"type": Database["public"]['Enums']["project_type"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "content"?: string,"cover_url"?: string | null,"created_at"?: string,"created_by"?: string | null,"end_date"?: string | null,"id"?: string,"links"?: NonNullable<Json>,"publish_status"?: Database["public"]['Enums']["post_status"],"results"?: NonNullable<Json>,"slug": string,"start_date"?: string,"status"?: Database["public"]['Enums']["project_status"],"summary"?: string,"survey"?: Json | null,"tags"?: (string)[],"title": string,"type"?: Database["public"]['Enums']["project_type"],"updated_at"?: string
+                  }
+                  Update: {
+                    "content"?: string,"cover_url"?: string | null,"created_at"?: string,"created_by"?: string | null,"end_date"?: string | null,"id"?: string,"links"?: NonNullable<Json>,"publish_status"?: Database["public"]['Enums']["post_status"],"results"?: NonNullable<Json>,"slug"?: string,"start_date"?: string,"status"?: Database["public"]['Enums']["project_status"],"summary"?: string,"survey"?: Json | null,"tags"?: (string)[],"title"?: string,"type"?: Database["public"]['Enums']["project_type"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "projects_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
             [_ in never]: never
           }
           Functions: {
-            "current_app_role":
+            "can_edit_project":
+{ Args: { "p_project_id": string }; Returns: boolean
+                           },
+"current_app_role":
 { Args: Record<PropertyKey, never>; Returns: Database["public"]['Enums']["app_role"]
+                           },
+"is_project_member":
+{ Args: { "p_project_id": string }; Returns: boolean
+                           },
+"set_project_members":
+{ Args: { "p_members": Json,"p_project_id": string }; Returns: undefined
                            }
           }
           Enums: {
-            "app_role": "admin"|"editor"|"author","post_status": "draft"|"review"|"published"|"archived"
+            "app_role": "admin"|"editor"|"author","post_status": "draft"|"review"|"published"|"archived","project_status": "planlaniyor"|"devam-ediyor"|"yayinda"|"bakimda"|"tamamlandi"|"acik"|"kapali"|"sonuclandi","project_type": "proje"|"anket"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -186,7 +241,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "app_role": ["admin", "editor", "author"],"post_status": ["draft", "review", "published", "archived"]
+            "app_role": ["admin", "editor", "author"],"post_status": ["draft", "review", "published", "archived"],"project_status": ["planlaniyor", "devam-ediyor", "yayinda", "bakimda", "tamamlandi", "acik", "kapali", "sonuclandi"],"project_type": ["proje", "anket"]
           }
         }
 } as const
