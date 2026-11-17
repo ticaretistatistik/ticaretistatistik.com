@@ -15,6 +15,7 @@ const ERRORS: Record<string, string> = {
   iptal: "Google ile giriş iptal edildi.",
   google: "Google ile giriş yapılamadı. Lütfen tekrar dene.",
   "google-kapali": "Google ile giriş henüz etkinleştirilmedi.",
+  "kayit-kapali": "Bu Google hesabıyla henüz kayıt yok ve yeni kayıtlar kapalı. Bir yöneticiden davet iste.",
 };
 
 export default async function LoginPage({ searchParams }: { searchParams: { next?: string; hata?: string } }) {

@@ -1,5 +1,6 @@
 // Bir kullanıcının panel rolünü e-postasıyla değiştirir (gizli anahtarla; yalnızca yerelde kullanın).
-// Kullanıcı önce /giris sayfasından bir kez giriş yapmış olmalıdır.
+// Kişinin hesabı yoksa önceden oluşturulur (davet): aynı Gmail adresiyle Google'dan
+// giriş yaptığında bu hesaba bağlanır. Supabase'de yeni kayıtlar kapalıyken de çalışır.
 //
 //   npm run role -- ad@ornek.com admin    (admin | editor | author | yok)
 import { createClient } from "@supabase/supabase-js";
@@ -27,8 +28,15 @@ for (let page = 1; !user; page += 1) {
   if (data.users.length < 200) break;
 }
 if (!user) {
-  console.error(`${email} bulunamadı. Kişinin önce /giris sayfasından giriş yapması gerekiyor.`);
-  process.exit(1);
+  if (rawRole === "yok") {
+    console.error(`${email} bulunamadı.`);
+    process.exit(1);
+  }
+  // E-posta doğrulanmış sayılır; Google girişi yalnızca doğrulanmış hesaplara otomatik bağlanır
+  const { data, error } = await supabase.auth.admin.createUser({ email, email_confirm: true });
+  if (error) throw error;
+  user = data.user;
+  console.log(`+ ${email} için hesap oluşturuldu; Google ile ilk girişinde bu hesaba bağlanacak.`);
 }
 
 const role = rawRole === "yok" ? null : rawRole;

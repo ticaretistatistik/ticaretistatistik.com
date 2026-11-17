@@ -11,7 +11,8 @@ export async function GET(request: NextRequest) {
   // Google ekranında "İptal" ya da sağlayıcı hatası
   const providerError = searchParams.get("error");
   if (providerError) {
-    const hata = providerError === "access_denied" ? "iptal" : "google";
+    const errorCode = searchParams.get("error_code");
+    const hata = errorCode === "signup_disabled" ? "kayit-kapali" : providerError === "access_denied" ? "iptal" : "google";
     return NextResponse.redirect(new URL(`/giris?hata=${hata}&next=${encodeURIComponent(next)}`, origin));
   }
 
