@@ -55,6 +55,12 @@ const config: Config = {
         "fade-in": {
           from: { opacity: "0" },
         },
+        heartbeat: {
+          "0%, 60%, 100%": { transform: "scale(1)" },
+          "15%": { transform: "scale(1.25)" },
+          "30%": { transform: "scale(1)" },
+          "45%": { transform: "scale(1.15)" },
+        },
         float: {
           "0%, 100%": { transform: "translateY(0)" },
           "50%": { transform: "translateY(-6px)" },
@@ -67,6 +73,7 @@ const config: Config = {
         draw: "draw 1.8s cubic-bezier(0.65, 0, 0.35, 1) both",
         float: "float 6s ease-in-out infinite",
         "fade-in": "fade-in 0.9s ease-out both",
+        heartbeat: "heartbeat 1.4s ease-in-out infinite",
       },
       typography: (theme: any) => ({
         DEFAULT: {

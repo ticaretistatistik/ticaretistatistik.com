@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, Github, Instagram, Mail, MapPin } from "lucide-react";
+import { ArrowUpRight, Github, Heart, Instagram, Mail, MapPin } from "lucide-react";
 
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background";
@@ -131,8 +131,25 @@ export function Footer() {
       <div className="relative z-10 border-t border-border">
         <div className="container-custom flex flex-col gap-3 py-6 text-sm text-muted-foreground md:flex-row md:items-center md:justify-between">
           <p>© {new Date().getFullYear()} İstanbul Ticaret Üniversitesi İstatistik Topluluğu.</p>
-          <p>
-            Geliştirici:{" "}
+          <p className="group/made flex flex-wrap items-center gap-x-1.5 gap-y-1">
+            <Heart
+              aria-hidden="true"
+              className="h-4 w-4 fill-rose-500 text-rose-500 group-hover/made:animate-heartbeat motion-reduce:animate-none"
+            />
+            <span>
+              <span className="sr-only">Sevgi</span> ile yapıldı:
+            </span>
+            <a
+              href="https://yigit433.vercel.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`rounded font-medium text-foreground transition-colors hover:text-brand-accent ${focusRing}`}
+            >
+              Yiğit Efe Avcı
+              <span className="sr-only"> (yeni sekmede açılır)</span>
+            </a>
+            <span aria-hidden="true">&amp;</span>
+            <span className="sr-only">ve</span>
             <a
               href="https://github.com/ticaretistatistik"
               target="_blank"
@@ -140,6 +157,7 @@ export function Footer() {
               className={`rounded font-medium text-foreground transition-colors hover:text-brand-accent ${focusRing}`}
             >
               Veri ve Gelişim Birimi
+              <span className="sr-only"> (yeni sekmede açılır)</span>
             </a>
           </p>
         </div>
