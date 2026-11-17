@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Contact, FileText, FolderKanban, GraduationCap, Handshake, Users } from "lucide-react";
+import { BookOpenText, Contact, FileText, FolderKanban, GraduationCap, Handshake, Users } from "lucide-react";
 import type { AppRole } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 
@@ -15,6 +15,7 @@ export function PanelNav({ role, badges = {} }: { role: AppRole; badges?: Record
       ? [
           { href: "/yonetim/mentorluk", label: "Mentörlük", icon: Handshake },
           { href: "/yonetim/mezun-agi", label: "Mezun ağı", icon: GraduationCap },
+          { href: "/yonetim/sozluk", label: "Sözlük", icon: BookOpenText },
           { href: "/yonetim/kisiler", label: "Kişiler", icon: Contact },
         ]
       : []),

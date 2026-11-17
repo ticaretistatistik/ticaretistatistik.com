@@ -45,6 +45,52 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"glossary_suggestions": {
+                  Row: {
+                    "contributor_email": string | null,"contributor_name": string | null,"created_at": string,"definition": string,"en": string | null,"example": string,"id": string,"kind": string,"note": string,"related": (string)[],"review_note": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"show_name": boolean,"status": Database["public"]['Enums']["suggestion_status"],"term": string,"term_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "contributor_email"?: string | null,"contributor_name"?: string | null,"created_at"?: string,"definition": string,"en"?: string | null,"example"?: string,"id"?: string,"kind"?: string,"note"?: string,"related"?: (string)[],"review_note"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"show_name"?: boolean,"status"?: Database["public"]['Enums']["suggestion_status"],"term": string,"term_id"?: string | null
+                  }
+                  Update: {
+                    "contributor_email"?: string | null,"contributor_name"?: string | null,"created_at"?: string,"definition"?: string,"en"?: string | null,"example"?: string,"id"?: string,"kind"?: string,"note"?: string,"related"?: (string)[],"review_note"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"show_name"?: boolean,"status"?: Database["public"]['Enums']["suggestion_status"],"term"?: string,"term_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "glossary_suggestions_reviewed_by_fkey"
+      columns: ["reviewed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "glossary_suggestions_term_id_fkey"
+      columns: ["term_id"]
+isOneToOne: false
+      referencedRelation: "glossary_terms"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"glossary_terms": {
+                  Row: {
+                    "contributors": (string)[],"created_at": string,"created_by": string | null,"definition": string,"en": string | null,"example": string,"id": string,"related": (string)[],"slug": string,"status": Database["public"]['Enums']["glossary_status"],"term": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "contributors"?: (string)[],"created_at"?: string,"created_by"?: string | null,"definition": string,"en"?: string | null,"example"?: string,"id"?: string,"related"?: (string)[],"slug": string,"status"?: Database["public"]['Enums']["glossary_status"],"term": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "contributors"?: (string)[],"created_at"?: string,"created_by"?: string | null,"definition"?: string,"en"?: string | null,"example"?: string,"id"?: string,"related"?: (string)[],"slug"?: string,"status"?: Database["public"]['Enums']["glossary_status"],"term"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "glossary_terms_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"mentors": {
                   Row: {
                     "accepting": boolean,"bio": string,"capacity": number,"company": string | null,"consent_at": string,"created_at": string,"full_name": string,"grad_year": number | null,"is_alumni": boolean,"job_title": string | null,"linkedin_url": string | null,"listed": boolean,"meeting": Database["public"]['Enums']["meeting_pref"],"motivation": string,"photo_url": string | null,"profile_id": string,"review_note": string | null,"reviewed_at": string | null,"sector": string | null,"status": Database["public"]['Enums']["mentor_status"],"topics": (string)[],"updated_at": string
@@ -203,7 +249,10 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "assign_mentor":
+            "accept_glossary_suggestion":
+{ Args: { "p_suggestion_id": string,"p_term": Json }; Returns: string
+                           },
+"assign_mentor":
 { Args: { "p_mentor_id": string,"p_request_id": string }; Returns: undefined
                            },
 "can_edit_project":
@@ -261,7 +310,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "alumni_status": "pending"|"approved"|"rejected"|"inactive","app_role": "admin"|"editor"|"author","meeting_pref": "online"|"yuz-yuze"|"farketmez","mentor_status": "pending"|"approved"|"rejected"|"inactive","mentorship_status": "pending"|"matched"|"active"|"completed"|"rejected"|"cancelled","opportunity_type": "staj"|"tam-zamanli"|"yari-zamanli"|"proje","post_status": "draft"|"review"|"published"|"archived","project_status": "planlaniyor"|"devam-ediyor"|"yayinda"|"bakimda"|"tamamlandi"|"acik"|"kapali"|"sonuclandi","project_type": "proje"|"anket"
+            "alumni_status": "pending"|"approved"|"rejected"|"inactive","app_role": "admin"|"editor"|"author","glossary_status": "draft"|"published","meeting_pref": "online"|"yuz-yuze"|"farketmez","mentor_status": "pending"|"approved"|"rejected"|"inactive","mentorship_status": "pending"|"matched"|"active"|"completed"|"rejected"|"cancelled","opportunity_type": "staj"|"tam-zamanli"|"yari-zamanli"|"proje","post_status": "draft"|"review"|"published"|"archived","project_status": "planlaniyor"|"devam-ediyor"|"yayinda"|"bakimda"|"tamamlandi"|"acik"|"kapali"|"sonuclandi","project_type": "proje"|"anket","suggestion_status": "pending"|"accepted"|"rejected"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -377,7 +426,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "alumni_status": ["pending", "approved", "rejected", "inactive"],"app_role": ["admin", "editor", "author"],"meeting_pref": ["online", "yuz-yuze", "farketmez"],"mentor_status": ["pending", "approved", "rejected", "inactive"],"mentorship_status": ["pending", "matched", "active", "completed", "rejected", "cancelled"],"opportunity_type": ["staj", "tam-zamanli", "yari-zamanli", "proje"],"post_status": ["draft", "review", "published", "archived"],"project_status": ["planlaniyor", "devam-ediyor", "yayinda", "bakimda", "tamamlandi", "acik", "kapali", "sonuclandi"],"project_type": ["proje", "anket"]
+            "alumni_status": ["pending", "approved", "rejected", "inactive"],"app_role": ["admin", "editor", "author"],"glossary_status": ["draft", "published"],"meeting_pref": ["online", "yuz-yuze", "farketmez"],"mentor_status": ["pending", "approved", "rejected", "inactive"],"mentorship_status": ["pending", "matched", "active", "completed", "rejected", "cancelled"],"opportunity_type": ["staj", "tam-zamanli", "yari-zamanli", "proje"],"post_status": ["draft", "review", "published", "archived"],"project_status": ["planlaniyor", "devam-ediyor", "yayinda", "bakimda", "tamamlandi", "acik", "kapali", "sonuclandi"],"project_type": ["proje", "anket"],"suggestion_status": ["pending", "accepted", "rejected"]
           }
         }
 } as const

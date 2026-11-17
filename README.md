@@ -17,9 +17,10 @@
 9. [Yönetim Paneli](#yönetim-paneli)
 10. [Mentörlük Programı](#mentörlük-programı)
 11. [Mezun Ağı ve Yasal Metinler](#mezun-ağı-ve-yasal-metinler)
-12. [Tasarım Sistemi](#tasarım-sistemi)
-13. [Katkıda Bulunma Rehberi](#katkıda-bulunma-rehberi)
-14. [Lisans](#lisans)
+12. [İstatistik Sözlüğü](#i̇statistik-sözlüğü)
+13. [Tasarım Sistemi](#tasarım-sistemi)
+14. [Katkıda Bulunma Rehberi](#katkıda-bulunma-rehberi)
+15. [Lisans](#lisans)
 
 ## Proje Hakkında
 
@@ -177,6 +178,13 @@ npm run db:check             # bağlantıyı ve erişim kurallarını (RLS) doğ
 - **Mezun rehberi:** mezunlar `/mezun-agi/katil` sayfasından Google ile girip profil oluşturur; neyin görüneceğini (rehber, kurum, LinkedIn, fotoğraf) kendileri seçer ve kayıtlarını silebilir. Birim `/yonetim/mezun-agi` sayfasından onaylar. Herkese açık rehber `list_public_alumni()` ile okunur; gizlenen alanlar ve e-posta hiç dönmez. Onaylı mentör olan mezunlarda "Mentör" rozeti ve mentörlük bağlantısı görünür.
 - **Staj ve iş ilanları:** birim `/yonetim/mezun-agi?sekme=ilanlar` sayfasından ekler, düzenler, gizler; son başvuru tarihi geçen ilan sitede gösterilmez.
 - **Yasal metinler:** `/kvkk` (aydınlatma metni), `/gizlilik` ve `/kullanim-kosullari`; ortak bilgiler (veri sorumlusu, iletişim, güncelleme tarihi) `lib/legal.ts` içindedir. Formlardaki onay metinleri `lib/mentorship.ts` ve `lib/network.ts` içindedir. **Metinler taslaktır; yayına almadan önce hukuki olarak gözden geçirilmelidir.** Siteye yeni bir veri toplama ya da üçüncü taraf hizmet eklendiğinde bu metinler de güncellenmelidir.
+
+## İstatistik Sözlüğü
+
+- **Herkese açık:** `/sozluk` (arama, Türk alfabesiyle harf dizini, günün terimi) ve her terim için `/sozluk/<adres>` (tanım, örnek, ilgili terimler, katkıda bulunanlar). Terimler site aramasında da çıkar.
+- **Öneri (girişsiz):** `/sozluk/oner` yeni terim, `/sozluk/oner?terim=<adres>` düzeltme önerisi içindir. Ad ve e-posta isteğe bağlıdır; ad yalnızca öneren "adım görünsün" derse ve öneri onaylanırsa terimde gösterilir.
+- **Robot doğrulaması:** Cloudflare Turnstile. Öneri tablosuna dışarıdan yazma kapalıdır; öneriyi yalnızca sunucu, Turnstile doğrulaması geçtikten sonra kaydeder (ayrıca görünmez bir tuzak alan robotları eler). Anahtarlar: `NEXT_PUBLIC_TURNSTILE_SITE_KEY` ve `TURNSTILE_SECRET_KEY`. Geliştirmede anahtar yoksa Cloudflare'in test anahtarları kullanılır; **canlıda anahtar yoksa form kapalı görünür.**
+- **Panel:** `/yonetim/sozluk` (yönetici, editör): önerileri düzenleyip onaylama ya da reddetme; terim ekleme, düzenleme, taslağa alma, silme.
 
 ## Tasarım Sistemi
 

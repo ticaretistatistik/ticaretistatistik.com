@@ -61,6 +61,11 @@ const sections: LegalSection[] = [
             görüneceğine dair tercihlerin.
           </li>
           <li>
+            <strong>Sözlüğe terim önerenler (giriş gerekmez):</strong> önerinin içeriği; isteğe bağlı olarak adın (yalnızca “adım görünsün” seçeneğini
+            işaretlersen terimde yayımlanır) ve e-posta adresin (yalnızca {LEGAL.shortName} yönetimi görür). Robot doğrulaması sırasında Cloudflare
+            Turnstile, tarayıcı ve cihaz sinyallerini işler.
+          </li>
+          <li>
             <strong>Yönetim paneli kullanıcıları:</strong> panel rolü ile hazırladığın içerikler (blog yazıları, projeler) ve bu içeriklerin kim
             tarafından oluşturulduğu bilgisi.
           </li>
@@ -150,6 +155,9 @@ const sections: LegalSection[] = [
           </li>
           <li>
             <strong>Vercel Inc. (ABD)</strong> — sitenin barındırılması ve teknik sunucu kayıtları.
+          </li>
+          <li>
+            <strong>Cloudflare, Inc. (ABD)</strong> — sözlük öneri formunda robot doğrulaması (Turnstile).
           </li>
           <li>
             <strong>Google LLC (ABD)</strong> — Google ile giriş (kimlik doğrulama). Site içindeki YouTube videoları oynatıldığında YouTube da kendi

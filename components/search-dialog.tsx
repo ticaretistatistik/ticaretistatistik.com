@@ -2,13 +2,13 @@
 
 import * as React from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { ArrowRight, BookOpen, CornerDownLeft, FileText, FolderKanban, Search, X } from "lucide-react";
+import { ArrowRight, BookOpen, BookOpenText, CornerDownLeft, FileText, FolderKanban, Search, X } from "lucide-react";
 import MiniSearch from "minisearch";
 import { docs } from "#site/content";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 
-type ItemType = "Doc" | "Blog" | "Project";
+type ItemType = "Doc" | "Blog" | "Project" | "Term";
 
 interface SearchItem {
   id: string;
@@ -18,7 +18,7 @@ interface SearchItem {
   type: ItemType;
 }
 
-const TYPE_LABEL: Record<ItemType, string> = { Doc: "Doküman", Blog: "Blog", Project: "Proje" };
+const TYPE_LABEL: Record<ItemType, string> = { Doc: "Doküman", Blog: "Blog", Project: "Proje", Term: "Sözlük" };
 
 const SECTION_LABEL: Record<string, string> = { python: "Python", r: "R", jasp: "JASP", spss: "SPSS", tableau: "Tableau" };
 
@@ -69,9 +69,9 @@ interface RemoteItem {
 let blogLoad: Promise<SearchItem[]> | null = null;
 function loadBlogPosts() {
   blogLoad ??= fetch("/api/arama")
-    .then((response) => (response.ok ? response.json() : { posts: [], projects: [] }))
-    .then(({ posts = [], projects = [] }: { posts?: RemoteItem[]; projects?: RemoteItem[] }) => {
-      const toItem = (type: "Blog" | "Project", prefix: string) => (item: RemoteItem) => ({
+    .then((response) => (response.ok ? response.json() : { posts: [], projects: [], terms: [] }))
+    .then(({ posts = [], projects = [], terms = [] }: { posts?: RemoteItem[]; projects?: RemoteItem[]; terms?: RemoteItem[] }) => {
+      const toItem = (type: "Blog" | "Project" | "Term", prefix: string) => (item: RemoteItem) => ({
         id: `${prefix}-${item.slug}`,
         title: item.title,
         description: item.description,
@@ -81,7 +81,8 @@ function loadBlogPosts() {
       });
       const postItems = posts.map(toItem("Blog", "blog"));
       const projectItems = projects.map(toItem("Project", "proje"));
-      searchIndex.addAll([...postItems, ...projectItems].filter((item) => !searchIndex.has(item.id)));
+      const termItems = terms.map(toItem("Term", "terim"));
+      searchIndex.addAll([...postItems, ...projectItems, ...termItems].filter((item) => !searchIndex.has(item.id)));
       return postItems.map(({ content: _content, ...item }) => item);
     })
     .catch(() => {
@@ -234,7 +235,7 @@ export function SearchDialog() {
                 </p>
                 <div role="listbox" id={listId} aria-label="Arama sonuçları" className="flex flex-col gap-0.5">
                   {items.map((item, index) => {
-                    const Icon = item.type === "Blog" ? FileText : item.type === "Project" ? FolderKanban : BookOpen;
+                    const Icon = item.type === "Blog" ? FileText : item.type === "Project" ? FolderKanban : item.type === "Term" ? BookOpenText : BookOpen;
                     const selected = index === active;
                     return (
                       <button

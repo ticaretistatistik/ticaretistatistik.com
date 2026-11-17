@@ -33,6 +33,10 @@ const sections: LegalSection[] = [
           <li>başvurularının durumu ve tarihleri gibi hizmetin işleyişi için gereken kayıtlar.</li>
         </ul>
         <p>
+          Sözlüğe terim önermek için giriş yapman gerekmez; ad ve e-posta isteğe bağlıdır. Adın yalnızca “adım görünsün” seçeneğini işaretlersen ve önerin
+          onaylanırsa terimde gösterilir; e-postan yalnızca {LEGAL.shortName} yönetimine görünür.
+        </p>
+        <p>
           Hangi verilerin hangi hukuki sebeple işlendiğinin ayrıntılı açıklaması <Link href="/kvkk">KVKK Aydınlatma Metni</Link>&apos;nde yer alır.
         </p>
       </>
@@ -126,6 +130,10 @@ const sections: LegalSection[] = [
           <li>
             <strong>Google</strong> — Google ile giriş. Etkinlik takvimi Google Takvim&apos;den sunucu tarafında okunur; bu sırada ziyaretçi bilgisi
             gönderilmez.
+          </li>
+          <li>
+            <strong>Cloudflare Turnstile</strong> — sözlük öneri formunda robot doğrulaması. Yalnızca bu formun bulunduğu sayfada yüklenir; doğrulama için
+            tarayıcı ve cihaz sinyallerini işler ve Cloudflare&apos;in gizlilik politikasına tabidir.
           </li>
           <li>
             <strong>YouTube</strong> — sitedeki videolar YouTube&apos;un gizlilik geliştirilmiş modu (youtube-nocookie.com) ile gösterilir. Video
