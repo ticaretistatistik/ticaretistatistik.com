@@ -1,138 +1,155 @@
-import { notFound } from "next/navigation";
-import { blog } from "#site/content";
-import { MDXContent } from "@/components/mdx-content";
-import { Metadata } from "next";
+import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, Calendar } from "lucide-react";
+import { notFound } from "next/navigation";
+import { ArrowLeft, CalendarDays, Clock } from "lucide-react";
+import { formatPostDate, PostCard } from "@/components/blog/post-card";
+import { Markdown } from "@/components/markdown/markdown";
+import { PROSE_CLASS } from "@/components/markdown/markdown-components";
+import { getBlogAuthors, getPublishedPost, getPublishedPosts, readingMinutes } from "@/lib/blog";
+import { cn } from "@/lib/utils";
 
-interface PostPageProps {
-  params: {
-    slug: string[];
-  };
-}
+export const revalidate = 3600;
 
-async function getPostFromParams({ params }: PostPageProps) {
-  const slug = params.slug?.join("/") || "";
-  const post = blog.find((p) => p.slug === slug || p.slug.split("/").pop() === slug);
-  
-  if (!post) {
-    const matching = blog.find((p) => p.permalink.endsWith(`/${slug}`));
-    if (matching) return matching;
-    return null;
-  }
-  return post;
-}
-
-export async function generateMetadata({
-  params,
-}: PostPageProps): Promise<Metadata> {
-  const post = await getPostFromParams({ params });
-  if (!post) return {};
-  return {
-    title: post.title,
-    description: post.description,
-  };
+interface Props {
+  params: { slug: string[] };
 }
 
 export async function generateStaticParams() {
-  if (blog.length === 0) {
-    return [{ slug: ["_empty"] }];
-  }
-  return blog.map((post) => ({
-    slug: post.slug.split("/"),
-  }));
+  const posts = await getPublishedPosts();
+  return posts.map((post) => ({ slug: [post.slug] }));
 }
 
-import { getAuthors } from "@/lib/authors";
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const post = await getPublishedPost(params.slug.join("/"));
+  if (!post) return {};
+  return {
+    title: post.title,
+    description: post.description ?? undefined,
+    openGraph: {
+      title: post.title,
+      description: post.description ?? undefined,
+      type: "article",
+      publishedTime: post.publishedAt,
+      images: post.coverUrl ? [post.coverUrl] : undefined,
+    },
+  };
+}
 
-export default async function PostPage({ params }: PostPageProps) {
-  const post = await getPostFromParams({ params });
+const focusRing =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
-  if (!post) {
-    notFound();
-  }
+export default async function PostPage({ params }: Props) {
+  const slug = params.slug.join("/");
+  const [post, authors, allPosts] = await Promise.all([getPublishedPost(slug), getBlogAuthors(), getPublishedPosts()]);
+  if (!post) notFound();
 
-  const allAuthors = getAuthors();
-  const postAuthors = (post.authors || []).map(id => allAuthors[id]).filter(Boolean);
+  const postAuthors = post.authorKeys.map((key) => authors[key]).filter(Boolean);
+  // Özet ilk paragraftan üretildiyse başlıkta tekrar göstermeyelim
+  const descriptionKey = post.description?.replace(/…$/, "").slice(0, 80) ?? "";
+  const showDescription = Boolean(post.description) && !post.content.slice(0, 600).replace(/[*_`]/g, "").includes(descriptionKey);
+  const others = allPosts.filter((other) => other.slug !== post.slug).slice(0, 2);
 
   return (
-    <article className="min-h-screen bg-white dark:bg-background pb-24">
-      {/* Article Header (Hero) */}
-      <header className="pt-24 pb-12 md:pt-32 md:pb-16 bg-zinc-50 dark:bg-zinc-900/30 border-b border-zinc-100 dark:border-zinc-800">
-        <div className="container max-w-[800px] mx-auto px-6">
-          <Link href="/blog" className="inline-flex items-center text-sm font-medium text-brand-accent hover:text-brand-ink dark:hover:text-white transition-colors mb-8 group">
-            <ArrowLeft className="w-4 h-4 mr-2 group-hover:-translate-x-1 transition-transform" />
-            Blog'a Dön
+    <article className="flex flex-col bg-background">
+      <header className="relative isolate overflow-hidden border-b border-border">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -z-10 bg-grid opacity-60 [mask-image:radial-gradient(ellipse_70%_70%_at_50%_0%,black_15%,transparent_75%)]"
+        />
+        <div className="mx-auto w-full max-w-3xl px-4 pb-12 pt-10 sm:px-6 md:pb-16 md:pt-16">
+          <Link
+            href="/blog"
+            className={cn("group inline-flex items-center gap-2 rounded-full text-sm font-medium text-muted-foreground transition-colors hover:text-foreground", focusRing)}
+          >
+            <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-0.5 motion-reduce:transition-none" />
+            Tüm yazılar
           </Link>
-          
-          <div className="flex flex-wrap items-center gap-4 text-sm font-medium text-zinc-500 dark:text-zinc-400 mb-6">
-            {post.date && (
-              <time dateTime={post.date} className="flex items-center gap-2 bg-white dark:bg-zinc-800 px-3 py-1 rounded-full shadow-sm border border-zinc-200 dark:border-zinc-700">
-                <Calendar className="w-4 h-4 text-brand-accent" />
-                {new Date(post.date).toLocaleDateString("tr-TR", { year: 'numeric', month: 'long', day: 'numeric' })}
-              </time>
-            )}
-            {post.tags && post.tags.map(tag => (
-              <span key={tag} className="px-3 py-1 bg-brand-accent/10 text-brand-accent rounded-full">
-                {tag}
-              </span>
-            ))}
+
+          <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
+            <span className="inline-flex items-center gap-2">
+              <CalendarDays className="h-4 w-4" />
+              <time dateTime={post.publishedAt}>{formatPostDate(post.publishedAt)}</time>
+            </span>
+            <span className="inline-flex items-center gap-2">
+              <Clock className="h-4 w-4" />
+              {readingMinutes(post.content)} dk okuma
+            </span>
           </div>
 
-          <h1 className="text-3xl md:text-5xl font-bold tracking-tight text-brand-ink dark:text-white mb-6 leading-tight">
+          <h1 className="mt-5 font-serif text-[clamp(2.25rem,5vw,3.5rem)] font-normal leading-[1.08] tracking-[-0.02em] text-foreground">
             {post.title}
           </h1>
+          {showDescription && <p className="mt-5 text-lg leading-relaxed text-muted-foreground">{post.description}</p>}
 
-          {post.description && (
-            <p className="text-lg md:text-xl text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-3xl">
-              {post.description}
-            </p>
+          {post.tags.length > 0 && (
+            <ul className="mt-6 flex flex-wrap gap-2">
+              {post.tags.map((tag) => (
+                <li key={tag} className="rounded-full border border-border bg-card px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+                  #{tag}
+                </li>
+              ))}
+            </ul>
           )}
 
           {postAuthors.length > 0 && (
-            <div className="flex flex-wrap gap-6 mt-10">
-              {postAuthors.map(author => (
-                <a 
-                  key={author.key} 
-                  href={author.url} 
-                  target="_blank" 
-                  rel="noopener noreferrer" 
-                  className="flex items-center gap-4 group"
-                >
-                  {author.image_url ? (
-                    <img src={author.image_url} alt={author.name} className="w-12 h-12 rounded-full object-cover border-2 border-white dark:border-zinc-800 shadow-sm group-hover:border-brand-accent transition-colors" />
-                  ) : (
-                    <div className="w-12 h-12 rounded-full bg-zinc-200 dark:bg-zinc-700 flex items-center justify-center text-zinc-500">
-                      <span className="font-bold text-lg">{author.name.charAt(0)}</span>
-                    </div>
-                  )}
-                  <div>
-                    <div className="text-sm font-bold text-brand-ink dark:text-white group-hover:text-brand-accent transition-colors">{author.name}</div>
-                    {author.title && <div className="text-sm text-zinc-500 dark:text-zinc-400">{author.title}</div>}
-                  </div>
-                </a>
-              ))}
-            </div>
+            <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-4">
+              {postAuthors.map((author) => {
+                const body = (
+                  <>
+                    <img
+                      src={author.imageUrl ?? "/img/icon-192.png"}
+                      alt=""
+                      width={40}
+                      height={40}
+                      className="h-10 w-10 rounded-full border border-border bg-muted object-cover"
+                    />
+                    <span>
+                      <span className="block text-sm font-semibold text-foreground">{author.name}</span>
+                      {author.title && <span className="block text-xs text-muted-foreground">{author.title}</span>}
+                    </span>
+                  </>
+                );
+                return (
+                  <li key={author.key}>
+                    {author.url ? (
+                      <a href={author.url} target="_blank" rel="noopener noreferrer" className={cn("flex items-center gap-3 rounded-xl", focusRing)}>
+                        {body}
+                        <span className="sr-only">(yeni sekmede açılır)</span>
+                      </a>
+                    ) : (
+                      <span className="flex items-center gap-3">{body}</span>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
           )}
         </div>
       </header>
-      
-      {/* Article Content */}
-      <div className="container max-w-[800px] mx-auto px-6 mt-10 md:mt-16">
-        {post.cover && (
-          <div className="mb-16 w-full relative rounded-2xl overflow-hidden shadow-md aspect-[21/9] md:aspect-[2.5/1] bg-zinc-100 dark:bg-zinc-800">
-            <img 
-              src={typeof post.cover === 'string' ? post.cover : post.cover.src} 
-              alt={post.title} 
-              className="absolute inset-0 w-full h-full object-cover" 
-            />
-          </div>
+
+      <div className="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6 md:py-16">
+        {post.coverUrl && (
+          <img src={post.coverUrl} alt="" className="mb-12 max-h-[32rem] w-full rounded-2xl border border-border object-cover" />
         )}
-        
-        <div className="prose prose-zinc prose-lg dark:prose-invert max-w-none prose-headings:font-bold prose-headings:text-brand-ink dark:prose-headings:text-white prose-a:text-brand-accent hover:prose-a:text-brand-accent/80 prose-img:rounded-xl">
-          <MDXContent code={post.content} />
+        <div className={PROSE_CLASS}>
+          <Markdown content={post.content} />
         </div>
       </div>
+
+      {others.length > 0 && (
+        <section className="border-t border-border bg-card/40">
+          <div className="container-custom py-14 md:py-20">
+            <h2 className="mb-8 font-serif text-3xl font-normal text-foreground">Diğer yazılar</h2>
+            <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:gap-5">
+              {others.map((other) => (
+                <li key={other.slug}>
+                  <PostCard post={other} authors={other.authorKeys.map((key) => authors[key]).filter(Boolean)} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
     </article>
   );
 }

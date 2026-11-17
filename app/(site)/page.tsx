@@ -26,9 +26,9 @@ import {
   Sigma,
   Table2,
 } from "lucide-react";
-import { blog, docs } from "#site/content";
+import { docs } from "#site/content";
 import { getEvents } from "@/lib/calendar";
-import { getAuthors } from "@/lib/authors";
+import { getBlogAuthors, getPublishedPosts } from "@/lib/blog";
 import { teamMembers } from "@/lib/team";
 import { getStudyScatter, type StudyScatter } from "@/lib/datasets";
 import { cn } from "@/lib/utils";
@@ -311,10 +311,8 @@ export default async function Home() {
   const hasUpcoming = upcoming.length > 0;
   const listedEvents = hasUpcoming ? upcoming : events.filter((event) => event.status === "past").slice(-3).reverse();
 
-  const allAuthors = getAuthors();
-  const posts = [...blog]
-    .sort((a, b) => new Date(b.date ?? 0).getTime() - new Date(a.date ?? 0).getTime())
-    .slice(0, 3);
+  const [allPosts, allAuthors] = await Promise.all([getPublishedPosts(), getBlogAuthors()]);
+  const posts = allPosts.slice(0, 3);
   const latestPost = posts[0];
 
   const docSections = docs
@@ -326,7 +324,7 @@ export default async function Home() {
 
   const stats = [
     { value: events.length, label: "Takvimdeki etkinlik" },
-    { value: blog.length, label: "Blog yazısı" },
+    { value: allPosts.length, label: "Blog yazısı" },
     { value: docs.length, label: "Doküman sayfası" },
     { value: teamMembers.length, label: "Yönetim kurulu üyesi" },
   ].filter((stat) => stat.value > 0);
@@ -711,17 +709,15 @@ export default async function Home() {
 
             <div className="grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-5">
               {posts.map((post, index) => {
-                const authors = (post.authors ?? []).map((id) => allAuthors[id]).filter(Boolean);
+                const authors = post.authorKeys.map((key) => allAuthors[key]).filter(Boolean);
                 return (
                   <Reveal key={post.slug} delay={index * 90} className="h-full">
                     <SpotlightCard className="h-full">
                       <Link href={post.permalink} className="flex h-full flex-col p-6 focus-visible:outline-none md:p-7">
                         <div className="flex flex-wrap items-center gap-2">
-                          {post.date && (
-                            <time dateTime={post.date} className="text-sm text-muted-foreground">
-                              {postDateFormatter.format(new Date(post.date))}
-                            </time>
-                          )}
+                          <time dateTime={post.publishedAt} className="text-sm text-muted-foreground">
+                            {postDateFormatter.format(new Date(post.publishedAt))}
+                          </time>
                           {post.tags?.[0] && (
                             <span className="rounded-full border border-border bg-muted/60 px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">
                               #{post.tags[0]}
@@ -739,7 +735,7 @@ export default async function Home() {
                                 {authors.slice(0, 3).map((author) => (
                                   <img
                                     key={author.key}
-                                    src={author.image_url}
+                                    src={author.imageUrl ?? "/img/icon-192.png"}
                                     alt=""
                                     loading="lazy"
                                     className="h-8 w-8 rounded-full border-2 border-card bg-muted object-cover"

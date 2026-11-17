@@ -90,7 +90,7 @@ const config: Config = {
           css: {
             '--tw-prose-body': theme('colors.zinc[700]'),
             '--tw-prose-headings': theme('colors.brand.ink'),
-            '--tw-prose-links': theme('colors.brand.accent'),
+            '--tw-prose-links': theme('colors.brand.accent.DEFAULT'),
             '--tw-prose-code': theme('colors.brand.ink'),
             '--tw-prose-pre-bg': theme('colors.zinc[900]'),
             '--tw-prose-pre-code': theme('colors.zinc[100]'),
@@ -98,6 +98,18 @@ const config: Config = {
             h2: { fontFamily: theme('fontFamily.sans')[0], fontWeight: '600' },
             h3: { fontFamily: theme('fontFamily.sans')[0], fontWeight: '600' },
             h4: { fontFamily: theme('fontFamily.sans')[0], fontWeight: '600' },
+            // Eklentinin satır içi koda ve alıntılara eklediği tırnak işaretlerini kaldır
+            'code::before': { content: 'none' },
+            'code::after': { content: 'none' },
+            'blockquote p:first-of-type::before': { content: 'none' },
+            'blockquote p:last-of-type::after': { content: 'none' },
+            ':not(pre) > code': {
+              backgroundColor: 'hsl(var(--muted))',
+              border: '1px solid hsl(var(--border))',
+              borderRadius: '0.375rem',
+              padding: '0.1em 0.35em',
+              fontWeight: '500',
+            },
           },
         },
       }),

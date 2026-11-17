@@ -4,7 +4,7 @@ import * as React from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { ArrowRight, BookOpen, CornerDownLeft, FileText, FolderKanban, Search, X } from "lucide-react";
 import MiniSearch from "minisearch";
-import { docs, blog, projects } from "#site/content";
+import { docs, projects } from "#site/content";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 
@@ -46,14 +46,6 @@ if (searchIndex.documentCount === 0) {
       permalink: doc.permalink,
       type: "Doc" as const,
     })),
-    ...blog.map((post) => ({
-      id: post.slug,
-      title: post.title,
-      description: post.description || "",
-      content: post.content || "",
-      permalink: post.permalink,
-      type: "Blog" as const,
-    })),
     ...projects
       .filter((project) => process.env.NODE_ENV === "development" || !project.draft)
       .map((project) => ({
@@ -67,16 +59,42 @@ if (searchIndex.documentCount === 0) {
   ]);
 }
 
-// Arama kutusu boşken gösterilen hızlı erişim listesi
-const quickLinks: SearchItem[] = [
-  ...docs
-    .filter((doc) => doc.slug !== "index" && !doc.slug.includes("/"))
-    .map((doc) => ({ id: doc.slug, title: doc.title, description: doc.description, permalink: doc.permalink, type: "Doc" as const })),
-  ...[...blog]
-    .sort((a, b) => new Date(b.date ?? 0).getTime() - new Date(a.date ?? 0).getTime())
-    .slice(0, 3)
-    .map((post) => ({ id: post.slug, title: post.title, description: post.description, permalink: post.permalink, type: "Blog" as const })),
-];
+// Arama kutusu boşken gösterilen hızlı erişim listesi (blog yazıları açılışta eklenir)
+const docQuickLinks: SearchItem[] = docs
+  .filter((doc) => doc.slug !== "index" && !doc.slug.includes("/"))
+  .map((doc) => ({ id: doc.slug, title: doc.title, description: doc.description, permalink: doc.permalink, type: "Doc" as const }));
+
+interface RemotePost {
+  slug: string;
+  title: string;
+  description: string;
+  content: string;
+  permalink: string;
+}
+
+/** Blog yazıları veritabanında; arama ilk açıldığında /api/arama'dan bir kez yüklenir. */
+let blogLoad: Promise<SearchItem[]> | null = null;
+function loadBlogPosts() {
+  blogLoad ??= fetch("/api/arama")
+    .then((response) => (response.ok ? response.json() : { posts: [] }))
+    .then(({ posts }: { posts: RemotePost[] }) => {
+      const items = posts.map((post) => ({
+        id: `blog-${post.slug}`,
+        title: post.title,
+        description: post.description,
+        content: post.content,
+        permalink: post.permalink,
+        type: "Blog" as const,
+      }));
+      searchIndex.addAll(items.filter((item) => !searchIndex.has(item.id)));
+      return items.map(({ content: _content, ...item }) => item);
+    })
+    .catch(() => {
+      blogLoad = null;
+      return [];
+    });
+  return blogLoad;
+}
 
 export function SearchDialog() {
   const [open, setOpen] = React.useState(false);
@@ -84,6 +102,21 @@ export function SearchDialog() {
   const [active, setActive] = React.useState(0);
   const listRef = React.useRef<HTMLDivElement>(null);
   const router = useRouter();
+  const [recentPosts, setRecentPosts] = React.useState<SearchItem[]>([]);
+  const [indexVersion, setIndexVersion] = React.useState(0);
+
+  React.useEffect(() => {
+    if (!open) return;
+    let cancelled = false;
+    loadBlogPosts().then((posts) => {
+      if (cancelled) return;
+      setRecentPosts(posts.slice(0, 3));
+      setIndexVersion((version) => version + 1);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [open]);
 
   React.useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -104,7 +137,7 @@ export function SearchDialog() {
   const searching = query.trim().length > 1;
 
   const items = React.useMemo<SearchItem[]>(() => {
-    if (!searching) return quickLinks;
+    if (!searching) return [...docQuickLinks, ...recentPosts];
     return searchIndex
       .search(query)
       .slice(0, 20)
@@ -115,7 +148,9 @@ export function SearchDialog() {
         permalink: result.permalink,
         type: result.type,
       }));
-  }, [query, searching]);
+    // indexVersion: blog yazıları dizine eklendiğinde sonuçları yenile
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query, searching, recentPosts, indexVersion]);
 
   React.useEffect(() => setActive(0), [query]);
 

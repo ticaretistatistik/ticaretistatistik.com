@@ -1,131 +1,65 @@
-import { blog } from "#site/content";
-import Link from "next/link";
-import { Metadata } from "next";
-import { getAuthors } from "@/lib/authors";
-import { ArrowRight } from "lucide-react";
+import type { Metadata } from "next";
+import { PostCard } from "@/components/blog/post-card";
+import { Eyebrow } from "@/components/ui/section-heading";
+import { Reveal } from "@/components/ui/reveal";
+import { getBlogAuthors, getPublishedPosts } from "@/lib/blog";
+
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Blog",
   description: "İstatistik ve veri bilimi üzerine yazılar, rehberler ve topluluk duyuruları.",
 };
 
-export default function BlogIndexPage() {
-  const allAuthors = getAuthors();
-  const sortedPosts = blog.sort((a, b) => {
-    if (!a.date || !b.date) return 0;
-    return new Date(b.date).getTime() - new Date(a.date).getTime();
-  });
+export default async function BlogIndexPage() {
+  const [posts, authors] = await Promise.all([getPublishedPosts(), getBlogAuthors()]);
+  const authorsOf = (keys: string[]) => keys.map((key) => authors[key]).filter(Boolean);
+  const [featured, ...rest] = posts;
 
   return (
-    <div className="bg-background min-h-screen">
-      <div className="container-custom flex flex-col items-center gap-16 pt-12 pb-24">
-        
-        {/* Header Section */}
-        <div className="text-center">
-          <h2 className="mx-auto mb-6 text-pretty text-3xl font-semibold md:text-4xl lg:max-w-3xl text-foreground">
-            Blog Posts
-          </h2>
-          <p className="mx-auto max-w-2xl text-zinc-500 dark:text-zinc-400 md:text-lg">
-            Veri bilimi, yapay zeka, istatistik ekosistemine dair teknik yazılarımız ve etkinliklerimizden notlar.
+    <div className="flex flex-col bg-background">
+      <section className="relative isolate overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -z-10 bg-grid opacity-70 [mask-image:radial-gradient(ellipse_75%_65%_at_50%_0%,black_15%,transparent_75%)]"
+        />
+        <div className="container-custom pb-12 pt-12 md:pb-16 md:pt-20">
+          <Eyebrow className="animate-fade-up">Blog</Eyebrow>
+          <h1 className="mt-6 animate-fade-up font-serif text-[clamp(2.75rem,6vw,4.75rem)] font-normal leading-[1.02] tracking-[-0.02em] text-foreground [animation-delay:80ms]">
+            Yazılar ve duyurular.
+          </h1>
+          <p className="mt-6 max-w-2xl animate-fade-up text-lg leading-relaxed text-muted-foreground [animation-delay:160ms]">
+            İstatistik, veri bilimi ve yapay zekâ üzerine teknik yazılar; topluluğumuzdan duyurular ve etkinlik notları.
           </p>
         </div>
+      </section>
 
-        {/* Posts List */}
-        <div className="grid w-full gap-y-10 sm:grid-cols-12 sm:gap-y-12 md:gap-y-16 lg:gap-y-20">
-          {sortedPosts.map((post) => {
-            const authors = post.authors?.map(id => allAuthors[id]).filter(Boolean) || [];
-            const primaryAuthor = authors[0];
-            const coverUrl = post.cover ? (typeof post.cover === 'string' ? post.cover : post.cover.src) : null;
-            
-            return (
-              <div 
-                key={post.slug} 
-                className="rounded-lg order-last border-0 bg-transparent shadow-none sm:order-first sm:col-span-12 lg:col-span-10 lg:col-start-2"
-              >
-                <div className="grid gap-y-6 sm:grid-cols-10 sm:gap-x-5 sm:gap-y-0 md:items-center md:gap-x-8 lg:gap-x-12">
-                  
-                  {/* Text Side */}
-                  <div className="sm:col-span-5">
-                    <div className="mb-4 md:mb-6">
-                      <div className="flex flex-wrap gap-3 text-xs uppercase tracking-wider text-zinc-500 dark:text-zinc-400 md:gap-5 lg:gap-6">
-                        {post.tags && post.tags.length > 0 ? (
-                          post.tags.map(tag => (
-                            <span key={tag}>{tag}</span>
-                          ))
-                        ) : (
-                          <span>Blog</span>
-                        )}
-                      </div>
-                    </div>
-                    
-                    <h3 className="text-xl font-semibold md:text-2xl lg:text-3xl text-foreground">
-                      <Link href={post.permalink} className="hover:underline">
-                        {post.title}
-                      </Link>
-                    </h3>
-                    
-                    {post.description && (
-                      <p className="mt-4 text-zinc-500 dark:text-zinc-400 md:mt-5 line-clamp-3">
-                        {post.description}
-                      </p>
-                    )}
-                    
-                    <div className="mt-6 flex items-center space-x-4 text-sm md:mt-8">
-                      {primaryAuthor && (
-                        <>
-                          <span className="text-zinc-500 dark:text-zinc-400">{primaryAuthor.name}</span>
-                          <span className="text-zinc-500 dark:text-zinc-400">•</span>
-                        </>
-                      )}
-                      {post.date && (
-                        <span className="text-zinc-500 dark:text-zinc-400">
-                          {new Date(post.date).toLocaleDateString("tr-TR", { month: 'short', day: 'numeric', year: 'numeric' })}
-                        </span>
-                      )}
-                    </div>
-                    
-                    <div className="mt-6 flex items-center space-x-2 md:mt-8">
-                      <Link 
-                        href={post.permalink} 
-                        className="inline-flex items-center font-semibold hover:underline md:text-base text-foreground"
-                      >
-                        <span>Yazıyı oku</span>
-                        <ArrowRight className="ml-2 h-4 w-4 transition-transform" />
-                      </Link>
-                    </div>
-                  </div>
-
-                  {/* Image Side */}
-                  <div className="order-first sm:order-last sm:col-span-5">
-                    <Link href={post.permalink} className="block">
-                      <div className="aspect-[16/9] overflow-clip rounded-lg border border-border">
-                        {coverUrl ? (
-                          <img 
-                            alt={post.title} 
-                            className="h-full w-full object-cover transition-opacity duration-200 hover:opacity-70 bg-zinc-100 dark:bg-zinc-800" 
-                            src={coverUrl} 
-                          />
-                        ) : (
-                          <div className="h-full w-full flex items-center justify-center bg-zinc-100 dark:bg-zinc-800">
-                            <span className="text-zinc-400 font-semibold uppercase tracking-widest">ITICU</span>
-                          </div>
-                        )}
-                      </div>
-                    </Link>
-                  </div>
-                  
-                </div>
-              </div>
-            );
-          })}
+      <section className="border-t border-border">
+        <div className="container-custom py-14 md:py-20">
+          {featured ? (
+            <div className="space-y-4 lg:space-y-5">
+              <Reveal>
+                <PostCard post={featured} authors={authorsOf(featured.authorKeys)} featured />
+              </Reveal>
+              {rest.length > 0 && (
+                <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+                  {rest.map((post, index) => (
+                    <li key={post.slug}>
+                      <Reveal delay={(index % 3) * 80} className="h-full">
+                        <PostCard post={post} authors={authorsOf(post.authorKeys)} />
+                      </Reveal>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          ) : (
+            <div className="rounded-2xl border border-dashed border-border bg-card/50 px-6 py-16 text-center">
+              <p className="text-muted-foreground">Henüz yayınlanmış bir yazı yok.</p>
+            </div>
+          )}
         </div>
-
-        {sortedPosts.length === 0 && (
-          <div className="py-24 text-center w-full">
-            <p className="text-zinc-500 dark:text-zinc-400 text-lg font-medium">Henüz içerik yayınlanmamış.</p>
-          </div>
-        )}
-      </div>
+      </section>
     </div>
   );
 }

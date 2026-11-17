@@ -9,7 +9,9 @@
     "lint": "next lint",
     "db:push": "dotenv -e .env.local -- sh scripts/db.sh push",
     "db:types": "dotenv -e .env.local -- sh scripts/db.sh types",
-    "db:check": "dotenv -e .env.local -- node scripts/db-check.mjs"
+    "db:check": "dotenv -e .env.local -- node scripts/db-check.mjs",
+    "blog:import": "dotenv -e .env.local -- node scripts/import-blog.mjs",
+    "role": "dotenv -e .env.local -- node scripts/set-role.mjs"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.1",
@@ -25,6 +27,8 @@
     "node-ical": "^0.27.2",
     "react": "^18",
     "react-dom": "^18",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
     "tailwind-merge": "^2.5.2"
   },
   "devDependencies": {
@@ -36,6 +40,7 @@
     "dotenv-cli": "^11.1.0",
     "eslint": "^8",
     "eslint-config-next": "14.2.7",
+    "gray-matter": "^4.0.3",
     "postcss": "^8",
     "rehype-pretty-code": "^0.13.2",
     "rehype-slug": "^6.0.0",

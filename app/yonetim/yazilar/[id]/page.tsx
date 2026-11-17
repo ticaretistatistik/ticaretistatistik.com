@@ -1,0 +1,35 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
+import { PostEditor } from "@/components/admin/post-editor";
+import { requireRole } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
+
+export const metadata: Metadata = { title: "Yazıyı düzenle" };
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export default async function EditPostPage({ params, searchParams }: { params: { id: string }; searchParams: { kaydedildi?: string } }) {
+  const session = await requireRole();
+  if (!session) return null;
+  if (!UUID.test(params.id)) notFound();
+
+  const supabase = createClient();
+  const [{ data: post }, { data: authors }] = await Promise.all([
+    supabase.from("posts").select("*").eq("id", params.id).maybeSingle(),
+    supabase.from("authors").select("key, name").order("name"),
+  ]);
+  // Yazar yalnızca kendi yazısını düzenleyebilir (başkalarının yayınlanmış yazıları herkese açık olsa da)
+  if (!post || (session.role === "author" && post.created_by !== session.user.id)) notFound();
+
+  return (
+    <div>
+      <Link href="/yonetim/yazilar" className="mb-6 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
+        <ArrowLeft className="h-4 w-4" />
+        Yazılar
+      </Link>
+      <PostEditor post={post} authors={authors ?? []} role={session.role} savedIntent={searchParams.kaydedildi} />
+    </div>
+  );
+}

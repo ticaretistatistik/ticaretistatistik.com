@@ -5,7 +5,27 @@ export type Database = {
   
   "public": {
           Tables: {
-            "posts": {
+            "authors": {
+                  Row: {
+                    "created_at": string,"image_url": string | null,"key": string,"name": string,"profile_id": string | null,"title": string | null,"updated_at": string,"url": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"image_url"?: string | null,"key": string,"name": string,"profile_id"?: string | null,"title"?: string | null,"updated_at"?: string,"url"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"image_url"?: string | null,"key"?: string,"name"?: string,"profile_id"?: string | null,"title"?: string | null,"updated_at"?: string,"url"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "authors_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"posts": {
                   Row: {
                     "author_keys": (string)[],"content": string,"cover_url": string | null,"created_at": string,"created_by": string | null,"description": string | null,"id": string,"published_at": string | null,"slug": string,"status": Database["public"]['Enums']["post_status"],"tags": (string)[],"title": string,"updated_at": string
                   }

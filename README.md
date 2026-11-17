@@ -13,9 +13,11 @@
 5. [Geliştirme](#geliştirme)
 6. [Proje Yapısı](#proje-yapısı)
 7. [İçerik Yönetimi (MDX)](#i̇çerik-yönetimi-mdx)
-8. [Tasarım Sistemi](#tasarım-sistemi)
-9. [Katkıda Bulunma Rehberi](#katkıda-bulunma-rehberi)
-10. [Lisans](#lisans)
+8. [Veritabanı (Supabase)](#veritabanı-supabase)
+9. [Yönetim Paneli](#yönetim-paneli)
+10. [Tasarım Sistemi](#tasarım-sistemi)
+11. [Katkıda Bulunma Rehberi](#katkıda-bulunma-rehberi)
+12. [Lisans](#lisans)
 
 ## Proje Hakkında
 
@@ -87,18 +89,7 @@ npm run start    # Derlenmiş production çıktısını yerelde sunar
 Blog yazıları, dokümanlar ve arşiv verileri artık `content/` klasörü altından yönetilmektedir.
 
 ### Yeni Blog Yazısı Ekleme
-`content/blog/yeni-yazi.mdx` dosyası oluşturun:
-```mdx
----
-title: "Örnek Yazı"
-description: "Bu yazının kısa bir açıklaması."
-date: 2026-10-15
-published: true
----
-Yazınızın içeriği buraya gelecek...
-```
-
-*Not: Tüm MDX dosyaları `velite` aracıyla otomatik olarak okunur ve `app/` altındaki sayfalarda derlenip tip (type) desteği ile sunulur.*
+Blog yazıları artık veritabanında tutulur ve **yönetim panelinden** yazılır: `/giris` adresinden e-postanla giriş yap, `/yonetim/yazilar` → **Yeni yazı**. Ayrıntılar için [Yönetim Paneli](#yönetim-paneli) bölümüne bakın. (`blog/` klasöründeki eski MDX yazıları `npm run blog:import` ile veritabanına aktarıldı; bu klasör artık sitede kullanılmıyor.)
 
 ### Proje veya Anket Ekleme (Veri ve Gelişim Birimi)
 
@@ -138,6 +129,22 @@ npm run db:check             # bağlantıyı ve erişim kurallarını (RLS) doğ
 - **Şema değişikliği:** `supabase/migrations/` altına yeni bir `YYYYMMDDHHMMSS_aciklama.sql` dosyası ekleyin, `db:push` ve ardından `db:types` çalıştırın. Uygulanmış bir migration dosyasını sonradan düzenlemeyin.
 - **İstemciler:** sayfa ve sunucu kodunda `lib/supabase/server.ts`, tarayıcıda `lib/supabase/client.ts`; yalnızca kullanıcı oturumu olmayan sunucu işleri için gizli anahtarlı `lib/supabase/admin.ts`.
 - **Roller:** `profiles.role` alanı `admin`, `editor`, `author` ya da boş (panel erişimi yok) olabilir. Kullanıcılar kendi rollerini değiştiremez; ilk yönetici Supabase SQL editöründen atanır.
+
+## Yönetim Paneli
+
+`/yonetim` altındaki panelde blog yazıları yazılır, önizlenir ve yayınlanır. Giriş şifresizdir: `/giris` sayfasına e-posta yazılır, gelen bağlantıya tıklanır.
+
+| Rol | Yetki |
+| --- | --- |
+| **Yönetici** (`admin`) | Her şey; rol atar, yazı siler |
+| **Editör** (`editor`) | Tüm yazıları düzenler ve yayınlar (yönetim kurulu) |
+| **Yazar** (`author`) | Kendi yazılarını yazar, incelemeye gönderir; yayınlayamaz (birim üyeleri) |
+
+- **Yeni üye ekleme:** kişi önce `/giris` üzerinden bir kez giriş yapar (rolsüz olarak "erişim yok" ekranını görür), ardından bir yönetici `/yonetim/kullanicilar` sayfasından rol verir.
+- **Komut satırından rol verme:** `npm run role -- ad@ornek.com admin` (`admin`, `editor`, `author` veya `yok`). İlk yöneticiyi atamak için de bu kullanılır.
+- **Yazı içeriği** Markdown'dır (başlık, liste, tablo, kod bloğu, görsel). Ham HTML gösterilmez. Görseller (PNG/JPG/WebP/GIF, en fazla 10 MB) Supabase Storage'daki `media` kovasına yüklenir.
+- Yayınlanan, güncellenen ya da silinen yazılar blog sayfalarında, ana sayfada ve site aramasında hemen yenilenir.
+- **Supabase ayarı (bir kez):** Authentication → URL Configuration altında *Site URL* olarak canlı alan adını, *Redirect URLs* listesine `http://localhost:3000/**` ve canlı alan adını (`https://<alan-adı>/**`) ekleyin.
 
 ## Tasarım Sistemi
 

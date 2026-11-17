@@ -1,0 +1,88 @@
+import type { Metadata } from "next";
+import type { ReactNode } from "react";
+import Link from "next/link";
+import { ArrowUpRight, LogOut, ShieldAlert } from "lucide-react";
+import { PanelNav } from "@/components/admin/panel-nav";
+import { CopyButton } from "@/components/brand/copy-button";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { ROLE_LABEL, requireSession } from "@/lib/auth";
+import { signOut } from "./actions";
+
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: { default: "Yönetim paneli", template: "%s · Yönetim paneli" },
+  robots: { index: false, follow: false },
+};
+
+export default async function PanelLayout({ children }: { children: ReactNode }) {
+  const { user, profile } = await requireSession("/yonetim");
+  const role = profile?.role ?? null;
+
+  return (
+    <div className="flex min-h-screen flex-col bg-background">
+      <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur-xl">
+        <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+          <div className="flex min-w-0 items-center gap-5">
+            <Link href="/yonetim" className="flex shrink-0 items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent">
+              <img src="/img/icon.svg" alt="" width={32} height={32} className="h-8 w-8 rounded-lg" />
+              <span className="hidden text-sm font-semibold text-foreground sm:inline">Yönetim paneli</span>
+            </Link>
+            {role && <PanelNav isAdmin={role === "admin"} />}
+          </div>
+          <div className="flex items-center gap-1.5">
+            <Link
+              href="/"
+              className="hidden h-9 items-center gap-1.5 rounded-full px-3 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground md:inline-flex"
+            >
+              Siteye dön
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </Link>
+            <ThemeToggle />
+            <div className="hidden text-right leading-tight lg:block">
+              <p className="max-w-[14rem] truncate text-xs font-medium text-foreground">{user.email}</p>
+              <p className="text-[11px] text-muted-foreground">{role ? ROLE_LABEL[role] : "Rol yok"}</p>
+            </div>
+            <form action={signOut}>
+              <button
+                type="submit"
+                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border px-3 text-sm text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent"
+              >
+                <LogOut className="h-4 w-4" />
+                <span className="hidden sm:inline">Çıkış</span>
+              </button>
+            </form>
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 md:py-12">
+        {role ? (
+          children
+        ) : (
+          <div className="mx-auto max-w-lg rounded-3xl border border-border bg-card p-8 text-center md:p-10">
+            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
+              <ShieldAlert className="h-7 w-7" />
+            </span>
+            <h1 className="mt-6 font-serif text-2xl font-normal text-foreground">Panel erişimin henüz yok</h1>
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+              Giriş yaptın, ancak hesabına bir rol atanmamış. Bir yöneticiden aşağıdaki bilgilerle yetki iste.
+            </p>
+            <dl className="mt-6 space-y-2 rounded-2xl border border-border bg-muted/40 p-4 text-left text-sm">
+              <div className="flex items-center justify-between gap-3">
+                <dt className="text-muted-foreground">E-posta</dt>
+                <dd className="truncate font-medium text-foreground">{user.email}</dd>
+              </div>
+              <div className="flex items-center justify-between gap-3">
+                <dt className="text-muted-foreground">Kullanıcı kimliği</dt>
+                <dd>
+                  <CopyButton value={user.id} className="text-foreground" />
+                </dd>
+              </div>
+            </dl>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}
