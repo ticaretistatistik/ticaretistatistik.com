@@ -120,8 +120,10 @@ export function Footer() {
 
       {/* Dev yazı: düz dolgu + ince kontur, alt kısmı aşağıdaki çizgide kesilir */}
       <div aria-hidden="true" className="pointer-events-none select-none overflow-hidden pt-6">
-        <div className="footer-wordmark translate-y-[16%] whitespace-nowrap text-center font-sans text-[19.5vw] font-extrabold leading-[0.8] tracking-[-0.055em]">
-          istatistik
+        <div className="relative translate-y-[16%] whitespace-nowrap text-center font-sans text-[19.5vw] font-extrabold leading-[0.8] tracking-[-0.055em]">
+          <span className="footer-wordmark">istatistik</span>
+          {/* Parlama katmanı: aynı yazı, yalnızca harflerin içinde kayan ışık bandı */}
+          <span className="footer-wordmark-shine absolute inset-0 block">istatistik</span>
         </div>
       </div>
 

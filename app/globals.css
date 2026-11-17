@@ -101,6 +101,47 @@
   -webkit-text-stroke: 2px hsl(var(--brand-tint) / 0.22);
 }
 
+/* Harflerin üzerinden periyodik olarak geçen ışık bandı (shimmer) */
+.footer-wordmark-shine {
+  color: transparent;
+  background-image: linear-gradient(
+    105deg,
+    transparent 46.5%,
+    hsl(var(--brand-tint) / 0.3) 48.5%,
+    hsl(var(--brand-tint) / 0.7) 50%,
+    hsl(var(--brand-tint) / 0.3) 51.5%,
+    transparent 53.5%
+  );
+  background-size: 250% 100%;
+  background-repeat: no-repeat;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: wordmark-shine 7s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+
+.dark .footer-wordmark-shine {
+  background-image: linear-gradient(
+    105deg,
+    transparent 46.5%,
+    hsl(var(--brand-tint) / 0.2) 48.5%,
+    hsl(228 100% 92% / 0.5) 50%,
+    hsl(var(--brand-tint) / 0.2) 51.5%,
+    transparent 53.5%
+  );
+}
+
+/* %0–45 arası bant soldan sağa geçer, kalan sürede bekler */
+@keyframes wordmark-shine {
+  0% {
+    background-position: 100% 0;
+  }
+  45%,
+  100% {
+    background-position: 0% 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-marquee,
   .animate-fade-up,
@@ -109,5 +150,9 @@
   .animate-float,
   .animate-fade-in {
     animation: none !important;
+  }
+
+  .footer-wordmark-shine {
+    display: none;
   }
 }
