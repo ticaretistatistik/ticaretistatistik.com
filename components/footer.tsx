@@ -1,99 +1,146 @@
 import Link from "next/link";
-import { Github, Instagram, Mail, MapPin, BarChart2 } from "lucide-react";
+import { ArrowUpRight, Github, Instagram, Mail, MapPin } from "lucide-react";
+
+const focusRing =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+
+const columns = [
+  {
+    title: "Topluluk",
+    links: [
+      { label: "Yaklaşan etkinlikler", href: "/etkinlikler" },
+      { label: "Geçmiş etkinlikler", href: "/arsiv" },
+      { label: "Blog yazıları", href: "/blog" },
+      { label: "Yönetim kurulu", href: "/ekibimiz" },
+    ],
+  },
+  {
+    title: "Kaynaklar",
+    links: [
+      { label: "Eğitim dokümanları", href: "/docs" },
+      { label: "İstatistik sözlüğü", href: "/sozluk" },
+      { label: "Not hesaplayıcı", href: "https://hesapla.ticaretistatistik.com", external: true },
+      { label: "Üniversite web sitesi", href: "https://ticaret.edu.tr", external: true },
+      { label: "İstatistik bölümü", href: "https://ticaret.edu.tr/istatistik", external: true },
+    ],
+  },
+];
+
+const socials = [
+  { label: "Instagram", href: "https://instagram.com/iticu.istatistik", icon: Instagram },
+  { label: "GitHub", href: "https://github.com/ticaretistatistik", icon: Github },
+  { label: "E-posta", href: "mailto:ticaretstat@gmail.com", icon: Mail },
+];
 
 export function Footer() {
   return (
-    <footer className="mt-auto border-t border-border bg-zinc-50 dark:bg-zinc-900/50">
-      <div className="container-custom py-12 md:py-16">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 lg:gap-12">
-          
-          {/* Brand & About */}
-          <div className="md:col-span-1 flex flex-col items-start">
-            <Link href="/" className="flex items-center mb-4 group">
-              <img 
-                src="/static/img/istatistik_ticaret_seffaf_sari_logo.png" 
-                alt="İstatistik Topluluğu" 
-                className="h-12 w-auto transition-transform group-hover:scale-105" 
-              />
+    <footer className="relative mt-auto overflow-hidden border-t border-border bg-card/40">
+      <div className="container-custom relative z-10 pb-10 pt-16 md:pt-20">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-12 md:grid-cols-12">
+          <div className="col-span-2 md:col-span-5">
+            <Link href="/" className={`inline-flex items-center gap-3 rounded-xl ${focusRing}`}>
+              <img src="/img/istatistik_ticaret_seffaf_sari_ikon.png" alt="" className="h-11 w-11 object-contain" />
+              <span className="leading-tight">
+                <span className="block font-semibold text-foreground">İstatistik Topluluğu</span>
+                <span className="block text-sm text-muted-foreground">İstanbul Ticaret Üniversitesi</span>
+              </span>
             </Link>
-            <p className="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed mb-6">
-              İstanbul Ticaret Üniversitesi İstatistik Bölümü öğrencileri tarafından kurulan, veri bilimi ve istatistik alanında değer üreten öğrenci topluluğu.
+            <p className="mt-6 max-w-sm text-sm leading-relaxed text-muted-foreground">
+              İstanbul Ticaret Üniversitesi İstatistik Bölümü öğrencileri tarafından kurulan, veri bilimi ve istatistik
+              alanında değer üreten öğrenci topluluğu.
             </p>
-            <div className="flex items-center space-x-4">
-              <a href="https://instagram.com/iticu.istatistik" target="_blank" rel="noreferrer" className="text-zinc-400 hover:text-brand-accent transition-colors">
-                <Instagram className="h-5 w-5" />
-                <span className="sr-only">Instagram</span>
-              </a>
-              <a href="https://github.com/ticaretistatistik" target="_blank" rel="noreferrer" className="text-zinc-400 hover:text-brand-accent transition-colors">
-                <Github className="h-5 w-5" />
-                <span className="sr-only">GitHub</span>
-              </a>
-              <a href="mailto:ticaretstat@gmail.com" className="text-zinc-400 hover:text-brand-accent transition-colors">
-                <Mail className="h-5 w-5" />
-                <span className="sr-only">Email</span>
-              </a>
+            <div className="mt-6 flex items-center gap-2">
+              {socials.map(({ label, href, icon: Icon }) => {
+                const external = href.startsWith("http");
+                return (
+                  <a
+                    key={href}
+                    href={href}
+                    {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                    className={`inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-background text-muted-foreground transition-colors hover:border-brand-accent hover:bg-brand-accent hover:text-[#0a0a0a] ${focusRing}`}
+                  >
+                    <Icon className="h-4 w-4" />
+                    <span className="sr-only">
+                      {label}
+                      {external && " (yeni sekmede açılır)"}
+                    </span>
+                  </a>
+                );
+              })}
             </div>
           </div>
 
-          {/* Quick Links */}
-          <div>
-            <h3 className="font-semibold text-brand-ink dark:text-white mb-4">Hızlı Bağlantılar</h3>
-            <ul className="space-y-3 text-sm text-zinc-500 dark:text-zinc-400">
-              <li>
-                <Link href="/etkinlikler" className="hover:text-brand-accent transition-colors">Yaklaşan Etkinlikler</Link>
-              </li>
-              <li>
-                <Link href="/arsiv" className="hover:text-brand-accent transition-colors">Geçmiş Etkinlikler</Link>
-              </li>
-              <li>
-                <Link href="/blog" className="hover:text-brand-accent transition-colors">Blog Yazıları</Link>
-              </li>
-              <li>
-                <Link href="/docs" className="hover:text-brand-accent transition-colors">Eğitim Dokümanları</Link>
-              </li>
-              <li>
-                <Link href="/ekibimiz" className="hover:text-brand-accent transition-colors">Yönetim Kurulu</Link>
-              </li>
-            </ul>
-          </div>
+          {columns.map((column) => (
+            <div key={column.title} className="md:col-span-2">
+              <h3 className="font-mono text-[11px] font-normal uppercase tracking-[0.16em] text-muted-foreground">
+                {column.title}
+              </h3>
+              <ul className="mt-5 space-y-3 text-sm">
+                {column.links.map((link) => (
+                  <li key={link.href}>
+                    {"external" in link && link.external ? (
+                      <a
+                        href={link.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={`group inline-flex items-center gap-1 rounded text-foreground/80 transition-colors hover:text-foreground ${focusRing}`}
+                      >
+                        {link.label}
+                        <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none" />
+                        <span className="sr-only">(yeni sekmede açılır)</span>
+                      </a>
+                    ) : (
+                      <Link
+                        href={link.href}
+                        className={`rounded text-foreground/80 transition-colors hover:text-foreground ${focusRing}`}
+                      >
+                        {link.label}
+                      </Link>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
 
-          {/* Resources */}
-          <div>
-            <h3 className="font-semibold text-brand-ink dark:text-white mb-4">Kaynaklar</h3>
-            <ul className="space-y-3 text-sm text-zinc-500 dark:text-zinc-400">
-              <li>
-                <a href="https://ticaret.edu.tr" target="_blank" rel="noreferrer" className="hover:text-brand-accent transition-colors">Üniversite Web Sitesi</a>
-              </li>
-              <li>
-                <a href="https://ticaret.edu.tr/istatistik" target="_blank" rel="noreferrer" className="hover:text-brand-accent transition-colors">İstatistik Bölümü</a>
-              </li>
-
-            </ul>
-          </div>
-
-          {/* Contact */}
-          <div>
-            <h3 className="font-semibold text-brand-ink dark:text-white mb-4">İletişim</h3>
-            <ul className="space-y-4 text-sm text-zinc-500 dark:text-zinc-400">
-              <li className="flex items-start">
-                <MapPin className="h-5 w-5 mr-2 text-brand-accent shrink-0" />
+          <div className="col-span-2 md:col-span-3">
+            <h3 className="font-mono text-[11px] font-normal uppercase tracking-[0.16em] text-muted-foreground">İletişim</h3>
+            <ul className="mt-5 space-y-4 text-sm text-foreground/80">
+              <li className="flex items-start gap-3">
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
                 <span>Sütlüce Yerleşkesi, İmrahor Cd. No:90, 34445 Beyoğlu/İstanbul</span>
               </li>
-              <li className="flex items-center">
-                <Mail className="h-5 w-5 mr-2 text-brand-accent shrink-0" />
-                <a href="mailto:ticaretstat@gmail.com" className="hover:text-brand-accent transition-colors">ticaretstat@gmail.com</a>
+              <li className="flex items-center gap-3">
+                <Mail className="h-4 w-4 shrink-0 text-muted-foreground" />
+                <a href="mailto:ticaretstat@gmail.com" className={`rounded transition-colors hover:text-foreground ${focusRing}`}>
+                  ticaretstat@gmail.com
+                </a>
               </li>
             </ul>
           </div>
-
         </div>
 
-        <div className="mt-12 pt-8 border-t border-border flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-zinc-500 dark:text-zinc-400">
-          <p>© {new Date().getFullYear()} İstanbul Ticaret Üniversitesi İstatistik Topluluğu. Tüm hakları saklıdır.</p>
-          <p className="flex items-center">
-            Geliştirici: <a href="https://github.com/ticaretistatistik" className="ml-1 text-brand-ink dark:text-white hover:text-brand-accent transition-colors font-medium">İstatistik Topluluğu Veri ve Gelişim Birimi</a>
+        <div className="mt-16 flex flex-col gap-3 border-t border-border pt-8 text-sm text-muted-foreground md:flex-row md:items-center md:justify-between">
+          <p>© {new Date().getFullYear()} İstanbul Ticaret Üniversitesi İstatistik Topluluğu.</p>
+          <p>
+            Geliştirici:{" "}
+            <a
+              href="https://github.com/ticaretistatistik"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`rounded font-medium text-foreground transition-colors hover:text-brand-accent ${focusRing}`}
+            >
+              Veri ve Gelişim Birimi
+            </a>
           </p>
         </div>
+      </div>
+
+      <div
+        aria-hidden="true"
+        className="pointer-events-none mt-2 select-none whitespace-nowrap text-center font-serif text-[22vw] leading-[0.8] tracking-tighter text-transparent [-webkit-text-stroke:1px_hsl(var(--border))] [mask-image:linear-gradient(to_bottom,black_30%,transparent)]"
+      >
+        İstatistik
       </div>
     </footer>
   );

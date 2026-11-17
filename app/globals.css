@@ -8,7 +8,10 @@
     --background: 60 23% 97%;  /* #fafaf7 */
     --foreground: 0 0% 4%;     /* #0a0a0a - Ink */
     --border: 60 11% 89%;      /* #e6e6e1 - Line */
-    
+    --card: 0 0% 100%;         /* #ffffff - Raised surface */
+    --muted: 60 10% 94%;       /* #f1f1ed - Subtle fill */
+    --muted-foreground: 60 2% 38%; /* #63635f - Secondary text */
+
     /* Brand/Accent Colors */
     --brand-accent: 47 92% 53%; /* #f5c518 - Yellow accent */
     --brand-ink: 0 0% 4%;       /* #0a0a0a - Ink */
@@ -20,7 +23,10 @@
     --background: 0 0% 4%;     /* #0a0a0a */
     --foreground: 60 23% 97%;  /* #fafaf7 */
     --border: 60 3% 16%;       /* #2a2a28 */
-    
+    --card: 60 2% 7%;          /* #121211 - Raised surface */
+    --muted: 60 3% 11%;        /* #1d1d1b - Subtle fill */
+    --muted-foreground: 60 3% 63%; /* #a3a39d - Secondary text */
+
     /* Brand/Accent Colors */
     --brand-accent: 47 92% 53%; /* #f5c518 - Yellow accent */
     --brand-ink: 60 23% 97%;    /* #fafaf7 - Light ink for dark mode */
@@ -53,4 +59,27 @@
 
 .container-custom {
   @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+}
+
+/* Decorative backgrounds */
+.bg-grid {
+  background-image:
+    linear-gradient(to right, hsl(var(--border)) 1px, transparent 1px),
+    linear-gradient(to bottom, hsl(var(--border)) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+.bg-dots {
+  background-image: radial-gradient(currentColor 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee,
+  .animate-fade-up,
+  .animate-bar-grow,
+  .animate-draw,
+  .animate-float {
+    animation: none !important;
+  }
 }

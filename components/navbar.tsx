@@ -1,312 +1,409 @@
 "use client";
 
 import Link from "next/link";
-import { Search, Github, Instagram, Menu, X, BarChart2, ChevronDown, ExternalLink, Calendar, BookOpen, BookText, Users, FolderArchive, FileText, Calculator, GraduationCap } from "lucide-react";
-import { useState, useEffect } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useId, useRef, useState, type ComponentType } from "react";
+import {
+  ArrowUpRight,
+  BookOpen,
+  BookText,
+  Calculator,
+  CalendarDays,
+  ChevronDown,
+  FileText,
+  FolderArchive,
+  Github,
+  GraduationCap,
+  Instagram,
+  Menu,
+  Search,
+  Users,
+  X,
+} from "lucide-react";
 
+import { cn } from "@/lib/utils";
 import { ThemeToggle } from "./theme-toggle";
 
-export function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+type Icon = ComponentType<{ className?: string }>;
+
+interface NavItem {
+  label: string;
+  href: string;
+  icon: Icon;
+  description?: string;
+  external?: boolean;
+}
+
+const primaryLinks: NavItem[] = [
+  { label: "Etkinlikler", href: "/etkinlikler", icon: CalendarDays },
+  { label: "Blog", href: "/blog", icon: BookOpen },
+  { label: "Sözlük", href: "/sozluk", icon: BookText },
+  { label: "Ekibimiz", href: "/ekibimiz", icon: Users },
+];
+
+const resourceLinks: NavItem[] = [
+  { label: "Dokümanlar", href: "/docs", icon: FileText, description: "Python, R, SPSS ve daha fazlası" },
+  { label: "Arşiv", href: "/arsiv", icon: FolderArchive, description: "Geçmiş etkinliklerden kayıtlar" },
+  {
+    label: "Ders Programı",
+    href: "https://istanbulticaretuniversitesi.edupage.org/timetable/",
+    icon: CalendarDays,
+    description: "Güncel haftalık ders programı",
+    external: true,
+  },
+  {
+    label: "Not Hesaplama",
+    href: "https://hesapla.ticaretistatistik.com",
+    icon: Calculator,
+    description: "Final notu ve AGNO hesabı",
+    external: true,
+  },
+];
+
+const curriculumLinks: NavItem[] = [
+  { label: "2025-2026", href: "https://ticaret.edu.tr/istatistik/wp-content/uploads/sites/30/2025/10/2025-2026-Istatistik-Bolumu-Mufredat.pdf" },
+  { label: "2024-2025", href: "https://ticaret.edu.tr/istatistik/wp-content/uploads/sites/30/2024/10/2024-2025-Istatistik-Mufredat.pdf" },
+  { label: "2023-2024", href: "https://ticaret.edu.tr/istatistik/wp-content/uploads/sites/30/2023/09/Istatislik.pdf" },
+  { label: "2022-2023", href: "https://ticaret.edu.tr/istatistik/wp-content/uploads/sites/30/2022/09/2022-2023_Istatistik_Mufredati.pdf" },
+  { label: "2021-2022", href: "https://ticaret.edu.tr/istatistik/wp-content/uploads/sites/30/2022/01/2021-2022_ISTATISTIK_Mufredat.pdf" },
+].map((item) => ({ ...item, icon: GraduationCap, description: "Müfredat (PDF)", external: true }));
+
+const socialLinks = [
+  { label: "Instagram", href: "https://instagram.com/iticu.istatistik", icon: Instagram },
+  { label: "GitHub", href: "https://github.com/ticaretistatistik", icon: Github },
+];
+
+const focusRing =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+
+function isActive(pathname: string, href: string) {
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+function openSearch() {
+  window.dispatchEvent(new Event("open-search"));
+}
+
+function MenuLink({ item, onNavigate, compact }: { item: NavItem; onNavigate?: () => void; compact?: boolean }) {
+  const Icon = item.icon;
+  const className = cn(
+    "group/item flex items-center gap-3 rounded-xl p-2.5 text-left transition-colors hover:bg-muted",
+    focusRing,
+  );
+  const body = (
+    <>
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background text-muted-foreground transition-colors group-hover/item:border-brand-accent/50 group-hover/item:text-foreground">
+        <Icon className="h-4 w-4" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="flex items-center gap-1.5 text-sm font-medium text-foreground">
+          {item.label}
+          {item.external && <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground" />}
+        </span>
+        {item.description && !compact && (
+          <span className="mt-0.5 block truncate text-xs text-muted-foreground">{item.description}</span>
+        )}
+      </span>
+      {item.external && <span className="sr-only">(yeni sekmede açılır)</span>}
+    </>
+  );
+
+  return item.external ? (
+    <a href={item.href} target="_blank" rel="noopener noreferrer" className={className} onClick={onNavigate}>
+      {body}
+    </a>
+  ) : (
+    <Link href={item.href} className={className} onClick={onNavigate}>
+      {body}
+    </Link>
+  );
+}
+
+function NavDropdown({ label, items, active, wide }: { label: string; items: NavItem[]; active?: boolean; wide?: boolean }) {
+  const [open, setOpen] = useState(false);
+  const openedByHover = useRef(false);
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const panelId = useId();
+  const pathname = usePathname();
+
+  useEffect(() => setOpen(false), [pathname]);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+        wrapperRef.current?.querySelector("button")?.focus();
+      }
     };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+    const onPointer = (event: PointerEvent) => {
+      if (!wrapperRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointer);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointer);
+    };
+  }, [open]);
 
   return (
-    <header
-      className={`fixed top-0 z-50 w-full border-b bg-background/80 backdrop-blur-md supports-[backdrop-filter]:bg-background/60 transition-all ${
-        scrolled ? "border-border shadow-sm" : "border-transparent"
-      }`}
+    <div
+      ref={wrapperRef}
+      className="relative"
+      onPointerEnter={(event) => {
+        if (event.pointerType !== "mouse") return;
+        openedByHover.current = true;
+        setOpen(true);
+      }}
+      onPointerLeave={(event) => {
+        if (event.pointerType !== "mouse") return;
+        openedByHover.current = false;
+        setOpen(false);
+      }}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node)) setOpen(false);
+      }}
     >
-      <div className="container-custom flex h-16 items-center justify-between">
-        
-        <div className="flex items-center gap-8">
-          <Link href="/" className="flex items-center space-x-3 group" onClick={() => setIsMobileMenuOpen(false)}>
-            <span className="font-bold text-lg text-brand-ink dark:text-white tracking-tight">
-              İstatistik<span className="text-brand-accent">Ticaret</span>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => {
+          // Fareyle üzerine gelince zaten açıldıysa ilk tıklama menüyü kapatmasın.
+          if (openedByHover.current) {
+            openedByHover.current = false;
+            return;
+          }
+          setOpen((value) => !value);
+        }}
+        className={cn(
+          "inline-flex h-9 items-center gap-1 rounded-full px-3.5 text-sm font-medium transition-colors",
+          active || open ? "bg-muted text-foreground" : "text-muted-foreground hover:bg-muted/70 hover:text-foreground",
+          focusRing,
+        )}
+      >
+        {label}
+        <ChevronDown
+          className={cn("h-3.5 w-3.5 transition-transform duration-200 motion-reduce:transition-none", open && "rotate-180")}
+        />
+      </button>
+
+      <div
+        id={panelId}
+        className={cn(
+          "absolute left-1/2 top-full z-50 -translate-x-1/2 pt-3 transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none",
+          open ? "visible translate-y-0 opacity-100" : "invisible -translate-y-1 opacity-0",
+        )}
+      >
+        <div
+          className={cn(
+            "rounded-2xl border border-border bg-card/95 p-2 shadow-2xl shadow-black/10 backdrop-blur-xl dark:shadow-black/60",
+            wide ? "grid w-[34rem] grid-cols-2 gap-1" : "flex w-64 flex-col gap-0.5",
+          )}
+        >
+          {items.map((item) => (
+            <MenuLink key={item.href} item={item} compact={!wide} />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function Navbar() {
+  const pathname = usePathname();
+  const [scrolled, setScrolled] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => setMobileOpen(false), [pathname]);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKey = (event: KeyboardEvent) => event.key === "Escape" && setMobileOpen(false);
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [mobileOpen]);
+
+  const closeMobile = () => setMobileOpen(false);
+  const floating = scrolled || mobileOpen;
+
+  return (
+    <header className="fixed inset-x-0 top-0 z-50">
+      <div
+        className={cn(
+          "mx-auto flex w-full items-center justify-between gap-3 border transition-[max-width,width,margin,padding,height,background-color,border-color,box-shadow,border-radius] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+          floating
+            ? "mt-3 h-14 w-[calc(100%-1.5rem)] max-w-6xl rounded-full border-border bg-background/75 pl-4 pr-2 shadow-lg shadow-black/[0.06] backdrop-blur-xl supports-[backdrop-filter]:bg-background/60 dark:shadow-black/50"
+            : "mt-0 h-16 max-w-7xl rounded-none border-transparent px-4 sm:px-6 lg:px-8",
+        )}
+      >
+        <div className="flex items-center gap-6">
+          <Link href="/" className={cn("flex items-center gap-2.5 rounded-full", focusRing)} onClick={closeMobile}>
+            <img src="/img/istatistik_ticaret_seffaf_sari_ikon.png" alt="" className="h-8 w-8 object-contain" />
+            <span className="text-[15px] font-semibold tracking-tight text-foreground">
+              İstatistik<span className="text-muted-foreground">Ticaret</span>
             </span>
           </Link>
-          
-          {/* Desktop Nav */}
-          <nav className="hidden md:flex items-center space-x-6 text-sm font-medium">
-            <Link href="/etkinlikler" className="transition-colors hover:text-brand-accent text-zinc-600 dark:text-zinc-300">
-              Etkinlikler
-            </Link>
-            <Link href="/blog" className="transition-colors hover:text-brand-accent text-zinc-600 dark:text-zinc-300">
-              Blog
-            </Link>
-            <Link href="/sozluk" className="transition-colors hover:text-brand-accent text-zinc-600 dark:text-zinc-300">
-              Sözlük
-            </Link>
-            <Link href="/ekibimiz" className="transition-colors hover:text-brand-accent text-zinc-600 dark:text-zinc-300">
-              Ekibimiz
-            </Link>
-            
-            {/* Kaynaklar Dropdown */}
-            <div className="relative group">
-              <button className="flex items-center gap-1 transition-colors hover:text-brand-accent text-zinc-600 dark:text-zinc-300 h-16">
-                Kaynaklar
-                <ChevronDown className="w-4 h-4 transition-transform duration-200 group-hover:rotate-180" />
-              </button>
-              <div className="absolute left-0 top-full -mt-2 w-56 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
-                <div className="flex flex-col bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg shadow-lg py-2 mt-1">
-                  <Link href="/docs" className="px-4 py-2.5 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors text-zinc-600 dark:text-zinc-300 hover:text-brand-accent">
-                    Dokümanlar
-                  </Link>
-                  <Link href="/arsiv" className="px-4 py-2.5 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors text-zinc-600 dark:text-zinc-300 hover:text-brand-accent">
-                    Arşiv
-                  </Link>
-                  <div className="h-px bg-zinc-100 dark:bg-zinc-800 my-1"></div>
-                  <a href="https://istanbulticaretuniversitesi.edupage.org/timetable/" target="_blank" rel="noreferrer" className="px-4 py-2.5 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors text-zinc-600 dark:text-zinc-300 hover:text-brand-accent flex items-center justify-between">
-                    <span>Ders Programı</span>
-                    <ExternalLink className="w-3.5 h-3.5 opacity-50" />
-                  </a>
-                  <a href="https://hesapla.ticaretistatistik.com" target="_blank" rel="noreferrer" className="px-4 py-2.5 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors text-zinc-600 dark:text-zinc-300 hover:text-brand-accent flex items-center justify-between">
-                    <span>Not Hesaplama</span>
-                    <ExternalLink className="w-3.5 h-3.5 opacity-50" />
-                  </a>
-                </div>
-              </div>
-            </div>
-            {/* Müfredatlar Dropdown */}
-            <div className="relative group">
-              <button className="flex items-center gap-1 transition-colors hover:text-brand-accent text-zinc-600 dark:text-zinc-300 h-16">
-                Müfredatlar
-                <ChevronDown className="w-4 h-4 transition-transform duration-200 group-hover:rotate-180" />
-              </button>
-              <div className="absolute left-0 top-full -mt-2 w-56 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
-                <div className="flex flex-col bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg shadow-lg py-2 mt-1">
-                  <a href="https://ticaret.edu.tr/istatistik/wp-content/uploads/sites/30/2025/10/2025-2026-Istatistik-Bolumu-Mufredat.pdf" target="_blank" rel="noopener noreferrer" className="px-4 py-2.5 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors text-zinc-600 dark:text-zinc-300 hover:text-brand-accent flex items-center justify-between">
-                    <span>2025-2026</span>
-                    <ExternalLink className="w-3.5 h-3.5 opacity-50" />
-                  </a>
-                  <a href="https://ticaret.edu.tr/istatistik/wp-content/uploads/sites/30/2024/10/2024-2025-Istatistik-Mufredat.pdf" target="_blank" rel="noopener noreferrer" className="px-4 py-2.5 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors text-zinc-600 dark:text-zinc-300 hover:text-brand-accent flex items-center justify-between">
-                    <span>2024-2025</span>
-                    <ExternalLink className="w-3.5 h-3.5 opacity-50" />
-                  </a>
-                  <a href="https://ticaret.edu.tr/istatistik/wp-content/uploads/sites/30/2023/09/Istatislik.pdf" target="_blank" rel="noopener noreferrer" className="px-4 py-2.5 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors text-zinc-600 dark:text-zinc-300 hover:text-brand-accent flex items-center justify-between">
-                    <span>2023-2024</span>
-                    <ExternalLink className="w-3.5 h-3.5 opacity-50" />
-                  </a>
-                  <a href="https://ticaret.edu.tr/istatistik/wp-content/uploads/sites/30/2022/09/2022-2023_Istatistik_Mufredati.pdf" target="_blank" rel="noopener noreferrer" className="px-4 py-2.5 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors text-zinc-600 dark:text-zinc-300 hover:text-brand-accent flex items-center justify-between">
-                    <span>2022-2023</span>
-                    <ExternalLink className="w-3.5 h-3.5 opacity-50" />
-                  </a>
-                  <a href="https://ticaret.edu.tr/istatistik/wp-content/uploads/sites/30/2022/01/2021-2022_ISTATISTIK_Mufredat.pdf" target="_blank" rel="noopener noreferrer" className="px-4 py-2.5 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors text-zinc-600 dark:text-zinc-300 hover:text-brand-accent flex items-center justify-between">
-                    <span>2021-2022</span>
-                    <ExternalLink className="w-3.5 h-3.5 opacity-50" />
-                  </a>
-                </div>
-              </div>
-            </div>
+
+          <nav aria-label="Ana menü" className="hidden items-center gap-0.5 lg:flex">
+            {primaryLinks.map((link) => {
+              const active = isActive(pathname, link.href);
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "inline-flex h-9 items-center rounded-full px-3.5 text-sm font-medium transition-colors",
+                    active ? "bg-muted text-foreground" : "text-muted-foreground hover:bg-muted/70 hover:text-foreground",
+                    focusRing,
+                  )}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
+            <NavDropdown
+              label="Kaynaklar"
+              items={resourceLinks}
+              wide
+              active={resourceLinks.some((item) => !item.external && isActive(pathname, item.href))}
+            />
+            <NavDropdown label="Müfredatlar" items={curriculumLinks} />
           </nav>
         </div>
 
-        <div className="flex items-center space-x-2 md:space-x-4">
-          <div className="hidden sm:flex flex-1 md:w-auto md:flex-none">
-            <button 
-              onClick={() => window.dispatchEvent(new Event('open-search'))}
-              className="inline-flex items-center justify-between rounded-full font-medium transition-colors border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 h-9 px-4 py-2 w-48 lg:w-64 text-sm text-zinc-500 dark:text-zinc-400 relative"
-            >
-              <span className="hidden lg:inline-flex">Sitede ara...</span>
-              <span className="inline-flex lg:hidden">Ara...</span>
-              <kbd className="pointer-events-none absolute right-1.5 top-1.5 hidden h-6 select-none items-center gap-1 rounded-full border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 px-2 font-mono text-[10px] font-medium sm:flex text-zinc-500 dark:text-zinc-400">
-                <span className="text-xs">⌘</span>K
-              </kbd>
-            </button>
-          </div>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={openSearch}
+            className={cn(
+              "hidden h-9 items-center gap-2 rounded-full border border-border bg-muted/60 pl-3 pr-1.5 text-sm text-muted-foreground transition-colors hover:border-foreground/20 hover:text-foreground sm:inline-flex",
+              focusRing,
+            )}
+          >
+            <Search className="h-4 w-4" />
+            <span className="hidden lg:inline">Sitede ara</span>
+            <kbd className="pointer-events-none ml-1 hidden h-6 select-none items-center rounded-full border border-border bg-background px-2 font-mono text-[10px] font-medium sm:inline-flex">
+              ⌘K
+            </kbd>
+          </button>
 
-          <nav className="flex items-center gap-1">
-            <ThemeToggle />
-            <a href="https://instagram.com/iticu.istatistik" target="_blank" rel="noreferrer" className="hidden sm:inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-brand-accent h-9 w-9 text-zinc-600 dark:text-zinc-400">
-              <Instagram className="h-4 w-4" />
-              <span className="sr-only">Instagram</span>
-            </a>
-            <a href="https://github.com/ticaretistatistik" target="_blank" rel="noreferrer" className="hidden sm:inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-brand-accent h-9 w-9 text-zinc-600 dark:text-zinc-400">
-              <Github className="h-4 w-4" />
-              <span className="sr-only">GitHub</span>
-            </a>
-            
-            {/* Search Icon for Mobile */}
-            <button 
-              onClick={() => window.dispatchEvent(new Event('open-search'))}
-              className="sm:hidden inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800 h-9 w-9 text-zinc-600 dark:text-zinc-400"
-            >
-              <Search className="h-5 w-5" />
-              <span className="sr-only">Ara</span>
-            </button>
+          <button
+            type="button"
+            onClick={openSearch}
+            className={cn(
+              "inline-flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:hidden",
+              focusRing,
+            )}
+          >
+            <Search className="h-[18px] w-[18px]" />
+            <span className="sr-only">Sitede ara</span>
+          </button>
 
-            {/* Mobile Menu Toggle */}
-            <button 
-              className="md:hidden inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800 h-9 w-9 text-zinc-600 dark:text-zinc-400 ml-1"
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+          <ThemeToggle />
+
+          {socialLinks.map(({ label, href, icon: Icon }) => (
+            <a
+              key={href}
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={cn(
+                "hidden h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground xl:inline-flex",
+                focusRing,
+              )}
             >
-              {isMobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-              <span className="sr-only">Menü</span>
-            </button>
-          </nav>
+              <Icon className="h-4 w-4" />
+              <span className="sr-only">{label} (yeni sekmede açılır)</span>
+            </a>
+          ))}
+
+          <button
+            type="button"
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-menu"
+            onClick={() => setMobileOpen((value) => !value)}
+            className={cn(
+              "inline-flex h-9 w-9 items-center justify-center rounded-full text-foreground transition-colors hover:bg-muted lg:hidden",
+              focusRing,
+            )}
+          >
+            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            <span className="sr-only">{mobileOpen ? "Menüyü kapat" : "Menüyü aç"}</span>
+          </button>
         </div>
       </div>
 
-      {/* Mobile Menu Dropdown */}
-      {isMobileMenuOpen && (
-        <div className="md:hidden border-t border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 max-h-[80vh] overflow-y-auto">
-          <nav className="container-custom flex flex-col px-4 py-6">
-            <div className="flex flex-col space-y-1 mb-2">
-              <Link 
-                href="/etkinlikler" 
-                className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-base font-medium transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800/50 hover:text-brand-accent text-zinc-600 dark:text-zinc-300"
-                onClick={() => setIsMobileMenuOpen(false)}
-              >
-                <Calendar className="w-5 h-5 opacity-70" />
-                Etkinlikler
-              </Link>
-              <Link 
-                href="/blog" 
-                className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-base font-medium transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800/50 hover:text-brand-accent text-zinc-600 dark:text-zinc-300"
-                onClick={() => setIsMobileMenuOpen(false)}
-              >
-                <BookOpen className="w-5 h-5 opacity-70" />
-                Blog
-              </Link>
-              <Link 
-                href="/sozluk" 
-                className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-base font-medium transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800/50 hover:text-brand-accent text-zinc-600 dark:text-zinc-300"
-                onClick={() => setIsMobileMenuOpen(false)}
-              >
-                <BookText className="w-5 h-5 opacity-70" />
-                Sözlük
-              </Link>
-              <Link 
-                href="/ekibimiz" 
-                className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-base font-medium transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800/50 hover:text-brand-accent text-zinc-600 dark:text-zinc-300"
-                onClick={() => setIsMobileMenuOpen(false)}
-              >
-                <Users className="w-5 h-5 opacity-70" />
-                Ekibimiz
-              </Link>
+      {mobileOpen && (
+        <div
+          id="mobile-menu"
+          className="mx-3 mt-2 max-h-[calc(100dvh-5.5rem)] animate-fade-up overflow-y-auto rounded-3xl border border-border bg-card/95 p-3 shadow-2xl shadow-black/10 backdrop-blur-xl [animation-duration:300ms] lg:hidden dark:shadow-black/60"
+        >
+          <nav aria-label="Mobil menü" className="flex flex-col gap-4">
+            <div className="grid grid-cols-2 gap-2">
+              {primaryLinks.map(({ label, href, icon: Icon }) => {
+                const active = isActive(pathname, href);
+                return (
+                  <Link
+                    key={href}
+                    href={href}
+                    onClick={closeMobile}
+                    aria-current={active ? "page" : undefined}
+                    className={cn(
+                      "flex flex-col gap-3 rounded-2xl border p-3.5 text-sm font-medium transition-colors",
+                      active ? "border-brand-accent/60 bg-brand-accent/10 text-foreground" : "border-border bg-background hover:bg-muted",
+                      focusRing,
+                    )}
+                  >
+                    <Icon className="h-5 w-5 text-muted-foreground" />
+                    {label}
+                  </Link>
+                );
+              })}
             </div>
-            
-            <div className="pt-4 mt-2 border-t border-zinc-100 dark:border-zinc-800/50">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-2 px-3">Kaynaklar</div>
-              <div className="flex flex-col space-y-1">
-                <Link 
-                  href="/docs" 
-                  className="flex items-center gap-3 px-3 py-2 rounded-lg text-[15px] font-medium transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800/50 hover:text-brand-accent text-zinc-600 dark:text-zinc-300"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                >
-                  <FileText className="w-4 h-4 opacity-70" />
-                  Dokümanlar
-                </Link>
-                <Link 
-                  href="/arsiv" 
-                  className="flex items-center gap-3 px-3 py-2 rounded-lg text-[15px] font-medium transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800/50 hover:text-brand-accent text-zinc-600 dark:text-zinc-300"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                >
-                  <FolderArchive className="w-4 h-4 opacity-70" />
-                  Arşiv
-                </Link>
-                <a 
-                  href="https://istanbulticaretuniversitesi.edupage.org/timetable/" 
-                  target="_blank" 
-                  rel="noreferrer"
-                  className="flex items-center gap-3 px-3 py-2 rounded-lg text-[15px] font-medium transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800/50 hover:text-brand-accent text-zinc-600 dark:text-zinc-300"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                >
-                  <Calendar className="w-4 h-4 opacity-70" />
-                  <span className="flex-1">Ders Programı</span>
-                  <ExternalLink className="w-3.5 h-3.5 opacity-50" />
-                </a>
-                <a 
-                  href="https://hesapla.ticaretistatistik.com" 
-                  target="_blank" 
-                  rel="noreferrer"
-                  className="flex items-center gap-3 px-3 py-2 rounded-lg text-[15px] font-medium transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800/50 hover:text-brand-accent text-zinc-600 dark:text-zinc-300"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                >
-                  <Calculator className="w-4 h-4 opacity-70" />
-                  <span className="flex-1">Not Hesaplama</span>
-                  <ExternalLink className="w-3.5 h-3.5 opacity-50" />
-                </a>
+
+            <div>
+              <p className="mb-1 px-2.5 font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground">Kaynaklar</p>
+              {resourceLinks.map((item) => (
+                <MenuLink key={item.href} item={item} onNavigate={closeMobile} />
+              ))}
+            </div>
+
+            <div>
+              <p className="mb-1 px-2.5 font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground">Müfredatlar</p>
+              <div className="grid grid-cols-2 gap-1">
+                {curriculumLinks.map((item) => (
+                  <MenuLink key={item.href} item={item} onNavigate={closeMobile} compact />
+                ))}
               </div>
             </div>
-            
-            <div className="pt-4 mt-2 border-t border-zinc-100 dark:border-zinc-800/50">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-2 px-3">Müfredatlar</div>
-              <div className="flex flex-col space-y-1">
-                <a 
-                  href="https://ticaret.edu.tr/istatistik/wp-content/uploads/sites/30/2025/10/2025-2026-Istatistik-Bolumu-Mufredat.pdf" 
-                  target="_blank" 
+
+            <div className="flex items-center gap-2 border-t border-border px-1 pt-3">
+              {socialLinks.map(({ label, href, icon: Icon }) => (
+                <a
+                  key={href}
+                  href={href}
+                  target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-3 px-3 py-2 rounded-lg text-[15px] font-medium transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800/50 hover:text-brand-accent text-zinc-600 dark:text-zinc-300"
-                  onClick={() => setIsMobileMenuOpen(false)}
+                  className={cn(
+                    "inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-full border border-border text-sm font-medium text-foreground transition-colors hover:bg-muted",
+                    focusRing,
+                  )}
                 >
-                  <GraduationCap className="w-4 h-4 opacity-70" />
-                  <span className="flex-1">2025-2026</span>
-                  <ExternalLink className="w-3.5 h-3.5 opacity-50" />
+                  <Icon className="h-4 w-4" />
+                  {label}
+                  <span className="sr-only">(yeni sekmede açılır)</span>
                 </a>
-                <a 
-                  href="https://ticaret.edu.tr/istatistik/wp-content/uploads/sites/30/2024/10/2024-2025-Istatistik-Mufredat.pdf" 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-3 px-3 py-2 rounded-lg text-[15px] font-medium transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800/50 hover:text-brand-accent text-zinc-600 dark:text-zinc-300"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                >
-                  <GraduationCap className="w-4 h-4 opacity-70" />
-                  <span className="flex-1">2024-2025</span>
-                  <ExternalLink className="w-3.5 h-3.5 opacity-50" />
-                </a>
-                <a 
-                  href="https://ticaret.edu.tr/istatistik/wp-content/uploads/sites/30/2023/09/Istatislik.pdf" 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-3 px-3 py-2 rounded-lg text-[15px] font-medium transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800/50 hover:text-brand-accent text-zinc-600 dark:text-zinc-300"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                >
-                  <GraduationCap className="w-4 h-4 opacity-70" />
-                  <span className="flex-1">2023-2024</span>
-                  <ExternalLink className="w-3.5 h-3.5 opacity-50" />
-                </a>
-                <a 
-                  href="https://ticaret.edu.tr/istatistik/wp-content/uploads/sites/30/2022/09/2022-2023_Istatistik_Mufredati.pdf" 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-3 px-3 py-2 rounded-lg text-[15px] font-medium transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800/50 hover:text-brand-accent text-zinc-600 dark:text-zinc-300"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                >
-                  <GraduationCap className="w-4 h-4 opacity-70" />
-                  <span className="flex-1">2022-2023</span>
-                  <ExternalLink className="w-3.5 h-3.5 opacity-50" />
-                </a>
-                <a 
-                  href="https://ticaret.edu.tr/istatistik/wp-content/uploads/sites/30/2022/01/2021-2022_ISTATISTIK_Mufredat.pdf" 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-3 px-3 py-2 rounded-lg text-[15px] font-medium transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800/50 hover:text-brand-accent text-zinc-600 dark:text-zinc-300"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                >
-                  <GraduationCap className="w-4 h-4 opacity-70" />
-                  <span className="flex-1">2021-2022</span>
-                  <ExternalLink className="w-3.5 h-3.5 opacity-50" />
-                </a>
-              </div>
-            </div>
-            
-            <div className="flex items-center justify-center space-x-6 pt-6 mt-4 border-t border-zinc-200 dark:border-zinc-800">
-              <a href="https://instagram.com/iticu.istatistik" target="_blank" rel="noreferrer" className="flex items-center justify-center w-10 h-10 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 hover:text-brand-accent hover:bg-brand-accent/10 transition-colors">
-                <Instagram className="h-5 w-5" />
-                <span className="sr-only">Instagram</span>
-              </a>
-              <a href="https://github.com/ticaretistatistik" target="_blank" rel="noreferrer" className="flex items-center justify-center w-10 h-10 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 hover:text-brand-accent hover:bg-brand-accent/10 transition-colors">
-                <Github className="h-5 w-5" />
-                <span className="sr-only">GitHub</span>
-              </a>
+              ))}
             </div>
           </nav>
         </div>
