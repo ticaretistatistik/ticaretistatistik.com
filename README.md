@@ -119,6 +119,26 @@ Projeler ve anketler `/projeler` sayfasında listelenir. Her biri `projeler/<kla
 
 Açık (`status: acik`) anketler liste sayfasının en üstünde öne çıkarılır ve "Ankete katıl" butonu `survey.formUrl` adresine gider.
 
+## Veritabanı (Supabase)
+
+Site, Vercel Marketplace üzerinden bağlanan bir Supabase (Postgres) veritabanı kullanır; bölge **Frankfurt (eu-central-1)**. Bağlantı bilgileri Vercel projesinde tanımlıdır, repoda tutulmaz.
+
+```bash
+npx vercel link              # bir kez: klasörü Vercel projesine bağla
+npx vercel env pull .env.local
+npm run db:check             # bağlantıyı ve erişim kurallarını (RLS) doğrula
+```
+
+| Komut | Ne yapar |
+| --- | --- |
+| `npm run db:push` | `supabase/migrations/` içindeki yeni SQL dosyalarını veritabanına uygular (`-- --dry-run` ile önce kontrol edin) |
+| `npm run db:types` | Şemadan `lib/supabase/database.types.ts` tiplerini yeniden üretir |
+| `npm run db:check` | Bağlantıyı, bölgeyi ve erişim kurallarını test eder |
+
+- **Şema değişikliği:** `supabase/migrations/` altına yeni bir `YYYYMMDDHHMMSS_aciklama.sql` dosyası ekleyin, `db:push` ve ardından `db:types` çalıştırın. Uygulanmış bir migration dosyasını sonradan düzenlemeyin.
+- **İstemciler:** sayfa ve sunucu kodunda `lib/supabase/server.ts`, tarayıcıda `lib/supabase/client.ts`; yalnızca kullanıcı oturumu olmayan sunucu işleri için gizli anahtarlı `lib/supabase/admin.ts`.
+- **Roller:** `profiles.role` alanı `admin`, `editor`, `author` ya da boş (panel erişimi yok) olabilir. Kullanıcılar kendi rollerini değiştiremez; ilk yönetici Supabase SQL editöründen atanır.
+
 ## Tasarım Sistemi
 
 Kurumsal kimliğin ana rengi logo laciverti **`#1F274B`**'dir. Renkler `app/globals.css` içinde CSS değişkeni olarak, `tailwind.config.ts` içinde Tailwind sınıfı olarak tanımlıdır:

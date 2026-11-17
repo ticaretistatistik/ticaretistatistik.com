@@ -37,3 +37,5 @@ tsconfig.tsbuildinfo
 
 # Velite generated assets
 public/static/
+.vercel
+.env*
