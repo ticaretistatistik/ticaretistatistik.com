@@ -91,7 +91,7 @@ export function PostEditor({ post, authors, role, savedIntent }: PostEditorProps
 
   return (
     <>
-      <form action={formAction} onChange={() => setDirty(true)} className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <form action={formAction} onChange={() => setDirty(true)} className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
         <input type="hidden" name="id" value={post?.id ?? ""} />
         <input ref={intentRef} type="hidden" name="intent" defaultValue="draft" />
         <input type="hidden" name="content" value={content} />
@@ -143,7 +143,7 @@ export function PostEditor({ post, authors, role, savedIntent }: PostEditorProps
         </div>
 
         {/* Yan sütun */}
-        <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
+        <aside className="space-y-4 xl:sticky xl:top-8 xl:self-start">
           <PublishCard
             status={post?.status}
             isPublisher={isPublisher}

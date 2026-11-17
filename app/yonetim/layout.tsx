@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ArrowUpRight, LogOut, ShieldAlert } from "lucide-react";
-import { PanelNav } from "@/components/admin/panel-nav";
+import { LogOut, ShieldAlert } from "lucide-react";
+import { PanelShell } from "@/components/admin/panel-nav";
 import { CopyButton } from "@/components/brand/copy-button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { UserAvatar } from "@/components/admin/user-avatar";
@@ -36,47 +36,30 @@ export default async function PanelLayout({ children }: { children: ReactNode })
     badges["/yonetim/sozluk"] = suggestions ?? 0;
   }
 
-  return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-          <div className="flex min-w-0 items-center gap-5">
-            <Link href="/yonetim" className="flex shrink-0 items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent">
-              <img src="/img/icon.svg" alt="" width={32} height={32} className="h-8 w-8 rounded-lg" />
-              <span className="hidden whitespace-nowrap text-sm font-semibold text-foreground 2xl:inline">Yönetim paneli</span>
-            </Link>
-            {role && <PanelNav role={role} badges={badges} />}
-          </div>
-          <div className="flex items-center gap-1.5">
-            <Link
-              href="/"
-              className="hidden h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground lg:inline-flex"
-            >
-              Siteye dön
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </Link>
-            <ThemeToggle />
-            <div className="ml-1 flex items-center gap-2.5">
-              <div className="hidden text-right leading-tight lg:block">
-                <p className="max-w-[11rem] truncate text-xs font-medium text-foreground">{profile?.full_name || user.email}</p>
-                <p className="text-[11px] text-muted-foreground">{role ? ROLE_LABEL[role] : "Rol yok"}</p>
-              </div>
-              <UserAvatar name={profile?.full_name || user.email || "?"} src={profile?.avatar_url} />
-            </div>
-            <form action={signOut}>
-              <button
-                type="submit"
-                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border px-3 text-sm text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent"
-              >
-                <LogOut className="h-4 w-4" />
-                <span className="hidden sm:inline">Çıkış</span>
-              </button>
-            </form>
-          </div>
-        </div>
-      </header>
+  // Kenar menünün altındaki hesap alanı (sunucuda hazırlanır, menüye verilir)
+  const account = (
+    <div className="flex items-center gap-2.5 rounded-xl border border-border bg-background p-2">
+      <UserAvatar name={profile?.full_name || user.email || "?"} src={profile?.avatar_url} />
+      <div className="min-w-0 flex-1 leading-tight">
+        <p className="truncate text-xs font-medium text-foreground">{profile?.full_name || user.email}</p>
+        <p className="text-[11px] text-muted-foreground">{role ? ROLE_LABEL[role] : "Rol yok"}</p>
+      </div>
+      <ThemeToggle />
+      <form action={signOut}>
+        <button
+          type="submit"
+          aria-label="Çıkış yap"
+          title="Çıkış yap"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent"
+        >
+          <LogOut className="h-4 w-4" />
+        </button>
+      </form>
+    </div>
+  );
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 md:py-12">
+  return (
+    <PanelShell role={role} badges={badges} account={account}>
         {role ? (
           children
         ) : (
@@ -105,7 +88,6 @@ export default async function PanelLayout({ children }: { children: ReactNode })
             </dl>
           </div>
         )}
-      </main>
-    </div>
+    </PanelShell>
   );
 }

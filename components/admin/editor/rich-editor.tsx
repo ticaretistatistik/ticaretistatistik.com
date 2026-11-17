@@ -351,8 +351,8 @@ export function RichEditor({ initialMarkdown, onChange, onUploadImage }: RichEdi
   return (
     <div className="rounded-2xl border border-border bg-card">
       {/* Araç çubuğu */}
-      <div className="sticky top-16 z-20 rounded-t-2xl border-b border-border bg-card/95 backdrop-blur">
-        <div role="toolbar" aria-label="Biçimlendirme" className="flex items-center gap-0.5 overflow-x-auto px-2 py-1.5">
+      <div className="sticky top-14 z-20 rounded-t-2xl lg:top-0 border-b border-border bg-card/95 backdrop-blur">
+        <div role="toolbar" aria-label="Biçimlendirme" className="flex flex-wrap items-center gap-0.5 px-2 py-1.5">
           {mode === "gorsel" ? (
             <>
               <ToolButton label="Geri al" shortcut={`${MOD}Z`} icon={Undo2} disabled={!ui.canUndo} onClick={() => chain().undo().run()} />
@@ -406,7 +406,7 @@ export function RichEditor({ initialMarkdown, onChange, onUploadImage }: RichEdi
 
         {/* İmleç tablodayken tablo araçları */}
         {mode === "gorsel" && ui.table && (
-          <div role="toolbar" aria-label="Tablo" className="flex items-center gap-0.5 overflow-x-auto border-t border-border px-2 py-1 text-xs">
+          <div role="toolbar" aria-label="Tablo" className="flex flex-wrap items-center gap-0.5 border-t border-border px-2 py-1 text-xs">
             <span className="px-1.5 font-medium text-muted-foreground">Tablo</span>
             <ToolButton label="Alta satır ekle" icon={Rows3} onClick={() => chain().addRowAfter().run()}>
               <span>+ Satır</span>

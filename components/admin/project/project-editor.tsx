@@ -116,7 +116,7 @@ export function ProjectEditor({ project, members: initialMembers = [], people, r
         onKeyDown={(event) => {
           if (event.key === "Enter" && event.target instanceof HTMLInputElement) event.preventDefault();
         }}
-        className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]"
+        className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]"
       >
         <input type="hidden" name="id" value={project?.id ?? ""} />
         <input ref={intentRef} type="hidden" name="intent" defaultValue="draft" />
@@ -319,7 +319,7 @@ export function ProjectEditor({ project, members: initialMembers = [], people, r
         </div>
 
         {/* Yan sütun */}
-        <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
+        <aside className="space-y-4 xl:sticky xl:top-8 xl:self-start">
           <PublishCard
             status={project?.publish_status}
             isPublisher={isPublisher}
