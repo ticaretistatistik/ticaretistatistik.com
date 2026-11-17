@@ -19,6 +19,7 @@ const columns = [
     links: [
       { label: "Eğitim dokümanları", href: "/docs" },
       { label: "İstatistik sözlüğü", href: "/sozluk" },
+      { label: "Marka kimliği", href: "/marka-kimligi" },
       { label: "Not hesaplayıcı", href: "https://hesapla.ticaretistatistik.com", external: true },
       { label: "Üniversite web sitesi", href: "https://ticaret.edu.tr", external: true },
       { label: "İstatistik bölümü", href: "https://ticaret.edu.tr/istatistik", external: true },

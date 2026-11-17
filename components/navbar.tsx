@@ -16,6 +16,7 @@ import {
   GraduationCap,
   Instagram,
   Menu,
+  Palette,
   Search,
   Users,
   X,
@@ -58,6 +59,7 @@ const resourceLinks: NavItem[] = [
     description: "Final notu ve AGNO hesabı",
     external: true,
   },
+  { label: "Marka Kimliği", href: "/marka-kimligi", icon: Palette, description: "Logo, renkler ve indirilebilir marka dosyaları" },
 ];
 
 const curriculumLinks: NavItem[] = [
@@ -202,9 +204,14 @@ function NavDropdown({ label, items, active, wide }: { label: string; items: Nav
             wide ? "grid w-[34rem] grid-cols-2 gap-1" : "flex w-64 flex-col gap-0.5",
           )}
         >
-          {items.map((item) => (
-            <MenuLink key={item.href} item={item} compact={!wide} />
-          ))}
+          {items.map((item, index) => {
+            const spansRow = wide && items.length % 2 === 1 && index === items.length - 1;
+            return (
+              <div key={item.href} className={cn(spansRow && "col-span-2 mt-1 border-t border-border pt-1")}>
+                <MenuLink item={item} compact={!wide} />
+              </div>
+            );
+          })}
         </div>
       </div>
     </div>
