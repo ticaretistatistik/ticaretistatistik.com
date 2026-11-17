@@ -46,16 +46,16 @@ export default async function EventsPage() {
             {/* Upcoming Events */}
             <section>
               <div className="flex items-center gap-3 mb-8">
-                <div className="h-8 w-1 bg-brand-yellow rounded-full"></div>
+                <div className="h-8 w-1 bg-brand-accent rounded-full"></div>
                 <h2 className="text-3xl font-medium tracking-tight">Yaklaşan Etkinlikler</h2>
               </div>
               
               {upcomingEvents.length > 0 ? (
                 <div className="flex flex-col gap-6">
                   {upcomingEvents.map((event) => (
-                    <article key={event.id} className="group relative flex flex-col md:flex-row gap-6 p-6 md:p-8 rounded-3xl border border-brand-yellow/30 bg-white dark:bg-zinc-900/40 hover:border-brand-yellow transition-colors shadow-sm hover:shadow-lg overflow-hidden">
-                      <div className="absolute top-0 right-0 p-32 bg-brand-yellow/5 rounded-full blur-3xl -mr-20 -mt-20 pointer-events-none"></div>
-                      <div className="shrink-0 flex items-center justify-center w-16 h-16 rounded-2xl bg-brand-yellow/10 text-brand-yellow">
+                    <article key={event.id} className="group relative flex flex-col md:flex-row gap-6 p-6 md:p-8 rounded-3xl border border-brand-accent/30 bg-white dark:bg-zinc-900/40 hover:border-brand-accent transition-colors shadow-sm hover:shadow-lg overflow-hidden">
+                      <div className="absolute top-0 right-0 p-32 bg-brand-accent/5 rounded-full blur-3xl -mr-20 -mt-20 pointer-events-none"></div>
+                      <div className="shrink-0 flex items-center justify-center w-16 h-16 rounded-2xl bg-brand-accent/10 text-brand-accent">
                         <Calendar className="w-8 h-8 stroke-[1.5]" />
                       </div>
                       <div className="flex-1 relative z-10">
@@ -64,7 +64,7 @@ export default async function EventsPage() {
                           {event.description}
                         </p>
                         <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-zinc-500 dark:text-zinc-400 font-medium">
-                          <span className="flex items-center gap-2 text-brand-yellow">
+                          <span className="flex items-center gap-2 text-brand-accent">
                             <Calendar className="w-4 h-4" /> {event.date}
                           </span>
                           <span className="flex items-center gap-2">
@@ -80,7 +80,7 @@ export default async function EventsPage() {
                 </div>
               ) : (
                 <div className="relative overflow-hidden rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white/50 dark:bg-zinc-900/20 backdrop-blur-xl p-10 md:p-16 text-center shadow-sm">
-                  <div className="absolute top-0 right-0 p-32 bg-brand-yellow/10 rounded-full blur-3xl -mr-20 -mt-20 pointer-events-none"></div>
+                  <div className="absolute top-0 right-0 p-32 bg-brand-accent/10 rounded-full blur-3xl -mr-20 -mt-20 pointer-events-none"></div>
                   <div className="absolute bottom-0 left-0 p-32 bg-blue-500/10 rounded-full blur-3xl -ml-20 -mb-20 pointer-events-none"></div>
                   
                   <div className="relative z-10 flex flex-col items-center">
@@ -117,8 +117,8 @@ export default async function EventsPage() {
               <div className="flex flex-col gap-6">
                 {pastEvents.length > 0 ? (
                   pastEvents.map((event) => (
-                    <article key={event.id} className="group flex flex-col md:flex-row gap-6 p-6 md:p-8 rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/30 hover:border-brand-yellow/30 transition-colors shadow-sm hover:shadow-md">
-                      <div className="shrink-0 flex items-center justify-center w-16 h-16 rounded-2xl bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 group-hover:bg-brand-yellow/10 group-hover:text-brand-yellow transition-colors">
+                    <article key={event.id} className="group flex flex-col md:flex-row gap-6 p-6 md:p-8 rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/30 hover:border-brand-accent/30 transition-colors shadow-sm hover:shadow-md">
+                      <div className="shrink-0 flex items-center justify-center w-16 h-16 rounded-2xl bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 group-hover:bg-brand-accent/10 group-hover:text-brand-accent transition-colors">
                         <event.icon className="w-8 h-8 stroke-[1.5]" />
                       </div>
                       <div className="flex-1">
@@ -154,14 +154,14 @@ export default async function EventsPage() {
           <div className="lg:col-span-4">
             <div className="sticky top-32 flex flex-col gap-8">
               <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50 p-8 shadow-sm">
-                <div className="w-12 h-12 rounded-full bg-brand-yellow/10 text-brand-yellow flex items-center justify-center mb-6">
+                <div className="w-12 h-12 rounded-full bg-brand-accent/10 text-brand-accent flex items-center justify-center mb-6">
                   <Ticket className="w-6 h-6 stroke-[1.5]" />
                 </div>
                 <h3 className="text-xl font-medium text-black dark:text-white mb-3">Sponsorluk & İş Birliği</h3>
                 <p className="text-zinc-600 dark:text-zinc-400 mb-6 font-light leading-relaxed">
                   Topluluğumuzun etkinliklerinde yer almak, veri bilimi ekosistemine katkı sağlamak ve geleceğin istatistikçileriyle buluşmak ister misiniz?
                 </p>
-                <a href="mailto:ticaretstat@gmail.com" className="inline-flex items-center gap-2 text-brand-yellow font-medium hover:gap-3 transition-all">
+                <a href="mailto:ticaretstat@gmail.com" className="inline-flex items-center gap-2 text-brand-accent font-medium hover:gap-3 transition-all">
                   ticaretstat@gmail.com <ArrowRight className="w-4 h-4" />
                 </a>
               </div>

@@ -4,33 +4,46 @@
 
 @layer base {
   :root {
-    /* hesapla.ticaretistatistik.com theme - Light */
-    --background: 60 23% 97%;  /* #fafaf7 */
-    --foreground: 0 0% 4%;     /* #0a0a0a - Ink */
-    --border: 60 11% 89%;      /* #e6e6e1 - Line */
-    --card: 0 0% 100%;         /* #ffffff - Raised surface */
-    --muted: 60 10% 94%;       /* #f1f1ed - Subtle fill */
-    --muted-foreground: 60 2% 38%; /* #63635f - Secondary text */
+    /* Kurumsal kimlik — Light. Ana renk: logo laciverti #1F274B */
+    --background: 228 33% 98%;     /* #f8f9fc - Soğuk beyaz zemin */
+    --foreground: 229 38% 12%;     /* #13182a - Lacivert-siyah metin */
+    --border: 228 24% 90%;         /* #dfe2ec - Çizgi */
+    --card: 0 0% 100%;             /* #ffffff - Yükseltilmiş yüzey */
+    --muted: 228 30% 95%;          /* #eef0f6 - Yumuşak dolgu */
+    --muted-foreground: 228 14% 40%; /* #585d74 - İkincil metin */
 
-    /* Brand/Accent Colors */
-    --brand-accent: 47 92% 53%; /* #f5c518 - Yellow accent */
-    --brand-ink: 0 0% 4%;       /* #0a0a0a - Ink */
-    --brand-light: 45 100% 78%; /* #ffe391 - Soft accent */
+    /* Sabit marka paleti (temadan bağımsız) */
+    --brand-navy: 229 41% 21%;     /* #1f274b - Resmi logo laciverti */
+    --brand-mid: 228 50% 42%;      /* #364ba1 - Orta ton */
+    --brand-tint: 228 75% 76%;     /* #94a6f0 - Açık ton (lacivert zemin üstü vurgu) */
+
+    /* Temaya göre değişen marka rolleri */
+    --brand-accent: 229 41% 21%;   /* #1f274b - Vurgu = lacivert */
+    --brand-accent-foreground: 0 0% 100%; /* Vurgu üzerindeki metin */
+    --brand-ink: 229 41% 21%;      /* #1f274b - Başlıklar */
+    --brand-light: 228 70% 93%;    /* #e1e6fa - Yumuşak vurgu zemini */
+    --spot-alpha: 0.28;            /* Spotlight kart ışığı yoğunluğu */
   }
 
   .dark {
-    /* hesapla.ticaretistatistik.com theme - Dark */
-    --background: 0 0% 4%;     /* #0a0a0a */
-    --foreground: 60 23% 97%;  /* #fafaf7 */
-    --border: 60 3% 16%;       /* #2a2a28 */
-    --card: 60 2% 7%;          /* #121211 - Raised surface */
-    --muted: 60 3% 11%;        /* #1d1d1b - Subtle fill */
-    --muted-foreground: 60 3% 63%; /* #a3a39d - Secondary text */
+    /* Kurumsal kimlik — Dark. Zemin: lacivertin en koyu tonu */
+    --background: 230 35% 6%;      /* #0a0c15 */
+    --foreground: 228 33% 96%;     /* #f3f4fa */
+    --border: 229 22% 17%;         /* #222635 */
+    --card: 230 30% 9%;            /* #10121e */
+    --muted: 229 25% 13%;          /* #191c29 */
+    --muted-foreground: 228 16% 68%; /* #a0a6ba */
 
-    /* Brand/Accent Colors */
-    --brand-accent: 47 92% 53%; /* #f5c518 - Yellow accent */
-    --brand-ink: 60 23% 97%;    /* #fafaf7 - Light ink for dark mode */
-    --brand-light: 45 100% 78%; /* #ffe391 */
+    --brand-navy: 229 41% 21%;
+    --brand-mid: 228 50% 42%;
+    --brand-tint: 228 75% 76%;
+
+    /* Lacivert koyu zeminde görünmediği için vurgu, aynı tonun açık hali */
+    --brand-accent: 228 75% 76%;   /* #94a6f0 */
+    --brand-accent-foreground: 229 41% 21%; /* #1f274b */
+    --brand-ink: 228 33% 96%;      /* #f3f4fa */
+    --brand-light: 228 90% 88%;    /* #c4cefb */
+    --spot-alpha: 0.12;
   }
 }
 

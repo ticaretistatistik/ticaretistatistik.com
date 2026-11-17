@@ -102,10 +102,19 @@ Yazınızın içeriği buraya gelecek...
 
 ## Tasarım Sistemi
 
-Sitenin kurumsal renkleri, global değişkenler olarak `app/globals.css` ve `tailwind.config.ts` dosyalarında tanımlanmıştır:
-- **Brand Accent (Sarı)**: `--brand-accent` (`#f5c518`) — Hover efektleri, butonlar ve ikonlar
-- **Brand Ink (Koyu/Lacivert-Siyah)**: `--brand-ink` (`#0a0a0a`) — Başlıklar ve ana metinler
-- Proje genelinde `brand-blue` veya `brand-navy` gibi eski Docusaurus class'ları yerine standart Tailwind (`slate`, `zinc` vb.) veya marka özel `brand-accent`, `brand-ink` sınıfları kullanılmaktadır.
+Kurumsal kimliğin ana rengi logo laciverti **`#1F274B`**'dir. Renkler `app/globals.css` içinde CSS değişkeni olarak, `tailwind.config.ts` içinde Tailwind sınıfı olarak tanımlıdır:
+
+| Sınıf | Light | Dark | Kullanım |
+| --- | --- | --- | --- |
+| `brand-accent` | `#1F274B` lacivert | `#94A6F0` açık lacivert | Butonlar, linkler, vurgular, odak halkası |
+| `brand-accent-foreground` | beyaz | `#1F274B` | `bg-brand-accent` üzerindeki metin |
+| `brand-ink` | `#1F274B` | `#F3F4FA` | Başlıklar |
+| `brand-navy` | `#1F274B` | `#1F274B` | Temadan bağımsız lacivert yüzeyler (ör. "Aramıza katıl" bandı) |
+| `brand-mid` / `brand-tint` / `brand-light` | `#364BA1` / `#94A6F0` / `#E1E6FA` | | Ara tonlar, ışımalar, yumuşak zeminler |
+
+- Lacivert koyu zeminde görünmediği için dark modda vurgu rengi aynı tonun açık hâline (`#94A6F0`) geçer. Vurgulu bir zeminin üzerine metin yazarken her zaman `text-brand-accent-foreground` kullanın.
+- Logo dosyaları: `public/img/logo-lacivert.png` (light), `public/img/logo-beyaz.png` (dark), orijinal: `public/img/istatistik-ticaret-logo.png`.
+- Ortak arayüz bileşenleri `components/ui/` altındadır (`SpotlightCard`, `Marquee`, `NumberTicker`, `Reveal`, `SectionHeading`).
 
 ## Katkıda Bulunma Rehberi
 

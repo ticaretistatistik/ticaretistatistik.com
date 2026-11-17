@@ -38,12 +38,9 @@ export function Footer() {
       <div className="container-custom relative z-10 pb-10 pt-16 md:pt-20">
         <div className="grid grid-cols-2 gap-x-6 gap-y-12 md:grid-cols-12">
           <div className="col-span-2 md:col-span-5">
-            <Link href="/" className={`inline-flex items-center gap-3 rounded-xl ${focusRing}`}>
-              <img src="/img/istatistik_ticaret_seffaf_sari_ikon.png" alt="" className="h-11 w-11 object-contain" />
-              <span className="leading-tight">
-                <span className="block font-semibold text-foreground">İstatistik Topluluğu</span>
-                <span className="block text-sm text-muted-foreground">İstanbul Ticaret Üniversitesi</span>
-              </span>
+            <Link href="/" aria-label="İstatistik Ticaret — Ana sayfa" className={`inline-flex rounded-xl ${focusRing}`}>
+              <img src="/img/logo-lacivert.png" alt="" width={100} height={48} className="h-14 w-auto dark:hidden" />
+              <img src="/img/logo-beyaz.png" alt="" width={100} height={48} className="hidden h-14 w-auto dark:block" />
             </Link>
             <p className="mt-6 max-w-sm text-sm leading-relaxed text-muted-foreground">
               İstanbul Ticaret Üniversitesi İstatistik Bölümü öğrencileri tarafından kurulan, veri bilimi ve istatistik
@@ -57,7 +54,7 @@ export function Footer() {
                     key={href}
                     href={href}
                     {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                    className={`inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-background text-muted-foreground transition-colors hover:border-brand-accent hover:bg-brand-accent hover:text-[#0a0a0a] ${focusRing}`}
+                    className={`inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-background text-muted-foreground transition-colors hover:border-brand-accent hover:bg-brand-accent hover:text-brand-accent-foreground ${focusRing}`}
                   >
                     <Icon className="h-4 w-4" />
                     <span className="sr-only">

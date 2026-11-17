@@ -246,11 +246,14 @@ export function Navbar() {
         )}
       >
         <div className="flex items-center gap-6">
-          <Link href="/" className={cn("flex items-center gap-2.5 rounded-full", focusRing)} onClick={closeMobile}>
-            <img src="/img/istatistik_ticaret_seffaf_sari_ikon.png" alt="" className="h-8 w-8 object-contain" />
-            <span className="text-[15px] font-semibold tracking-tight text-foreground">
-              İstatistik<span className="text-muted-foreground">Ticaret</span>
-            </span>
+          <Link
+            href="/"
+            aria-label="İstatistik Ticaret — Ana sayfa"
+            className={cn("flex shrink-0 items-center rounded-lg", focusRing)}
+            onClick={closeMobile}
+          >
+            <img src="/img/logo-lacivert.png" alt="" width={100} height={48} className="h-10 w-auto dark:hidden" />
+            <img src="/img/logo-beyaz.png" alt="" width={100} height={48} className="hidden h-10 w-auto dark:block" />
           </Link>
 
           <nav aria-label="Ana menü" className="hidden items-center gap-0.5 lg:flex">

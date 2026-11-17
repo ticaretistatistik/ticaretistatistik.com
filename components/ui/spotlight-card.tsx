@@ -17,7 +17,7 @@ interface SpotlightCardProps {
 export function SpotlightCard({
   children,
   className,
-  glow = "hsl(var(--brand-accent) / 0.14)",
+  glow = "hsl(var(--brand-tint) / var(--spot-alpha))",
 }: SpotlightCardProps) {
   const ref = useRef<HTMLDivElement>(null);
 

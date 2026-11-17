@@ -24,9 +24,15 @@ const config: Config = {
           foreground: "hsl(var(--muted-foreground))",
         },
         brand: {
-          accent: "hsl(var(--brand-accent))",
+          accent: {
+            DEFAULT: "hsl(var(--brand-accent))",
+            foreground: "hsl(var(--brand-accent-foreground))",
+          },
           ink: "hsl(var(--brand-ink))",
           light: "hsl(var(--brand-light))",
+          navy: "hsl(var(--brand-navy))",
+          mid: "hsl(var(--brand-mid))",
+          tint: "hsl(var(--brand-tint))",
         }
       },
       keyframes: {

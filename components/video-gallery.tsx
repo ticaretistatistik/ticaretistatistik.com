@@ -99,13 +99,13 @@ export function VideoGallery() {
                 {!isActive && (
                   <div className="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-black/10 transition-colors">
                     <div className="w-12 h-12 rounded-full bg-brand-accent flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
-                      <div className="w-0 h-0 border-t-[8px] border-t-transparent border-l-[12px] border-l-brand-ink border-b-[8px] border-b-transparent ml-1"></div>
+                      <div className="w-0 h-0 border-t-[8px] border-t-transparent border-l-[12px] border-l-brand-accent-foreground border-b-[8px] border-b-transparent ml-1"></div>
                     </div>
                   </div>
                 )}
                 {isActive && (
                   <div className="absolute inset-0 flex items-center justify-center bg-black/40">
-                    <span className="bg-brand-accent text-brand-ink font-bold px-3 py-1 rounded-full text-xs">Şu An Oynatılıyor</span>
+                    <span className="bg-brand-accent text-brand-accent-foreground font-bold px-3 py-1 rounded-full text-xs">Şu An Oynatılıyor</span>
                   </div>
                 )}
               </div>

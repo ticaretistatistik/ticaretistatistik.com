@@ -75,8 +75,8 @@ const components = {
   DownloadFileFeature: ({ content, file, icon }: any) => {
     const isWin = icon === 'windows';
     return (
-      <a href={file?.url} download={file?.name} target="_blank" rel="noreferrer" className="group inline-flex items-center gap-3 px-5 py-3 bg-zinc-50 dark:bg-zinc-900/50 border border-border hover:border-brand-yellow/50 rounded-2xl transition-all duration-300 hover:shadow-lg hover:-tranzinc-y-0.5 w-full sm:w-auto">
-        <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-white dark:bg-black border border-border shadow-sm group-hover:scale-110 group-hover:border-brand-yellow/50 transition-all duration-300 shrink-0">
+      <a href={file?.url} download={file?.name} target="_blank" rel="noreferrer" className="group inline-flex items-center gap-3 px-5 py-3 bg-zinc-50 dark:bg-zinc-900/50 border border-border hover:border-brand-accent/50 rounded-2xl transition-all duration-300 hover:shadow-lg hover:-tranzinc-y-0.5 w-full sm:w-auto">
+        <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-white dark:bg-black border border-border shadow-sm group-hover:scale-110 group-hover:border-brand-accent/50 transition-all duration-300 shrink-0">
           {isWin ? (
             <AppWindow className="w-5 h-5 text-blue-500" />
           ) : (
@@ -85,9 +85,9 @@ const components = {
         </div>
         <div className="flex flex-col flex-1">
           <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">{isWin ? "Windows İçin" : "macOS İçin"}</span>
-          <span className="text-sm font-bold text-foreground group-hover:text-brand-yellow transition-colors">{content}</span>
+          <span className="text-sm font-bold text-foreground group-hover:text-brand-accent transition-colors">{content}</span>
         </div>
-        <Download className="w-4 h-4 text-zinc-400 group-hover:text-brand-yellow transition-colors ml-4" />
+        <Download className="w-4 h-4 text-zinc-400 group-hover:text-brand-accent transition-colors ml-4" />
       </a>
     );
   },
@@ -111,7 +111,7 @@ const components = {
               key={index}
               className={cn(
                 "pb-2 text-sm font-bold border-b-2 transition-colors",
-                activeTab === index ? "border-brand-yellow text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"
+                activeTab === index ? "border-brand-accent text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"
               )}
               onClick={() => setActiveTab(index)}
             >

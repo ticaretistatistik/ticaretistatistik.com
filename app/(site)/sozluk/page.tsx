@@ -33,7 +33,7 @@ export default function SozlukPage() {
             <BookOpen className="w-28 h-28 rotate-[-15deg] opacity-50" />
           </div>
           <h1 className="relative text-5xl md:text-7xl font-bold tracking-tighter text-brand-ink dark:text-white mb-6">
-            Birlikte Büyüttüğümüz <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-accent to-yellow-600 dark:to-brand-light">Sözlük</span> <br/>Çok Yakında.
+            Birlikte Büyüttüğümüz <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-navy to-brand-mid dark:from-brand-tint dark:to-brand-light">Sözlük</span> <br/>Çok Yakında.
           </h1>
         </div>
         
@@ -45,7 +45,7 @@ export default function SozlukPage() {
         <div className="flex flex-col sm:flex-row items-center gap-4 w-full justify-center">
           <Link 
             href="/blog" 
-            className="flex items-center justify-center space-x-2 rounded-lg font-medium transition-all bg-brand-ink text-white dark:bg-white dark:text-brand-ink hover:opacity-90 h-12 px-8 w-full sm:w-auto shadow-md hover:shadow-lg"
+            className="flex items-center justify-center space-x-2 rounded-lg font-medium transition-all bg-brand-navy text-white dark:bg-white dark:text-brand-navy hover:opacity-90 h-12 px-8 w-full sm:w-auto shadow-md hover:shadow-lg"
           >
             <span>İçeriklere Göz Atın</span>
             <ArrowRight className="w-4 h-4" />

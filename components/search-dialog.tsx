@@ -112,7 +112,7 @@ export function SearchDialog() {
                   >
                     <div className="flex items-center gap-2 w-full">
                       {result.type === 'Blog' ? (
-                        <FileText className="w-4 h-4 text-brand-yellow shrink-0" />
+                        <FileText className="w-4 h-4 text-brand-accent shrink-0" />
                       ) : (
                         <BookOpen className="w-4 h-4 text-blue-500 shrink-0" />
                       )}

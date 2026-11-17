@@ -81,7 +81,7 @@ function Tree({ tree, level = 1, activeItem }: TreeProps) {
               className={cn(
                 "inline-block no-underline transition-colors hover:text-foreground",
                 item.url === `#${activeItem}`
-                  ? "font-medium text-brand-yellow"
+                  ? "font-medium text-brand-accent"
                   : "text-zinc-600 dark:text-zinc-400"
               )}
             >

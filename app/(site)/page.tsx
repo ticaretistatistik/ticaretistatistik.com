@@ -132,7 +132,7 @@ function DistributionFigure() {
         y={baseline - maxBar - 6}
         width={xOf(1.96) - xOf(-1.96)}
         height={maxBar + 6}
-        className="fill-brand-accent/[0.07]"
+        className="fill-brand-tint/[0.22] dark:fill-brand-tint/[0.06]"
       />
       {bars.map((bar) => (
         <rect
@@ -145,7 +145,7 @@ function DistributionFigure() {
           style={{ animationDelay: `${300 + bar.i * 28}ms` }}
           className={cn(
             "origin-bottom animate-bar-grow [transform-box:fill-box]",
-            bar.isMode ? "fill-brand-accent" : "fill-zinc-200 dark:fill-zinc-800",
+            bar.isMode ? "fill-brand-accent" : "fill-brand-navy/[0.12] dark:fill-brand-tint/[0.16]",
           )}
         />
       ))}
@@ -321,7 +321,7 @@ export default async function Home() {
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-[-20rem] -z-10 h-[38rem] w-[64rem] -translate-x-1/2 rounded-full bg-brand-accent/25 blur-[140px] dark:bg-brand-accent/[0.09]"
+          className="pointer-events-none absolute left-1/2 top-[-20rem] -z-10 h-[38rem] w-[64rem] -translate-x-1/2 rounded-full bg-brand-tint/35 blur-[140px] dark:bg-brand-tint/[0.10]"
         />
 
         <div className="container-custom grid grid-cols-1 items-center gap-14 pb-14 pt-10 md:pb-20 md:pt-16 lg:grid-cols-12 lg:gap-10">
@@ -334,7 +334,7 @@ export default async function Home() {
                   focusRing,
                 )}
               >
-                <span className="shrink-0 rounded-full bg-brand-accent px-2.5 py-0.5 text-xs font-semibold text-[#0a0a0a]">
+                <span className="shrink-0 rounded-full bg-brand-accent px-2.5 py-0.5 text-xs font-semibold text-brand-accent-foreground">
                   Yeni yazı
                 </span>
                 <span className="truncate text-muted-foreground transition-colors group-hover:text-foreground">
@@ -349,7 +349,7 @@ export default async function Home() {
               <em className="relative whitespace-nowrap italic">
                 <span
                   aria-hidden="true"
-                  className="absolute inset-x-[-0.08em] bottom-[0.08em] -z-10 h-[0.34em] -rotate-1 rounded-sm bg-brand-accent dark:h-[0.12em] dark:bottom-[0.02em]"
+                  className="absolute inset-x-[-0.08em] bottom-[0.08em] -z-10 h-[0.34em] -rotate-1 rounded-sm bg-brand-tint/55 dark:h-[0.12em] dark:bottom-[0.02em] dark:bg-brand-accent"
                 />
                 merak eden
               </em>{" "}
@@ -365,12 +365,12 @@ export default async function Home() {
               <Link
                 href="/etkinlikler"
                 className={cn(
-                  "group inline-flex h-12 items-center gap-3 rounded-full bg-foreground pl-6 pr-1.5 text-sm font-medium text-background shadow-lg shadow-black/10 transition-colors hover:bg-brand-accent hover:text-[#0a0a0a]",
+                  "group inline-flex h-12 items-center gap-3 rounded-full bg-brand-accent pl-6 pr-1.5 text-sm font-medium text-brand-accent-foreground shadow-lg shadow-brand-navy/20 transition-colors hover:bg-brand-mid dark:hover:bg-brand-light",
                   focusRing,
                 )}
               >
                 Etkinlik takvimi
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-background/15 transition-transform group-hover:translate-x-0.5 group-hover:bg-black/10 motion-reduce:transition-none">
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 transition-transform group-hover:translate-x-0.5 dark:bg-brand-navy/15 motion-reduce:transition-none">
                   <ArrowRight className="h-4 w-4" />
                 </span>
               </Link>
@@ -407,7 +407,7 @@ export default async function Home() {
               </div>
               <DistributionFigure />
               <figcaption className="mt-4 border-t border-border pt-4 text-xs leading-relaxed text-muted-foreground">
-                Histogram ve normal dağılım eğrisi. Sarı çubuk: mod. Gölgeli alan: verinin ~%95&apos;i.
+                Histogram ve normal dağılım eğrisi. Vurgulu çubuk: mod. Gölgeli alan: verinin ~%95&apos;i.
               </figcaption>
             </figure>
 
@@ -530,7 +530,7 @@ export default async function Home() {
 
                         <div className="mt-6 flex items-center justify-between border-t border-border pt-4 text-sm font-medium text-foreground">
                           Detayları gör
-                          <span className="flex h-8 w-8 items-center justify-center rounded-full border border-border transition-colors group-hover/spot:border-brand-accent group-hover/spot:bg-brand-accent group-hover/spot:text-[#0a0a0a]">
+                          <span className="flex h-8 w-8 items-center justify-center rounded-full border border-border transition-colors group-hover/spot:border-brand-accent group-hover/spot:bg-brand-accent group-hover/spot:text-brand-accent-foreground">
                             <ArrowUpRight className="h-4 w-4 transition-transform group-hover/spot:rotate-45 motion-reduce:transition-none" />
                           </span>
                         </div>
@@ -636,7 +636,7 @@ export default async function Home() {
               <Link
                 href="/ekibimiz"
                 className={cn(
-                  "group relative isolate flex h-full flex-col justify-between gap-10 overflow-hidden rounded-2xl bg-[#0a0a0a] p-7 text-[#fafaf7] ring-1 ring-transparent dark:bg-card dark:ring-border md:p-10",
+                  "group relative isolate flex h-full flex-col justify-between gap-10 overflow-hidden rounded-2xl bg-brand-navy p-7 text-white ring-1 ring-transparent dark:ring-white/10 md:p-10",
                   focusRing,
                 )}
               >
@@ -646,11 +646,11 @@ export default async function Home() {
                 />
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute -right-20 -top-24 -z-10 h-72 w-72 rounded-full bg-brand-accent/25 blur-3xl transition-opacity duration-500 group-hover:opacity-80 dark:bg-brand-accent/15"
+                  className="pointer-events-none absolute -right-20 -top-24 -z-10 h-72 w-72 rounded-full bg-brand-tint/30 blur-3xl transition-opacity duration-500 group-hover:opacity-80"
                 />
                 <div className="relative">
                   <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-white/55">Yönetim kurulu</p>
-                  <h3 className="mt-4 max-w-md font-serif text-3xl font-normal leading-tight text-[#fafaf7] md:text-4xl">
+                  <h3 className="mt-4 max-w-md font-serif text-3xl font-normal leading-tight text-white md:text-4xl">
                     Topluluğu yürüten ekiple tanış.
                   </h3>
                 </div>
@@ -663,17 +663,17 @@ export default async function Home() {
                           src={member.image!}
                           alt={member.name}
                           loading="lazy"
-                          className="h-12 w-12 rounded-full border-2 border-[#0a0a0a] object-cover dark:border-card transition-transform group-hover:-translate-y-0.5 motion-reduce:transition-none"
+                          className="h-12 w-12 rounded-full border-2 border-brand-navy object-cover transition-transform group-hover:-translate-y-0.5 motion-reduce:transition-none"
                         />
                       ))}
                       {teamWithPhotos.length > 6 && (
-                        <span className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-[#0a0a0a] bg-white/15 text-sm font-medium text-[#fafaf7] dark:border-card">
+                        <span className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-brand-navy bg-white/15 text-sm font-medium text-white">
                           +{teamWithPhotos.length - 6}
                         </span>
                       )}
                     </div>
                   )}
-                  <span className="inline-flex h-11 items-center gap-2 rounded-full bg-brand-accent px-5 text-sm font-semibold text-[#0a0a0a] transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none">
+                  <span className="inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-brand-navy transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none">
                     Ekiple tanış
                     <ArrowRight className="h-4 w-4" />
                   </span>
@@ -739,7 +739,7 @@ export default async function Home() {
                           ) : (
                             <span />
                           )}
-                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border transition-colors group-hover/spot:border-brand-accent group-hover/spot:bg-brand-accent group-hover/spot:text-[#0a0a0a]">
+                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border transition-colors group-hover/spot:border-brand-accent group-hover/spot:bg-brand-accent group-hover/spot:text-brand-accent-foreground">
                             <ArrowUpRight className="h-4 w-4 transition-transform group-hover/spot:rotate-45 motion-reduce:transition-none" />
                           </span>
                         </div>
@@ -790,7 +790,7 @@ export default async function Home() {
                         key={section.href}
                         href={section.href}
                         className={cn(
-                          "inline-flex h-9 items-center rounded-full border border-border bg-background px-4 text-sm font-medium text-foreground transition-colors hover:border-brand-accent hover:bg-brand-accent hover:text-[#0a0a0a]",
+                          "inline-flex h-9 items-center rounded-full border border-border bg-background px-4 text-sm font-medium text-foreground transition-colors hover:border-brand-accent hover:bg-brand-accent hover:text-brand-accent-foreground",
                           focusRing,
                         )}
                       >
@@ -855,24 +855,24 @@ export default async function Home() {
       <section className="border-t border-border">
         <div className="container-custom py-20 md:py-28">
           <Reveal>
-            <div className="relative isolate overflow-hidden rounded-[2rem] bg-brand-accent px-6 py-14 text-[#0a0a0a] sm:px-10 md:px-14 md:py-20">
+            <div className="relative isolate overflow-hidden rounded-[2rem] bg-brand-navy px-6 py-14 text-white ring-1 ring-transparent dark:ring-white/10 sm:px-10 md:px-14 md:py-20">
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 -z-10 bg-dots text-[#0a0a0a]/[0.14] [mask-image:radial-gradient(ellipse_at_top_right,black,transparent_70%)]"
+                className="pointer-events-none absolute inset-0 -z-10 bg-dots text-white/[0.12] [mask-image:radial-gradient(ellipse_at_top_right,black,transparent_70%)]"
               />
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -bottom-32 -left-24 -z-10 h-80 w-80 rounded-full bg-white/40 blur-3xl"
+                className="pointer-events-none absolute -bottom-32 -left-24 -z-10 h-80 w-80 rounded-full bg-brand-tint/30 blur-3xl"
               />
               <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
                 <div className="lg:col-span-6">
-                  <Eyebrow className="border-[#0a0a0a]/15 bg-white/40 text-[#0a0a0a]/70 [&>span]:bg-[#0a0a0a]">
+                  <Eyebrow className="border-white/15 bg-white/10 text-white/70 [&>span]:bg-brand-tint">
                     Bize katıl
                   </Eyebrow>
-                  <h2 className="mt-6 font-serif text-4xl font-normal leading-[1.05] text-[#0a0a0a] md:text-6xl">
+                  <h2 className="mt-6 font-serif text-4xl font-normal leading-[1.05] text-white md:text-6xl">
                     Aramıza katıl.
                   </h2>
-                  <p className="mt-5 max-w-md text-lg leading-relaxed text-[#0a0a0a]/75">
+                  <p className="mt-5 max-w-md text-lg leading-relaxed text-white/75">
                     Etkinliklerden haberdar olmak ve bizimle iletişimde kalmak için hesaplarımızı takip et.
                   </p>
                 </div>
@@ -883,9 +883,9 @@ export default async function Home() {
                         href={href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="group flex items-center gap-4 rounded-2xl border border-[#0a0a0a]/10 bg-white/45 p-4 backdrop-blur transition-colors hover:bg-[#0a0a0a] hover:text-[#f5c518] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0a0a0a] focus-visible:ring-offset-2 focus-visible:ring-offset-brand-accent"
+                        className="group flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.06] p-4 backdrop-blur transition-colors hover:bg-white hover:text-brand-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand-navy"
                       >
-                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#0a0a0a] text-[#f5c518] transition-colors group-hover:bg-[#f5c518] group-hover:text-[#0a0a0a]">
+                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-brand-navy transition-colors group-hover:bg-brand-navy group-hover:text-white">
                           <SocialIcon className="h-5 w-5" />
                         </span>
                         <span className="min-w-0 flex-1">

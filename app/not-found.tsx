@@ -36,7 +36,7 @@ export default function NotFound() {
         
         <Link 
           href="/" 
-          className="inline-flex items-center justify-center px-8 py-3.5 bg-brand-ink dark:bg-white text-white dark:text-brand-ink font-semibold rounded-full hover:scale-105 hover:shadow-xl hover:bg-brand-accent dark:hover:bg-brand-accent hover:text-brand-ink dark:hover:text-brand-ink transition-all duration-300 group"
+          className="inline-flex items-center justify-center px-8 py-3.5 bg-brand-navy dark:bg-white text-white dark:text-brand-navy font-semibold rounded-full hover:scale-105 hover:shadow-xl hover:bg-brand-mid dark:hover:bg-brand-accent dark:hover:text-brand-accent-foreground transition-all duration-300 group"
         >
           <ArrowLeft className="w-5 h-5 mr-2 group-hover:-tranzinc-x-1 transition-transform" />
           Ana Sayfaya Dön
