@@ -29,10 +29,11 @@ import {
 import { blog, docs } from "#site/content";
 import { getEvents } from "@/lib/calendar";
 import { getAuthors } from "@/lib/authors";
-import { teamMembers, type TeamMember } from "@/lib/team";
+import { teamMembers } from "@/lib/team";
 import { getStudyScatter, type StudyScatter } from "@/lib/datasets";
 import { cn } from "@/lib/utils";
 import { Marquee } from "@/components/ui/marquee";
+import { TeamMarquee } from "@/components/team/team-marquee";
 import { NumberTicker } from "@/components/ui/number-ticker";
 import { Reveal } from "@/components/ui/reveal";
 import { Eyebrow, SectionHeading } from "@/components/ui/section-heading";
@@ -288,29 +289,6 @@ function Waveform() {
           className={cn("w-1.5 rounded-full", i === 7 ? "bg-brand-accent" : "bg-foreground/15")}
         />
       ))}
-    </div>
-  );
-}
-
-function initials(name: string) {
-  const parts = name.trim().split(/\s+/);
-  return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toLocaleUpperCase("tr");
-}
-
-function TeamTile({ member }: { member: TeamMember }) {
-  return (
-    <div className="relative h-48 w-40 shrink-0 overflow-hidden rounded-2xl bg-white/10 ring-1 ring-white/15">
-      {member.image ? (
-        <img src={member.image} alt="" loading="lazy" className="h-full w-full object-cover" />
-      ) : (
-        <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-brand-mid to-brand-navy font-serif text-5xl text-white/90">
-          {initials(member.name)}
-        </div>
-      )}
-      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/45 to-transparent p-3 pt-10">
-        <p className="text-sm font-semibold leading-tight text-white">{member.name}</p>
-        <p className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-white/70">{member.role}</p>
-      </div>
     </div>
   );
 }
@@ -706,19 +684,8 @@ export default async function Home() {
                 </div>
 
                 {/* Çapraz, iki yönlü sonsuz akış — dekoratif; kişiler /ekibimiz sayfasında listelenir */}
-                <div aria-hidden="true" className="relative h-80 overflow-hidden md:absolute md:inset-y-0 md:right-0 md:h-auto md:w-[60%]">
-                  <div className="absolute left-1/2 top-1/2 flex w-[150%] -translate-x-1/2 -translate-y-1/2 -rotate-[9deg] flex-col gap-4">
-                    <Marquee duration="55s" gap="1rem">
-                      {teamMembers.map((member) => (
-                        <TeamTile key={member.name} member={member} />
-                      ))}
-                    </Marquee>
-                    <Marquee duration="55s" gap="1rem" reverse>
-                      {[...teamMembers].reverse().map((member) => (
-                        <TeamTile key={member.name} member={member} />
-                      ))}
-                    </Marquee>
-                  </div>
+                <div className="relative h-80 md:absolute md:inset-y-0 md:right-0 md:h-auto md:w-[60%]">
+                  <TeamMarquee members={teamMembers} className="absolute inset-0" />
                   <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-brand-navy to-transparent md:inset-y-0 md:left-0 md:right-auto md:h-auto md:w-28 md:bg-gradient-to-r" />
                 </div>
               </Link>
