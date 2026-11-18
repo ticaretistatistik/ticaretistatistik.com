@@ -63,6 +63,10 @@ const sections: LegalSection[] = [
             görüneceğine dair tercihlerin.
           </li>
           <li>
+            <strong>Topluluğa üye olanlar:</strong> ad soyad, bölüm/program, sınıf, Google profil fotoğrafı, üye numarası, kartın geçerlilik tarihi ve
+            başvurunun değerlendirme sonucu.
+          </li>
+          <li>
             <strong>Sözlüğe terim önerenler (giriş gerekmez):</strong> önerinin içeriği; isteğe bağlı olarak adın (yalnızca “adım görünsün” seçeneğini
             işaretlersen terimde yayımlanır) ve e-posta adresin (yalnızca {LEGAL.shortName} yönetimi görür). Robot doğrulaması sırasında Cloudflare
             Turnstile, tarayıcı ve cihaz sinyallerini işler.
@@ -94,6 +98,7 @@ const sections: LegalSection[] = [
         </li>
         <li>mezun rehberinin oluşturulması ve onaylanan profillerin, senin seçtiğin alanlarla sitede yayımlanması,</li>
         <li>mentör listesinde onaylı mentör profillerinin yayımlanması,</li>
+        <li>topluluk üyeliğinin yürütülmesi, dijital üyelik kartının oluşturulması ve kartın QR koduyla doğrulanması,</li>
         <li>yönetim panelinin işletilmesi ve sitedeki içeriklerin (blog, projeler) yazarlarıyla birlikte yayımlanması,</li>
         <li>izin vermen hâlinde, sitenin nasıl kullanıldığının ölçülmesi ve içeriklerin buna göre geliştirilmesi (ziyaret istatistikleri),</li>
         <li>bilgi güvenliğinin sağlanması, yetkisiz erişimin ve kötüye kullanımın önlenmesi,</li>
@@ -147,6 +152,7 @@ const sections: LegalSection[] = [
             kabul ettikten sonra iki tarafa gösterilir,
           </li>
           <li>sitenin herkese açık bölümleri: yalnızca yayımlanmasına onay verdiğin mentör ve mezun profili bilgileri (e-posta adresin hiçbir zaman yayımlanmaz),</li>
+          <li>üyelik kartındaki QR kodu okutan kişi: yalnızca ad soyadın, fotoğrafın, üye numaran ve kartının geçerlilik durumu,</li>
           <li>hukuken yetkili kamu kurum ve kuruluşları, talep etmeleri hâlinde.</li>
         </ul>
         <p>
@@ -195,7 +201,7 @@ const sections: LegalSection[] = [
           bilgisi kaldırılır.
         </p>
         <p>
-          Mezun kaydını dilediğin an profil sayfandan silebilir, mentörlük başvurunu eşleşme kabul edilmeden önce geri çekebilirsin. Teknik sunucu
+          Mezun ve üyelik kaydını dilediğin an ilgili sayfadan silebilir, mentörlük başvurunu eşleşme kabul edilmeden önce geri çekebilirsin. Teknik sunucu
           kayıtları, barındırma hizmeti sağlayıcısının belirlediği süre boyunca tutulur. Google Analytics&apos;te ziyaretlere ait ayrıntılı veriler 2
           ay sonra otomatik olarak silinir; raporlarda yalnızca toplu sayılar kalır.
         </p>

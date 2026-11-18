@@ -137,6 +137,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"members": {
+                  Row: {
+                    "card_code": string,"class_year": string,"consent_at": string,"created_at": string,"department": string,"full_name": string,"member_no": number | null,"photo_url": string | null,"profile_id": string,"review_note": string | null,"reviewed_at": string | null,"status": Database["public"]['Enums']["member_status"],"updated_at": string,"valid_until": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "card_code"?: string,"class_year": string,"consent_at"?: string,"created_at"?: string,"department": string,"full_name": string,"member_no"?: number | null,"photo_url"?: string | null,"profile_id": string,"review_note"?: string | null,"reviewed_at"?: string | null,"status"?: Database["public"]['Enums']["member_status"],"updated_at"?: string,"valid_until"?: string | null
+                  }
+                  Update: {
+                    "card_code"?: string,"class_year"?: string,"consent_at"?: string,"created_at"?: string,"department"?: string,"full_name"?: string,"member_no"?: number | null,"photo_url"?: string | null,"profile_id"?: string,"review_note"?: string | null,"reviewed_at"?: string | null,"status"?: Database["public"]['Enums']["member_status"],"updated_at"?: string,"valid_until"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "members_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"mentors": {
                   Row: {
                     "accepting": boolean,"bio": string,"capacity": number,"company": string | null,"consent_at": string,"created_at": string,"full_name": string,"grad_year": number | null,"is_alumni": boolean,"job_title": string | null,"linkedin_url": string | null,"listed": boolean,"meeting": Database["public"]['Enums']["meeting_pref"],"motivation": string,"photo_url": string | null,"profile_id": string,"review_note": string | null,"reviewed_at": string | null,"sector": string | null,"status": Database["public"]['Enums']["mentor_status"],"topics": (string)[],"updated_at": string
@@ -363,6 +383,9 @@ isOneToOne: false
               "accepting": boolean,"bio": string,"capacity": number,"company": string,"full_name": string,"grad_year": number,"is_alumni": boolean,"job_title": string,"linkedin_url": string,"meeting": Database["public"]['Enums']["meeting_pref"],"open_slots": number,"photo_url": string,"profile_id": string,"sector": string,"topics": (string)[]
             }[]
                            },
+"member_term_end":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
 "mentorship_contacts":
 { Args: Record<PropertyKey, never>; Returns: {
               "mentor_email": string,"request_id": string,"student_email": string
@@ -387,10 +410,15 @@ isOneToOne: false
                            },
 "unassign_mentor":
 { Args: { "p_request_id": string }; Returns: undefined
+                           },
+"verify_member_card":
+{ Args: { "code": string }; Returns: {
+              "full_name": string,"is_valid": boolean,"member_no": number,"photo_url": string,"valid_until": string
+            }[]
                            }
           }
           Enums: {
-            "alumni_status": "pending"|"approved"|"rejected"|"inactive","app_role": "admin"|"editor"|"author","glossary_status": "draft"|"published","meeting_pref": "online"|"yuz-yuze"|"farketmez","mentor_status": "pending"|"approved"|"rejected"|"inactive","mentorship_status": "pending"|"matched"|"active"|"completed"|"rejected"|"cancelled","opportunity_type": "staj"|"tam-zamanli"|"yari-zamanli"|"proje","post_status": "draft"|"review"|"published"|"archived","project_status": "planlaniyor"|"devam-ediyor"|"yayinda"|"bakimda"|"tamamlandi"|"acik"|"kapali"|"sonuclandi","project_type": "proje"|"anket","suggestion_status": "pending"|"accepted"|"rejected","ticket_theme": "krem"|"lacivert"|"mavi"
+            "alumni_status": "pending"|"approved"|"rejected"|"inactive","app_role": "admin"|"editor"|"author","glossary_status": "draft"|"published","meeting_pref": "online"|"yuz-yuze"|"farketmez","member_status": "pending"|"approved"|"rejected"|"inactive","mentor_status": "pending"|"approved"|"rejected"|"inactive","mentorship_status": "pending"|"matched"|"active"|"completed"|"rejected"|"cancelled","opportunity_type": "staj"|"tam-zamanli"|"yari-zamanli"|"proje","post_status": "draft"|"review"|"published"|"archived","project_status": "planlaniyor"|"devam-ediyor"|"yayinda"|"bakimda"|"tamamlandi"|"acik"|"kapali"|"sonuclandi","project_type": "proje"|"anket","suggestion_status": "pending"|"accepted"|"rejected","ticket_theme": "krem"|"lacivert"|"mavi"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -506,7 +534,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "alumni_status": ["pending", "approved", "rejected", "inactive"],"app_role": ["admin", "editor", "author"],"glossary_status": ["draft", "published"],"meeting_pref": ["online", "yuz-yuze", "farketmez"],"mentor_status": ["pending", "approved", "rejected", "inactive"],"mentorship_status": ["pending", "matched", "active", "completed", "rejected", "cancelled"],"opportunity_type": ["staj", "tam-zamanli", "yari-zamanli", "proje"],"post_status": ["draft", "review", "published", "archived"],"project_status": ["planlaniyor", "devam-ediyor", "yayinda", "bakimda", "tamamlandi", "acik", "kapali", "sonuclandi"],"project_type": ["proje", "anket"],"suggestion_status": ["pending", "accepted", "rejected"],"ticket_theme": ["krem", "lacivert", "mavi"]
+            "alumni_status": ["pending", "approved", "rejected", "inactive"],"app_role": ["admin", "editor", "author"],"glossary_status": ["draft", "published"],"meeting_pref": ["online", "yuz-yuze", "farketmez"],"member_status": ["pending", "approved", "rejected", "inactive"],"mentor_status": ["pending", "approved", "rejected", "inactive"],"mentorship_status": ["pending", "matched", "active", "completed", "rejected", "cancelled"],"opportunity_type": ["staj", "tam-zamanli", "yari-zamanli", "proje"],"post_status": ["draft", "review", "published", "archived"],"project_status": ["planlaniyor", "devam-ediyor", "yayinda", "bakimda", "tamamlandi", "acik", "kapali", "sonuclandi"],"project_type": ["proje", "anket"],"suggestion_status": ["pending", "accepted", "rejected"],"ticket_theme": ["krem", "lacivert", "mavi"]
           }
         }
 } as const

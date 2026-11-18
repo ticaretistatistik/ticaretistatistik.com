@@ -3,7 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import type { Database } from "./database.types";
 
 /** Oturum gerektiren sayfalar (yönetim paneli ve mentörlük hesap sayfaları). */
-const PROTECTED = [/^\/yonetim(\/|$)/, /^\/hesabim(\/|$)/, /^\/mentor(\/|$)/, /^\/mentorluk\/(basvuru|mentor-ol)(\/|$)/, /^\/mezun-agi\/katil(\/|$)/];
+const PROTECTED = [/^\/yonetim(\/|$)/, /^\/hesabim(\/|$)/, /^\/mentor(\/|$)/, /^\/mentorluk\/(basvuru|mentor-ol)(\/|$)/, /^\/mezun-agi\/katil(\/|$)/, /^\/uyelik(\/|$)/];
 
 /** İstek çerezleriyle çalışan istemci; yenilenen oturum çerezleri `response()` yanıtına yazılır. */
 function createSessionClient(request: NextRequest) {

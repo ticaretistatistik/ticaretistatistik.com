@@ -13,6 +13,8 @@ Disallow: /mentor/
 Disallow: /mentorluk/basvuru
 Disallow: /mentorluk/mentor-ol
 Disallow: /mezun-agi/katil
+# /uye hem üyelik sayfasını hem kart doğrulama adreslerini kapsar
+Disallow: /uye
 Disallow: /auth/
 Disallow: /api/
 

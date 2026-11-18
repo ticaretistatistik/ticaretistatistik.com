@@ -8,11 +8,12 @@ import { BRAND_NODES } from "@/components/brand/brand-mark";
  *   Sayfa içi geçişlerde kök layout yeniden çizilmediği için oynamaz.
  * - Animasyon tamamen CSS'tir ve kendiliğinden kapanır: JavaScript yüklenmese ya da yavaş
  *   olsa bile site perde arkasında kalmaz. Sayfa içeriği arkada normal şekilde yüklenir.
- * - Aşağıdaki tek satırlık betik perdeden önce çalışır ve yönetim panelinde perdeyi hiç
- *   göstermez (`data-intro="off"`). "Hareketi azalt" tercihi ve yazdırma CSS'te ele alınır (globals.css).
+ * - Aşağıdaki tek satırlık betik perdeden önce çalışır; yönetim panelinde ve QR ile açılan üyelik
+ *   doğrulama sayfasında (/uye/<kod>) perdeyi hiç göstermez (`data-intro="off"`): etkinlik girişinde
+ *   sonuç beklemeden görünmeli. "Hareketi azalt" tercihi ve yazdırma CSS'te ele alınır (globals.css).
  * - ThemeProvider'ın tema betiğinden sonra yer almalı ki perde ilk karede doğru temada çizilsin.
  */
-const SCRIPT = `/^\\/yonetim(\\/|$)/.test(location.pathname)&&document.documentElement.setAttribute("data-intro","off")`;
+const SCRIPT = `/^\\/(yonetim|uye)(\\/|$)/.test(location.pathname)&&document.documentElement.setAttribute("data-intro","off")`;
 
 // Çizgi 0,3 sn'de başlayıp 0,5 sn'de tamamlanır; her düğüm çizgi ona vardığında belirir.
 const LINE_START = 0.3;

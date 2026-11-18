@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AlertCircle, ArrowRight, Check, CheckCircle2, GraduationCap, Linkedin, LayoutDashboard, Mail, UserPlus } from "lucide-react";
+import { AlertCircle, ArrowRight, Check, CheckCircle2, GraduationCap, IdCard, Linkedin, LayoutDashboard, Mail, UserPlus } from "lucide-react";
 import { cancelMentorshipRequest } from "@/app/(site)/mentorluk/actions";
 import { UserAvatar } from "@/components/admin/user-avatar";
 import { ConfirmButton } from "@/components/mentorship/confirm-button";
 import { MeetingInfo, Pill, TopicChips, shortDate } from "@/components/mentorship/parts";
 import { requireSession } from "@/lib/auth";
 import { MENTOR_STATUS, REQUEST_STATUS, mentorHeadline, type MentorshipStatus } from "@/lib/mentorship";
+import { MEMBER_STATE, memberState, type MemberState } from "@/lib/membership";
 import { ALUMNI_STATUS } from "@/lib/network";
 import { getPublicMentors } from "@/lib/mentorship-data";
 import { createClient } from "@/lib/supabase/server";
@@ -24,6 +25,14 @@ const FLASH: Record<string, { ok: boolean; text: string }> = {
   "mezun=silindi": { ok: true, text: "Mezun kaydın silindi; rehberden kaldırıldı." },
 };
 
+const MEMBER_TEXT: Record<MemberState, string> = {
+  pending: "Üyelik başvurun onay bekliyor. Onaylandığında dijital kartın açılacak.",
+  active: "Dijital üyelik kartın hazır; etkinliklerde QR kodunu okutabilirsin.",
+  expired: "Kartının süresi doldu. Yeni dönem için üyeliğini yenile.",
+  rejected: "Üyelik başvurun onaylanmadı; bilgilerini düzenleyip yeniden başvurabilirsin.",
+  inactive: "Üyeliğin şu an pasif.",
+};
+
 const STEPS = ["Başvuru alındı", "Eşleştirme", "Mentör onayı", "Görüşmeler"];
 const STEP_INDEX: Partial<Record<MentorshipStatus, number>> = { pending: 1, matched: 2, active: 3, completed: 4 };
 
@@ -33,14 +42,16 @@ const button =
 export default async function AccountPage({ searchParams }: { searchParams: Record<string, string | undefined> }) {
   const { user, profile } = await requireSession("/hesabim");
   const supabase = createClient();
-  const [{ data: requests }, { data: mentor }, { data: contacts }, { data: assigned }, publicMentors, { data: alumnus }] = await Promise.all([
+  const [{ data: requests }, { data: mentor }, { data: contacts }, { data: assigned }, publicMentors, { data: alumnus }, { data: member }] = await Promise.all([
     supabase.from("mentorship_requests").select("*").eq("student_id", user.id).order("created_at", { ascending: false }),
     supabase.from("mentors").select("status, review_note").eq("profile_id", user.id).maybeSingle(),
     supabase.rpc("mentorship_contacts"),
     supabase.rpc("my_assigned_mentors"),
     getPublicMentors(),
     supabase.from("alumni").select("status, listed").eq("profile_id", user.id).maybeSingle(),
+    supabase.from("members").select("status, valid_until").eq("profile_id", user.id).maybeSingle(),
   ]);
+  const membership = member ? memberState(member) : null;
 
   const flash = Object.entries(searchParams)
     .map(([key, value]) => FLASH[`${key}=${value}`])
@@ -82,8 +93,27 @@ export default async function AccountPage({ searchParams }: { searchParams: Reco
         </p>
       )}
 
+      {/* Topluluk üyeliği */}
+      <section aria-labelledby="uyelik-kartim" className="mt-10">
+        <h2 id="uyelik-kartim" className="font-semibold text-foreground">
+          Üyelik kartım
+        </h2>
+        <div className="mt-4 flex flex-col items-start gap-4 rounded-3xl border border-border bg-card p-6 sm:flex-row sm:items-center sm:justify-between md:p-8">
+          <div>
+            {membership && <Pill tone={MEMBER_STATE[membership].tone}>{MEMBER_STATE[membership].label}</Pill>}
+            <p className={cn("max-w-md text-sm leading-relaxed text-muted-foreground", membership && "mt-3")}>
+              {membership ? MEMBER_TEXT[membership] : "Topluluğa üye ol, QR kodlu dijital kartını al."}
+            </p>
+          </div>
+          <Link href="/uyelik" className={cn(button, membership === "active" || !membership ? "bg-brand-accent text-brand-accent-foreground hover:bg-brand-mid dark:hover:bg-brand-light" : "border border-border bg-background text-foreground hover:bg-muted")}>
+            <IdCard className="h-4 w-4" />
+            {membership === "active" ? "Kartımı göster" : membership ? "Üyeliğimi görüntüle" : "Üye ol"}
+          </Link>
+        </div>
+      </section>
+
       {/* Öğrenci: başvuru */}
-      <section aria-labelledby="basvurum" className="mt-10">
+      <section aria-labelledby="basvurum" className="mt-12">
         <h2 id="basvurum" className="font-semibold text-foreground">
           Mentörlük başvurum
         </h2>

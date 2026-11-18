@@ -15,6 +15,7 @@ import {
   FolderKanban,
   GraduationCap,
   Handshake,
+  IdCard,
   Menu,
   Ticket,
   Users,
@@ -48,6 +49,7 @@ const GROUPS: { label: string; items: NavItem[] }[] = [
   {
     label: "Topluluk",
     items: [
+      { href: "/yonetim/uyeler", label: "Üyeler", icon: IdCard, roles: STAFF },
       { href: "/yonetim/mentorluk", label: "Mentörlük", icon: Handshake, roles: STAFF },
       { href: "/yonetim/mezun-agi", label: "Mezun ağı", icon: GraduationCap, roles: STAFF },
       { href: "/yonetim/belgeler", label: "Katılım belgeleri", icon: Award, roles: STAFF },

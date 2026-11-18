@@ -33,7 +33,7 @@ const sections: LegalSection[] = [
         <p>Siteyi giriş yapmadan gezebilirsin; bu durumda senden hiçbir bilgi istemeyiz. Giriş yaptığında ve formları doldurduğunda şu bilgiler işlenir:</p>
         <ul>
           <li>Google hesabından: ad soyad, e-posta adresi ve profil fotoğrafı,</li>
-          <li>mentörlük başvurusu, mentör başvurusu ya da mezun profili formlarına senin yazdığın bilgiler,</li>
+          <li>mentörlük başvurusu, mentör başvurusu, mezun profili ya da üyelik formlarına senin yazdığın bilgiler,</li>
           <li>başvurularının durumu ve tarihleri gibi hizmetin işleyişi için gereken kayıtlar.</li>
         </ul>
         <p>

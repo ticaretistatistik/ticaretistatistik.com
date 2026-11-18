@@ -116,14 +116,14 @@ export function loadImage(src: string): Promise<HTMLImageElement | null> {
   return promise;
 }
 
-function fontFamilies() {
+export function fontFamilies() {
   const style = getComputedStyle(document.body);
   const inter = style.getPropertyValue("--font-inter").trim() || "Inter";
   const fraunces = style.getPropertyValue("--font-fraunces").trim() || "Georgia";
   return { sans: `${inter}, system-ui, sans-serif`, serif: `${fraunces}, Georgia, serif` };
 }
 
-async function loadFonts(families: { sans: string; serif: string }, text: string) {
+export async function loadFonts(families: { sans: string; serif: string }, text: string) {
   // Türkçe harfler ayrı bir alt küme dosyasında (latin-ext); metnin kendisiyle yüklemek ikisini de getirir
   const sample = `${text} ÇĞİÖŞÜçğıöşü 0123456789 ·…`;
   await Promise.all([
@@ -133,7 +133,7 @@ async function loadFonts(families: { sans: string; serif: string }, text: string
   ]).catch(() => undefined);
 }
 
-async function qrImage(url: string, size: number) {
+export async function qrImage(url: string, size: number) {
   const { default: QRCodeStyling } = await import("qr-code-styling");
   const data = Array.from(new TextEncoder().encode(url), (byte) => String.fromCharCode(byte)).join("");
   const qr = new QRCodeStyling({
@@ -158,7 +158,7 @@ async function qrImage(url: string, size: number) {
 // ---------------------------------------------------------------------------
 
 /** Metni genişliğe göre satırlara böler; satır sınırı aşılırsa son satır "…" ile biter. */
-function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number, maxLines: number, breakAt?: RegExp): string[] {
+export function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number, maxLines: number, breakAt?: RegExp): string[] {
   const tokens = breakAt ? text.split(breakAt).filter(Boolean) : text.split(/\s+/).filter(Boolean);
   const joiner = breakAt ? "" : " ";
   const lines: string[] = [];
@@ -191,12 +191,12 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number, max
   return kept;
 }
 
-function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, width: number, height: number, radius: number) {
+export function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, width: number, height: number, radius: number) {
   ctx.beginPath();
   ctx.roundRect(x, y, width, height, radius);
 }
 
-function setFont(ctx: CanvasRenderingContext2D, weight: number, size: number, family: string, spacing = "0px") {
+export function setFont(ctx: CanvasRenderingContext2D, weight: number, size: number, family: string, spacing = "0px") {
   ctx.font = `${weight} ${size}px ${family}`;
   if ("letterSpacing" in ctx) (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = spacing;
 }
@@ -232,7 +232,7 @@ function drawRisingLine(ctx: CanvasRenderingContext2D, W: number, H: number, col
 }
 
 /** Görseli kutuya "cover" biçiminde (taşanı kırparak) yerleştirir; dikeyde üstten hizalar. */
-function drawCover(ctx: CanvasRenderingContext2D, image: CanvasImageSource & { width: number; height: number }, x: number, y: number, width: number, height: number, radius: number) {
+export function drawCover(ctx: CanvasRenderingContext2D, image: CanvasImageSource & { width: number; height: number }, x: number, y: number, width: number, height: number, radius: number) {
   const scale = Math.max(width / image.width, height / image.height);
   const sw = width / scale;
   const sh = height / scale;

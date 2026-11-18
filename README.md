@@ -20,13 +20,14 @@
 12. [İstatistik Sözlüğü](#i̇statistik-sözlüğü)
 13. [Duyuru Bileti](#duyuru-bileti)
 14. [Bakım Modu](#bakım-modu)
-15. [Etkinlik Görselleri](#etkinlik-görselleri)
-16. [Katılım Belgeleri](#katılım-belgeleri)
-17. [Site Haritası ve Ziyaret İstatistikleri](#site-haritası-ve-ziyaret-i̇statistikleri)
-18. [Araçlar](#araçlar)
-19. [Tasarım Sistemi](#tasarım-sistemi)
-20. [Katkıda Bulunma Rehberi](#katkıda-bulunma-rehberi)
-21. [Lisans](#lisans)
+15. [Üyelik Kartı](#üyelik-kartı)
+16. [Etkinlik Görselleri](#etkinlik-görselleri)
+17. [Katılım Belgeleri](#katılım-belgeleri)
+18. [Site Haritası ve Ziyaret İstatistikleri](#site-haritası-ve-ziyaret-i̇statistikleri)
+19. [Araçlar](#araçlar)
+20. [Tasarım Sistemi](#tasarım-sistemi)
+21. [Katkıda Bulunma Rehberi](#katkıda-bulunma-rehberi)
+22. [Lisans](#lisans)
 
 ## Proje Hakkında
 
@@ -211,6 +212,21 @@ Sitenin sağ altında beliren retro "davetiye" bileti; bir etkinliğe, kayıt fo
 - `/giris`, `/auth/*` ve `/yonetim` her zaman açıktır. Giriş yapmış yönetici ve editörler siteyi normal görür; panelin üstünde bakımın açık olduğu hatırlatılır.
 - Değişiklik ziyaretçilere **en geç 15 saniyede** yansır. Durum okunamazsa son bilinen durum korunur, hiç bilgi yoksa site açık kalır.
 - Ayar `site_maintenance` tablosunda tek satır olarak tutulur.
+
+## Üyelik Kartı
+
+Topluluk üyeleri için QR kodlu dijital kart. Google ile giriş yapmak üyelik sayılmaz; kart yönetim onayından sonra açılır.
+
+| Adres | Kim | Ne yapar |
+| --- | --- | --- |
+| `/uyelik` | Giriş yapan herkes | Başvuru, başvuru durumu, kart, QR'ı büyütme, kartı PNG indirme, yenileme ve kaydı silme |
+| `/uye/<kod>` | Herkes | QR doğrulaması: ad, fotoğraf, üye no ve geçerlilik (e-posta, bölüm ve sınıf gösterilmez) |
+| `/yonetim/uyeler` | Yönetici, editör | Başvuruları onaylama, reddetme, dönem yenileme, pasife alma; silme yalnızca yönetici |
+
+- **Onay:** ilk onayda üye numarası verilir ve kart akademik yıl sonuna (31 Ağustos) kadar geçerli olur. Ağustostan itibaren verilen onaylar bir sonraki yılın 31 Ağustos'una kadar geçerlidir.
+- **Yenileme:** süresi dolan üye bilgilerini kontrol edip yeniden başvurur; üye numarası ve QR kodu değişmez.
+- **Hesap:** üyelik Google hesabına bağlıdır; aynı Gmail ile her cihazdan görünür. `/uyelik` giriş yapılan hesabı gösterir ve hesap değiştirmeyi sağlar. Panel, aynı adla birden fazla kayıt varsa uyarır.
+- **Güvenlik:** kurallar veritabanındadır (`supabase/migrations/20261118012000_uyelik_karti.sql`). Üye kendi başvurusunu onaylayamaz, geçerli kartındaki adı değiştiremez. QR kodu tahmin edilemez rastgele bir kod taşır.
 
 ## Etkinlik Görselleri
 

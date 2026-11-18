@@ -26,14 +26,16 @@ export default async function PanelLayout({ children }: { children: ReactNode })
   let maintenanceOn = false;
   if (role === "admin" || role === "editor") {
     const supabase = createClient();
-    const [{ count: requests }, { count: mentors }, { count: alumni }, { count: suggestions }, { data: maintenance }] = await Promise.all([
+    const [{ count: requests }, { count: mentors }, { count: alumni }, { count: suggestions }, { data: maintenance }, { count: members }] = await Promise.all([
       supabase.from("mentorship_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
       supabase.from("mentors").select("profile_id", { count: "exact", head: true }).eq("status", "pending"),
       supabase.from("alumni").select("profile_id", { count: "exact", head: true }).eq("status", "pending"),
       supabase.from("glossary_suggestions").select("id", { count: "exact", head: true }).eq("status", "pending"),
       supabase.from("site_maintenance").select("enabled").maybeSingle(),
+      supabase.from("members").select("profile_id", { count: "exact", head: true }).eq("status", "pending"),
     ]);
     maintenanceOn = maintenance?.enabled ?? false;
+    badges["/yonetim/uyeler"] = members ?? 0;
     badges["/yonetim/mentorluk"] = (requests ?? 0) + (mentors ?? 0);
     badges["/yonetim/mezun-agi"] = alumni ?? 0;
     badges["/yonetim/sozluk"] = suggestions ?? 0;

@@ -1,0 +1,42 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { canPublish, getSession } from "@/lib/auth";
+import type { MemberStatus } from "@/lib/membership";
+import { createClient } from "@/lib/supabase/server";
+
+const BASE = "/yonetim/uyeler";
+const REVIEW_STATUSES: MemberStatus[] = ["approved", "rejected", "inactive"];
+
+function back(formData: FormData, result: string): never {
+  const params = new URLSearchParams();
+  const filter = String(formData.get("durum") ?? "");
+  if (filter) params.set("durum", filter);
+  params.set(result === "hata" ? "hata" : "tamam", result);
+  revalidatePath("/yonetim", "layout");
+  revalidatePath("/uyelik");
+  redirect(`${BASE}?${params}`);
+}
+
+export async function reviewMemberAction(formData: FormData) {
+  const session = await getSession();
+  const status = String(formData.get("status") ?? "") as MemberStatus;
+  if (!canPublish(session?.profile?.role) || !REVIEW_STATUSES.includes(status)) back(formData, "hata");
+
+  const { data, error } = await createClient()
+    .from("members")
+    .update({ status, review_note: String(formData.get("note") ?? "").trim().slice(0, 500) || null, reviewed_at: new Date().toISOString() })
+    .eq("profile_id", String(formData.get("profile_id") ?? ""))
+    .select("profile_id")
+    .maybeSingle();
+  back(formData, error || !data ? "hata" : status);
+}
+
+export async function deleteMemberAction(formData: FormData) {
+  const session = await getSession();
+  if (session?.profile?.role !== "admin") back(formData, "hata");
+
+  const { data, error } = await createClient().from("members").delete().eq("profile_id", String(formData.get("profile_id") ?? "")).select("profile_id").maybeSingle();
+  back(formData, error || !data ? "hata" : "silindi");
+}
