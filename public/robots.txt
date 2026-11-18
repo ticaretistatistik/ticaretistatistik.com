@@ -3,6 +3,17 @@
 
 User-agent: *
 Allow: /
-Disallow: /admin/
+# Giriş gerektiren sayfalar
+Disallow: /yonetim
+Disallow: /hesabim
+Disallow: /giris
+# /mentor tek başına yazılırsa /mentorluk da engellenir
+Disallow: /mentor$
+Disallow: /mentor/
+Disallow: /mentorluk/basvuru
+Disallow: /mentorluk/mentor-ol
+Disallow: /mezun-agi/katil
+Disallow: /auth/
+Disallow: /api/
 
 Sitemap: https://ticaretistatistik.com/sitemap.xml

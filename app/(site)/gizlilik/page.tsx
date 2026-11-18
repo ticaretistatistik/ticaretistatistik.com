@@ -14,8 +14,12 @@ const sections: LegalSection[] = [
     title: "Kısaca",
     content: (
       <ul>
-        <li>Sitede reklam, analitik ya da takip aracı kullanmıyoruz; verilerini satmıyor, reklam amacıyla kimseyle paylaşmıyoruz.</li>
-        <li>Yalnızca giriş yaptığında, oturumunu sürdürmek için zorunlu çerezler kullanılır.</li>
+        <li>Sitede reklam ya da takip aracı kullanmıyoruz; verilerini satmıyor, reklam amacıyla kimseyle paylaşmıyoruz.</li>
+        <li>
+          Ziyaret istatistikleri için Google Analytics&apos;i yalnızca çerez uyarısında izin verirsen kullanırız; tercihini dilediğin zaman
+          değiştirebilirsin.
+        </li>
+        <li>Zorunlu çerezler yalnızca giriş yaptığında, oturumunu sürdürmek için kullanılır.</li>
         <li>E-posta adresin hiçbir herkese açık listede yer almaz; mentörlükte yalnızca eşleşme kabul edildikten sonra eşleştiğin kişiye gösterilir.</li>
         <li>Mentör ve mezun profillerinde neyin görüneceğini sen seçersin ve dilediğin zaman değiştirebilir ya da silebilirsin.</li>
       </ul>
@@ -47,7 +51,7 @@ const sections: LegalSection[] = [
     title: "Çerezler ve tarayıcı depolama",
     content: (
       <>
-        <p>Sitede yalnızca çalışması için gereken (zorunlu) çerezler ve tarayıcı depolama kullanılır:</p>
+        <p>Sitede şu çerezler ve tarayıcı depolama kullanılır:</p>
         <div className="not-prose overflow-x-auto rounded-xl border border-border">
           <table className="w-full text-left text-sm [&_td]:align-top [&_td]:break-words max-sm:[&_td]:px-3 max-sm:[&_th]:px-3">
             <thead className="bg-muted/60 text-foreground">
@@ -68,12 +72,26 @@ const sections: LegalSection[] = [
                 <td className="px-4 py-2.5">Açık / koyu tema tercihini hatırlamak (tarayıcının yerel deposu, sunucuya gönderilmez)</td>
                 <td className="px-4 py-2.5">Temayı değiştirdiğinde</td>
               </tr>
+              <tr>
+                <td className="px-4 py-2.5 font-mono text-xs text-foreground">ti-cerez-tercihi</td>
+                <td className="px-4 py-2.5">Çerez uyarısındaki seçimini hatırlamak (tarayıcının yerel deposu, sunucuya gönderilmez)</td>
+                <td className="px-4 py-2.5">Seçim yaptığında; 6 ay sonra yeniden sorulur</td>
+              </tr>
+              <tr>
+                <td className="px-4 py-2.5 font-mono text-xs text-foreground">_ga, _ga_…</td>
+                <td className="px-4 py-2.5">
+                  Google Analytics: ziyaretleri birbirinden ayırarak hangi sayfaların ne kadar ziyaret edildiğini ölçmek (analitik çerez, izne bağlı)
+                </td>
+                <td className="px-4 py-2.5">Yalnızca &quot;Kabul et&quot; dediğinde; en fazla 2 yıl, izni geri alınca silinir</td>
+              </tr>
             </tbody>
           </table>
         </div>
         <p>
-          Analitik, reklam ya da sosyal medya takip çerezi kullanılmaz; bu yüzden çerez onay penceresi gösterilmez. Zorunlu çerezleri tarayıcı
-          ayarlarından silebilirsin, ancak bu durumda giriş yapamazsın.
+          Analitik çerezler yalnızca çerez uyarısında &quot;Kabul et&quot; dersen kullanılır; reddetmen sitenin kullanımını hiçbir şekilde
+          etkilemez. Reklam ya da sosyal medya takip çerezi kullanılmaz. Tercihini sayfanın en altındaki &quot;Çerez tercihleri&quot; bağlantısıyla
+          dilediğin zaman değiştirebilirsin; izni geri aldığında Google Analytics çerezleri silinir. Zorunlu çerezleri tarayıcı ayarlarından
+          silebilirsin, ancak bu durumda giriş yapamazsın.
         </p>
       </>
     ),
@@ -130,6 +148,11 @@ const sections: LegalSection[] = [
           <li>
             <strong>Google</strong> — Google ile giriş. Etkinlik takvimi Google Takvim&apos;den sunucu tarafında okunur; bu sırada ziyaretçi bilgisi
             gönderilmez.
+          </li>
+          <li>
+            <strong>Google Analytics</strong> — yalnızca çerez uyarısında izin verirsen yüklenir. Ziyaret edilen sayfaları, siteye nereden
+            gelindiğini, cihaz ve tarayıcı türünü ve yaklaşık konumu (ülke, şehir) ölçer. Reklam özellikleri ve Google sinyalleri kapalıdır;
+            Google Analytics IP adreslerini saklamaz. Veriler Google&apos;ın gizlilik politikasına tabidir.
           </li>
           <li>
             <strong>Cloudflare Turnstile</strong> — sözlük öneri formunda robot doğrulaması. Yalnızca bu formun bulunduğu sayfada yüklenir; doğrulama için

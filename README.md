@@ -21,9 +21,10 @@
 13. [Duyuru Bileti](#duyuru-bileti)
 14. [Etkinlik Görselleri](#etkinlik-görselleri)
 15. [Katılım Belgeleri](#katılım-belgeleri)
-16. [Tasarım Sistemi](#tasarım-sistemi)
-17. [Katkıda Bulunma Rehberi](#katkıda-bulunma-rehberi)
-18. [Lisans](#lisans)
+16. [Site Haritası ve Ziyaret İstatistikleri](#site-haritası-ve-ziyaret-i̇statistikleri)
+17. [Tasarım Sistemi](#tasarım-sistemi)
+18. [Katkıda Bulunma Rehberi](#katkıda-bulunma-rehberi)
+19. [Lisans](#lisans)
 
 ## Proje Hakkında
 
@@ -220,6 +221,24 @@ Etkinlik katılımcılarına toplu katılım belgesi üretir: `/yonetim/belgeler
 4. **İndirme:** her katılımcı için A4 yatay bir PDF (`001-ayse-yilmaz.pdf` …), hepsi `katilim-belgeleri-<etkinlik>.zip` içinde.
 
 Şablon ayarları (katılımcılar değil) tarayıcıda hatırlanır; JSON olarak dışa/içe aktarılıp başka bilgisayarda kullanılabilir. Belgeler sitenin renkleri, logosu (`public/img/logo-lacivert.png`) ve yazı tipleriyle (Inter, Fraunces — `public/fonts/belge/`, Türkçe karakterlere küçültülmüş) üretilir. Kod: `lib/certificate/` ve `components/admin/certificate/`.
+
+## Site Haritası ve Ziyaret İstatistikleri
+
+**Site haritası:** `app/sitemap.ts` → `/sitemap.xml`. Sabit sayfalar, yayındaki blog yazıları, etkinlikler (takvimden kalkıp görselleri duranlar dahil), arşiv, projeler, sözlük terimleri ve dokümanlar otomatik eklenir; saatte bir yenilenir. Giriş gerektiren sayfalar haritada yoktur ve `public/robots.txt` bunların taranmasını engeller. Alan adı `lib/site.ts` içindedir (`SITE_URL`); paylaşım görsellerinin tam adresleri de buradan üretilir. Yayına çıkınca haritayı [Google Search Console](https://search.google.com/search-console)'a ekleyin.
+
+**Ziyaret istatistikleri:** Google Analytics 4, çerez onayıyla. Ölçüm kimliği `NEXT_PUBLIC_GA_ID` ortam değişkenindedir (gizli değildir); **tanımlı değilse GA da çerez uyarısı da tamamen kapalıdır.**
+
+1. [analytics.google.com](https://analytics.google.com)'da bir GA4 mülkü ve `ticaretistatistik.com` için bir web veri akışı oluşturun; "Ölçüm Kimliği"ni (`G-…`) kopyalayın.
+2. Vercel'de ve `.env.local`'da `NEXT_PUBLIC_GA_ID=G-…` tanımlayın, yeniden derleyin.
+3. Veri akışında "Geliştirilmiş ölçüm" açık kalsın: site içi sayfa geçişlerini ("tarayıcı geçmişi etkinliklerine dayalı sayfa değişiklikleri") GA kendisi ölçer.
+4. Veri saklama süresini varsayılan **2 ay**da bırakın; değiştirirseniz KVKK metnindeki saklama süresini de güncelleyin.
+
+Davranış (`lib/analytics.ts`, `components/analytics/`):
+
+- GA, ziyaretçi çerez uyarısında **"Kabul et"** demedikçe hiç yüklenmez; onaydan önce Google'a istek gitmez. "Reddet" ve "Kabul et" eşit görünür.
+- Tercih tarayıcıda (`ti-cerez-tercihi`) 6 ay saklanır, sonra yeniden sorulur. Altbilgideki **"Çerez tercihleri"** uyarıyı yeniden açar; izin geri alınınca ölçüm durur ve `_ga` çerezleri silinir.
+- Reklam özellikleri ve Google sinyalleri kapalıdır. Yönetim paneli (`/yonetim`) ölçülmez ve orada çerez uyarısı gösterilmez.
+- Gizlilik Politikası ve KVKK metni buna göre güncellendi (taslak — hukuki gözden geçirme gerekir).
 
 ## Tasarım Sistemi
 

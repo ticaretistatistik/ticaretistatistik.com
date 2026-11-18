@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight, Github, Heart, Instagram, Mail, MapPin } from "lucide-react";
+import { CookieSettingsButton } from "@/components/analytics/cookie-settings-button";
+import { GA_ID } from "@/lib/analytics";
 import { LEGAL_PAGES } from "@/lib/legal";
 
 const focusRing =
@@ -141,6 +143,7 @@ export function Footer() {
                   {page.label}
                 </Link>
               ))}
+              {GA_ID && <CookieSettingsButton className={`rounded transition-colors hover:text-foreground ${focusRing}`} />}
             </nav>
           </div>
           <p className="group/made flex flex-wrap items-center gap-x-1.5 gap-y-1">

@@ -1,8 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Inter } from "next/font/google";
 import "@/app/globals.css";
+import { CookieConsent } from "@/components/analytics/cookie-consent";
 import { SiteIntro } from "@/components/brand/site-intro";
 import { ThemeProvider } from "@/components/theme-provider";
+import { GA_ID } from "@/lib/analytics";
+import { SITE_URL } from "@/lib/site";
 
 // Türkçe karakterler (ğ, ş, ı, İ) "latin-ext" alt kümesinde yer alır.
 const inter = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-inter" });
@@ -13,6 +16,8 @@ const fraunces = Fraunces({
 });
 
 export const metadata: Metadata = {
+  // Paylaşım görselleri ve kanonik adresler yayındaki alan adına göre tam adres olsun
+  metadataBase: new URL(SITE_URL),
   title: "İstanbul Ticaret Üniversitesi İstatistik Topluluğu",
   description: "İstatistik ve Veri Bilimi alanında etkinlikler, eğitimler ve projeler düzenleyen öğrenci topluluğu.",
   icons: {
@@ -43,6 +48,7 @@ export default function RootLayout({
           {/* Tema betiğinden sonra gelmeli: perde ilk karede doğru temada çizilsin */}
           <SiteIntro />
           {children}
+          {GA_ID && <CookieConsent gaId={GA_ID} />}
         </ThemeProvider>
       </body>
     </html>

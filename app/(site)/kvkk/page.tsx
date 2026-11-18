@@ -42,7 +42,9 @@ const sections: LegalSection[] = [
         <ul>
           <li>
             <strong>Herkes (giriş yapmadan):</strong> siteyi ziyaret ettiğinde barındırma hizmeti sağlayıcısının sunucuları teknik kayıt tutar (IP adresi,
-            tarayıcı ve cihaz bilgisi, ziyaret edilen sayfa, tarih ve saat). Sitede analitik, reklam ya da takip aracı kullanılmaz.
+            tarayıcı ve cihaz bilgisi, ziyaret edilen sayfa, tarih ve saat). Çerez uyarısında izin verirsen, Google Analytics aracılığıyla ziyaret
+            istatistikleri de işlenir: çerez kimliği, ziyaret edilen sayfalar, yönlendiren site, cihaz ve tarayıcı türü, yaklaşık konum (ülke, şehir).
+            Reklam ya da takip aracı kullanılmaz.
           </li>
           <li>
             <strong>Google ile giriş yapanlar:</strong> Google hesabından gelen ad soyad, e-posta adresi ve profil fotoğrafı; hesabın oluşturulma ve
@@ -93,6 +95,7 @@ const sections: LegalSection[] = [
         <li>mezun rehberinin oluşturulması ve onaylanan profillerin, senin seçtiğin alanlarla sitede yayımlanması,</li>
         <li>mentör listesinde onaylı mentör profillerinin yayımlanması,</li>
         <li>yönetim panelinin işletilmesi ve sitedeki içeriklerin (blog, projeler) yazarlarıyla birlikte yayımlanması,</li>
+        <li>izin vermen hâlinde, sitenin nasıl kullanıldığının ölçülmesi ve içeriklerin buna göre geliştirilmesi (ziyaret istatistikleri),</li>
         <li>bilgi güvenliğinin sağlanması, yetkisiz erişimin ve kötüye kullanımın önlenmesi,</li>
         <li>talep, soru ve başvurularının yanıtlanması ile yetkili kurumların hukuka uygun taleplerinin karşılanması.</li>
       </ul>
@@ -117,8 +120,10 @@ const sections: LegalSection[] = [
             <strong>Hukuki yükümlülük (md. 5/2-ç):</strong> yetkili kurum ve kuruluşların mevzuattan doğan talepleri.
           </li>
           <li>
-            <strong>Açık rıza (md. 5/1):</strong> mentör ve mezun profillerinin sitede herkese açık yayımlanması ile kişisel verilerin aşağıda
-            açıklanan şekilde yurt dışına aktarılması. Açık rızanı, ilgili formlardaki onay kutusuyla verirsin ve dilediğin zaman geri alabilirsin.
+            <strong>Açık rıza (md. 5/1):</strong> mentör ve mezun profillerinin sitede herkese açık yayımlanması, analitik çerezlerin kullanılması
+            ile kişisel verilerin aşağıda açıklanan şekilde yurt dışına aktarılması. Açık rızanı ilgili formlardaki onay kutusuyla ya da çerez
+            uyarısındaki &quot;Kabul et&quot; düğmesiyle verirsin ve dilediğin zaman geri alabilirsin (çerezler için sayfanın en altındaki
+            &quot;Çerez tercihleri&quot; bağlantısı).
           </li>
         </ul>
       </>
@@ -160,8 +165,8 @@ const sections: LegalSection[] = [
             <strong>Cloudflare, Inc. (ABD)</strong> — sözlük öneri formunda robot doğrulaması (Turnstile).
           </li>
           <li>
-            <strong>Google LLC (ABD)</strong> — Google ile giriş (kimlik doğrulama). Site içindeki YouTube videoları oynatıldığında YouTube da kendi
-            politikasına göre veri işleyebilir.
+            <strong>Google LLC (ABD)</strong> — Google ile giriş (kimlik doğrulama) ve, izin vermen hâlinde, Google Analytics ile ziyaret
+            istatistikleri. Site içindeki YouTube videoları oynatıldığında YouTube da kendi politikasına göre veri işleyebilir.
           </li>
         </ul>
         <p>Yurt dışına aktarım, KVKK&apos;nın 9. maddesinde öngörülen güvencelere ya da açık rızana dayanılarak yapılır.</p>
@@ -174,7 +179,8 @@ const sections: LegalSection[] = [
     content: (
       <p>
         Kişisel verilerin elektronik ortamda; Google ile giriş yaptığında Google hesabından, sitedeki başvuru ve profil formlarını doldurduğunda doğrudan
-        senden ve siteyi kullandığın sırada oturum çerezleri ile sunucu kayıtları gibi otomatik yollarla toplanır.
+        senden ve siteyi kullandığın sırada oturum çerezleri, sunucu kayıtları ve (izin vermen hâlinde) analitik çerezler gibi otomatik yollarla
+        toplanır.
       </p>
     ),
   },
@@ -190,7 +196,8 @@ const sections: LegalSection[] = [
         </p>
         <p>
           Mezun kaydını dilediğin an profil sayfandan silebilir, mentörlük başvurunu eşleşme kabul edilmeden önce geri çekebilirsin. Teknik sunucu
-          kayıtları, barındırma hizmeti sağlayıcısının belirlediği süre boyunca tutulur.
+          kayıtları, barındırma hizmeti sağlayıcısının belirlediği süre boyunca tutulur. Google Analytics&apos;te ziyaretlere ait ayrıntılı veriler 2
+          ay sonra otomatik olarak silinir; raporlarda yalnızca toplu sayılar kalır.
         </p>
       </>
     ),
