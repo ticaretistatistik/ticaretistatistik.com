@@ -19,10 +19,11 @@
 11. [Mezun Ağı ve Yasal Metinler](#mezun-ağı-ve-yasal-metinler)
 12. [İstatistik Sözlüğü](#i̇statistik-sözlüğü)
 13. [Duyuru Bileti](#duyuru-bileti)
-14. [Katılım Belgeleri](#katılım-belgeleri)
-15. [Tasarım Sistemi](#tasarım-sistemi)
-16. [Katkıda Bulunma Rehberi](#katkıda-bulunma-rehberi)
-17. [Lisans](#lisans)
+14. [Etkinlik Görselleri](#etkinlik-görselleri)
+15. [Katılım Belgeleri](#katılım-belgeleri)
+16. [Tasarım Sistemi](#tasarım-sistemi)
+17. [Katkıda Bulunma Rehberi](#katkıda-bulunma-rehberi)
+18. [Lisans](#lisans)
 
 ## Proje Hakkında
 
@@ -197,6 +198,17 @@ Sitenin sağ altında beliren retro "davetiye" bileti; bir etkinliğe, kayıt fo
 - **Görünme aralığı:** başlangıç/bitiş tarihleri veritabanında uygulanır; aynı anda birden fazla bilet uygunsa en son başlayan gösterilir.
 - Ziyaretçi bileti kapatırsa tarayıcısı bunu hatırlar; bilet güncellenince yeniden görünür. Bilet giriş ve başvuru formlarında ve kendi bağlantısının gittiği sayfada gösterilmez.
 - Site bileti `/api/bilet` üzerinden alır (en fazla 60 sn önbellek; panelden kaydedince hemen yenilenir).
+
+## Etkinlik Görselleri
+
+Etkinlik bilgileri (ad, tarih, saat, yer, açıklama) **Google Takvim'den** gelir ve orada düzenlenir. Panelde `/yonetim/etkinlikler` (yönetici, editör) takvimdeki her etkinliğe görsel eklenir:
+
+- **Afiş:** etkinlik kartında (`/etkinlikler`) ve etkinlik sayfasının başında görünür; paylaşım önizlemesi (og:image) olarak da kullanılır. Kırpılmaz; boşluklar afişin bulanık hâliyle dolar.
+- **Fotoğraflar:** etkinlik sayfasında galeri ve tam ekran gezinme (ok tuşları, kaydırma). Etkinlik başına en fazla 150 fotoğraf; sırası değiştirilebilir. Fotoğraflı geçmiş etkinlikler `/arsiv` sayfasında kendiliğinden listelenir.
+- Görseller yüklenmeden önce **tarayıcıda küçültülür** (afiş 1600 px, fotoğraf 2000 px, WebP) ve kartlar için ayrıca küçük bir kopya (`-k` ekli) üretilir; yeniden kodlama konum (GPS) dahil EXIF bilgisini siler. Dosyalar `media` deposunda `etkinlikler/<takvim-kimliği>/` altındadır.
+- Kayıtlar `event_media` (afiş + takvimdeki ad/tarihin kopyası) ve `event_photos` tablolarındadır; takvim kimliğine (UID) bağlıdır. Etkinlik takvimden silinirse görselleri arşivde kalır, panelde "Takvimden kaldırılmış" altında görünür.
+- Silinen bir görsel depodan hemen kalkar; Supabase CDN'i (ücretsiz plan) önbelleği silmede temizlemediği için doğrudan bağlantısı **en geç 1 saat** daha açılabilir.
+- Takvim açıklamaları sayfaya HTML olarak basılmaz; düz metne çevrilir, bağlantılar tıklanabilir kalır (takvimi düzenleyebilen birinin siteye betik eklemesini önler).
 
 ## Katılım Belgeleri
 

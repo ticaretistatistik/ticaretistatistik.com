@@ -45,6 +45,52 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"event_media": {
+                  Row: {
+                    "created_at": string,"event_uid": string,"poster_height": number | null,"poster_path": string | null,"poster_width": number | null,"starts_at": string,"title": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"event_uid": string,"poster_height"?: number | null,"poster_path"?: string | null,"poster_width"?: number | null,"starts_at": string,"title": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"event_uid"?: string,"poster_height"?: number | null,"poster_path"?: string | null,"poster_width"?: number | null,"starts_at"?: string,"title"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "event_media_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"event_photos": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"event_uid": string,"height": number,"id": string,"path": string,"position": number,"width": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"event_uid": string,"height": number,"id"?: string,"path": string,"position"?: number,"width": number
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"event_uid"?: string,"height"?: number,"id"?: string,"path"?: string,"position"?: number,"width"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "event_photos_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "event_photos_event_uid_fkey"
+      columns: ["event_uid"]
+isOneToOne: false
+      referencedRelation: "event_media"
+      referencedColumns: ["event_uid"]
+    }
+                  ]
                 },"glossary_suggestions": {
                   Row: {
                     "contributor_email": string | null,"contributor_name": string | null,"created_at": string,"definition": string,"en": string | null,"example": string,"id": string,"kind": string,"note": string,"related": (string)[],"review_note": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"show_name": boolean,"status": Database["public"]['Enums']["suggestion_status"],"term": string,"term_id": string | null

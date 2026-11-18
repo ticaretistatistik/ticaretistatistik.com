@@ -5,7 +5,17 @@ import Link from "next/link";
 import { ArrowRight, Calendar, ImageIcon, LayoutGrid, PlayCircle } from "lucide-react";
 import { VideoGallery } from "@/components/video-gallery";
 
-type ArchiveItem = any; // Will use any for simplicity, or we can infer it.
+export interface ArchiveItem {
+  key: string;
+  href: string;
+  title: string;
+  /** ISO tarih */
+  date: string;
+  description: string;
+  /** Kapak görselinin adresi */
+  cover: string | null;
+  photoCount: number;
+}
 
 export function ArchiveTabs({ archives }: { archives: ArchiveItem[] }) {
   const [activeTab, setActiveTab] = useState<'events' | 'videos'>('events');
@@ -47,15 +57,17 @@ export function ArchiveTabs({ archives }: { archives: ArchiveItem[] }) {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {archives.map((item) => (
               <Link 
-                href={item.permalink} 
-                key={item.slug} 
+                href={item.href} 
+                key={item.key} 
                 className="flex flex-col bg-white dark:bg-zinc-900 rounded-3xl overflow-hidden border border-zinc-200 dark:border-zinc-800 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group"
               >
                 <div className="w-full aspect-[4/3] relative bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
                   {item.cover ? (
                     <img 
-                      src={typeof item.cover === 'string' ? item.cover : item.cover.src} 
-                      alt={item.title} 
+                      src={item.cover} 
+                      alt="" 
+                      loading="lazy"
+                      decoding="async"
                       className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" 
                     />
                   ) : (
@@ -64,10 +76,10 @@ export function ArchiveTabs({ archives }: { archives: ArchiveItem[] }) {
                     </div>
                   )}
                   
-                  {item.gallery && item.gallery.length > 0 && (
+                  {item.photoCount > 0 && (
                     <div className="absolute top-4 right-4 flex gap-1 items-center bg-black/50 backdrop-blur-md text-white text-xs font-semibold px-2.5 py-1 rounded-full shadow-sm">
                       <ImageIcon className="w-3 h-3" />
-                      +{item.gallery.length} Görsel
+                      {item.photoCount} fotoğraf
                     </div>
                   )}
                 </div>

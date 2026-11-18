@@ -1,21 +1,51 @@
 import { archive } from "#site/content";
-import Link from "next/link";
 import { Metadata } from "next";
-import { ArrowRight, Calendar, ImageIcon, LayoutGrid } from "lucide-react";
-import { VideoGallery } from "@/components/video-gallery";
+import { LayoutGrid } from "lucide-react";
+import { getEvents } from "@/lib/calendar";
+import { eventHref, mediaUrl, thumbPath } from "@/lib/event-media";
+import { getEventMediaIndex } from "@/lib/event-media-data";
+import { calendarText } from "@/lib/event-text";
 
-import { ArchiveTabs } from "./archive-tabs";
+import { ArchiveTabs, type ArchiveItem } from "./archive-tabs";
+
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Arşiv",
   description: "Geçmiş etkinliklerimiz, eğitimlerimiz ve panellerimizden kareler.",
 };
 
-export default function ArchiveIndexPage() {
-  // Sort by date (newest first)
-  const sortedArchives = [...archive].sort((a, b) => {
-    return new Date(b.date).getTime() - new Date(a.date).getTime();
-  });
+export default async function ArchiveIndexPage() {
+  // Panelden fotoğraf yüklenmiş geçmiş etkinlikler + depodaki Markdown arşiv kayıtları
+  const [events, media] = await Promise.all([getEvents(), getEventMediaIndex()]);
+  const calendar = new Map(events.map((event) => [event.id, event]));
+  const now = Date.now();
+  const fromPanel: ArchiveItem[] = Array.from(media.values())
+    .filter((item) => item.photoCount > 0 && calendar.get(item.uid)?.status !== "upcoming" && new Date(item.startsAt).getTime() <= now)
+    .map((item) => {
+      const event = calendar.get(item.uid);
+      // Arşiv kartı fotoğrafla açılır (afişler kırpılınca yazıları kesilir)
+      const photo = item.firstPhoto ?? item.poster;
+      return {
+        key: `etkinlik-${item.uid}`,
+        href: eventHref(item.uid),
+        title: event?.title ?? item.title,
+        date: item.startsAt,
+        description: event ? calendarText(event.description).replace(/\s+/g, " ") : "",
+        cover: photo ? mediaUrl(thumbPath(photo.path)) : null,
+        photoCount: item.photoCount,
+      };
+    });
+  const fromFiles: ArchiveItem[] = archive.map((item) => ({
+    key: item.slug,
+    href: item.permalink,
+    title: item.title,
+    date: item.date,
+    description: item.description,
+    cover: item.cover ? item.cover.src : null,
+    photoCount: item.gallery?.length ?? 0,
+  }));
+  const sortedArchives = [...fromPanel, ...fromFiles].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
   return (
     <div className="bg-zinc-50 dark:bg-background min-h-screen">

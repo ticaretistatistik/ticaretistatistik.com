@@ -9,13 +9,20 @@ import { isSupabaseConfigured, publicSupabaseEnv } from "./env";
  *
  * Next.js sunucuda fetch yanıtlarını önbelleğe alır; panel işlemleri ilgili sayfaları
  * revalidatePath ile yeniler. Anlık doğruluk gereken yerlerde (form doğrulaması gibi)
- * `{ fresh: true }` ile önbelleği atlayın.
+ * `{ fresh: true }` ile önbelleği atlayın; birden çok sayfada kullanılan veride `{ tags }` verip
+ * revalidateTag ile yenileyin.
  */
-export function createPublicClient(options: { fresh?: boolean } = {}) {
+export function createPublicClient(options: { fresh?: boolean; tags?: string[] } = {}) {
   const { url, publishableKey } = publicSupabaseEnv();
+  const { fresh, tags } = options;
   return createClient<Database>(url, publishableKey, {
     auth: { persistSession: false, autoRefreshToken: false },
-    global: options.fresh ? { fetch: (input, init) => fetch(input, { ...init, cache: "no-store" }) } : undefined,
+    global: fresh
+      ? { fetch: (input, init) => fetch(input, { ...init, cache: "no-store" }) }
+      : tags
+        ? // Etiketli önbellek: panel işlemleri revalidateTag ile tüm sayfalarda birden yeniler
+          { fetch: (input, init) => fetch(input, { ...init, next: { tags } }) }
+        : undefined,
   });
 }
 

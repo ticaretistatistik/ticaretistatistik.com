@@ -8,6 +8,7 @@ import {
   ArrowUpRight,
   Award,
   BookOpenText,
+  CalendarDays,
   Contact,
   FileText,
   FolderKanban,
@@ -38,6 +39,7 @@ const GROUPS: { label: string; items: NavItem[] }[] = [
     items: [
       { href: "/yonetim/yazilar", label: "Yazılar", icon: FileText },
       { href: "/yonetim/projeler", label: "Projeler", icon: FolderKanban },
+      { href: "/yonetim/etkinlikler", label: "Etkinlikler", icon: CalendarDays, roles: STAFF },
       { href: "/yonetim/sozluk", label: "Sözlük", icon: BookOpenText, roles: STAFF },
       { href: "/yonetim/bilet", label: "Duyuru bileti", icon: Ticket, roles: STAFF },
     ],
