@@ -24,6 +24,8 @@ function toCard(member: MemberRow, expired: boolean): MemberCardData {
     fullName: member.full_name,
     department: member.department,
     classYear: member.class_year,
+    unit: member.unit,
+    positionTitle: member.position_title,
     photoUrl: member.photo_url,
     memberNo: member.member_no ?? 0,
     validUntil: member.valid_until ?? "",

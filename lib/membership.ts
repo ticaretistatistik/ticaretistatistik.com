@@ -9,9 +9,32 @@ export type MemberRow = Database["public"]["Tables"]["members"]["Row"];
 
 export const CLASS_YEARS = ["Hazırlık", "1. sınıf", "2. sınıf", "3. sınıf", "4. sınıf", "Yüksek lisans", "Doktora"] as const;
 
+/** Topluluk birimleri; adlar /ekibimiz sayfasıyla (lib/team.ts) aynıdır. */
+export const MEMBER_UNITS = ["Başkanlık", "Veri ve Gelişim Birimi", "Tasarım ve Sosyal Medya Birimi", "Sponsorluk ve Organizasyon Birimi"] as const;
+
+export const DEFAULT_POSITION = "Üye";
+
+/** Seçilen birimde verilebilecek görevler. */
+export function positionsFor(unit: string | null): readonly string[] {
+  if (!unit) return [DEFAULT_POSITION];
+  if (unit === "Başkanlık") return ["Başkan", "Başkan Yardımcısı"];
+  return ["Birim Başkanı", "Birim Başkan Yardımcısı", "Birim Üyesi"];
+}
+
+export function isValidDuty(unit: string | null, position: string) {
+  if (unit && !(MEMBER_UNITS as readonly string[]).includes(unit)) return false;
+  return positionsFor(unit).includes(position);
+}
+
+/** Kartta ve doğrulama sayfasında görünen görev satırları. */
+export function dutyLines(position: string, unit: string | null): { title: string; subtitle: string | null } {
+  if (!unit) return { title: "Topluluk Üyesi", subtitle: null };
+  return { title: position, subtitle: unit === "Başkanlık" ? "Yönetim Kurulu" : unit };
+}
+
 /** Üyelik formundaki zorunlu onay (KVKK). */
 export const MEMBER_CONSENT_TEXT =
-  "Üyelik başvurum için verdiğim bilgilerin ve Google profil fotoğrafımın İstatistik Topluluğu yönetimi tarafından üyelik işlemleri için işlenmesini; kartımdaki QR kod okutulduğunda adımın, fotoğrafımın, üye numaramın ve üyelik durumumun görüntülenmesini kabul ediyorum. Kaydımı dilediğim zaman üyelik sayfamdan silebilirim. Bu bilgilerin, sitenin altyapı hizmet sağlayıcıları aracılığıyla yurt dışındaki sunucularda işlenmesine açık rıza veriyorum.";
+  "Üyelik başvurum için verdiğim bilgilerin ve Google profil fotoğrafımın İstatistik Topluluğu yönetimi tarafından üyelik işlemleri için işlenmesini; kartımdaki QR kod okutulduğunda adımın, fotoğrafımın, üye numaramın, topluluktaki görev ve birimimin ve üyelik durumumun görüntülenmesini kabul ediyorum. Kaydımı dilediğim zaman üyelik sayfamdan silebilirim. Bu bilgilerin, sitenin altyapı hizmet sağlayıcıları aracılığıyla yurt dışındaki sunucularda işlenmesine açık rıza veriyorum.";
 
 /** Kartın görünen durumu: onaylı kartın süresi tarihten hesaplanır. */
 export type MemberState = "pending" | "active" | "expired" | "rejected" | "inactive";
@@ -36,6 +59,8 @@ export interface MemberCardData {
   fullName: string;
   department: string;
   classYear: string;
+  unit: string | null;
+  positionTitle: string;
   photoUrl: string | null;
   memberNo: number;
   validUntil: string;

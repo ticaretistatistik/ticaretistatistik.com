@@ -220,11 +220,12 @@ Topluluk üyeleri için QR kodlu dijital kart. Google ile giriş yapmak üyelik 
 | Adres | Kim | Ne yapar |
 | --- | --- | --- |
 | `/uyelik` | Giriş yapan herkes | Başvuru, başvuru durumu, kart, QR'ı büyütme, kartı PNG indirme, yenileme ve kaydı silme |
-| `/uye/<kod>` | Herkes | QR doğrulaması: ad, fotoğraf, üye no ve geçerlilik (e-posta, bölüm ve sınıf gösterilmez) |
-| `/yonetim/uyeler` | Yönetici, editör | Başvuruları onaylama, reddetme, dönem yenileme, pasife alma; silme yalnızca yönetici |
+| `/uye/<kod>` | Herkes | QR doğrulaması: ad, fotoğraf, üye no, görev, birim ve geçerlilik (e-posta, bölüm ve sınıf gösterilmez) |
+| `/yonetim/uyeler` | Yönetici, editör | Başvuruları onaylama, reddetme, dönem yenileme, pasife alma; görev atama ve silme yalnızca yönetici |
 
 - **Onay:** ilk onayda üye numarası verilir ve kart akademik yıl sonuna (31 Ağustos) kadar geçerli olur. Ağustostan itibaren verilen onaylar bir sonraki yılın 31 Ağustos'una kadar geçerlidir.
 - **Yenileme:** süresi dolan üye bilgilerini kontrol edip yeniden başvurur; üye numarası ve QR kodu değişmez.
+- **Görev ve birim:** yönetici `/yonetim/uyeler` sayfasından atar ve kartta görünür. Birimler `lib/membership.ts` içindeki `MEMBER_UNITS` listesindedir; birimi olmayan kişi "Topluluk Üyesi" olarak görünür.
 - **Hesap:** üyelik Google hesabına bağlıdır; aynı Gmail ile her cihazdan görünür. `/uyelik` giriş yapılan hesabı gösterir ve hesap değiştirmeyi sağlar. Panel, aynı adla birden fazla kayıt varsa uyarır.
 - **Güvenlik:** kurallar veritabanındadır (`supabase/migrations/20261118012000_uyelik_karti.sql`). Üye kendi başvurusunu onaylayamaz, geçerli kartındaki adı değiştiremez. QR kodu tahmin edilemez rastgele bir kod taşır.
 

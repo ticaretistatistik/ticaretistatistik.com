@@ -1,7 +1,7 @@
 // Üyelik kartının indirilebilir PNG'si (1712×1080). Tarayıcıda canvas ile çizilir;
 // ölçüler components/membership/member-card.tsx ile aynıdır (U = kart genişliğinin %1'i).
 import { BRAND_NODES } from "@/components/brand/brand-mark";
-import { cardPhotoUrl, memberNoLabel, termLabel, validUntilLabel, type MemberCardData } from "@/lib/membership";
+import { cardPhotoUrl, dutyLines, memberNoLabel, termLabel, validUntilLabel, type MemberCardData } from "@/lib/membership";
 import { drawCover, fontFamilies, loadFonts, loadImage, qrImage, roundRect, setFont, wrap } from "@/lib/share-image";
 import { initials } from "@/lib/utils";
 
@@ -134,6 +134,19 @@ export async function renderMemberCard(canvas: HTMLCanvasElement, card: MemberCa
   ctx.fillText(ellipsize(ctx, card.department, textWidth), textX, 23 * U + nameLines.length * 6 * U);
   ctx.globalAlpha = 1;
 
+  // Görev ve birim
+  const duty = dutyLines(card.positionTitle, card.unit);
+  setFont(ctx, 600, 3.4 * U, families.sans);
+  ctx.fillStyle = TINT;
+  ctx.fillText(ellipsize(ctx, duty.title, 59 * U), 5 * U, 42.3 * U);
+  if (duty.subtitle) {
+    setFont(ctx, 400, 2.7 * U, families.sans);
+    ctx.fillStyle = CREAM;
+    ctx.globalAlpha = 0.85;
+    ctx.fillText(ellipsize(ctx, duty.subtitle, 59 * U), 5 * U, 46 * U);
+    ctx.globalAlpha = 1;
+  }
+
   // Alt bilgiler
   const columns = [
     { x: 5 * U, label: "DÖNEM", value: termLabel(card.validUntil) },
@@ -142,10 +155,10 @@ export async function renderMemberCard(canvas: HTMLCanvasElement, card: MemberCa
   for (const { x, label, value } of columns) {
     setFont(ctx, 600, 2.3 * U, MONO, `${0.35 * U}px`);
     ctx.fillStyle = TINT;
-    ctx.fillText(label, x, 50 * U);
+    ctx.fillText(label, x, 52.6 * U);
     setFont(ctx, 600, 3.3 * U, families.sans);
     ctx.fillStyle = CREAM;
-    ctx.fillText(value, x, 54.8 * U);
+    ctx.fillText(value, x, 57.4 * U);
   }
 
   // Koçan

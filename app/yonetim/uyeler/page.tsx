@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AlertCircle, AlertTriangle, CheckCircle2, Mail, Trash2 } from "lucide-react";
+import { MemberDutyForm } from "@/components/admin/member-duty-form";
 import { UserAvatar } from "@/components/admin/user-avatar";
 import { ConfirmButton } from "@/components/mentorship/confirm-button";
 import { Pill, shortDate } from "@/components/mentorship/parts";
 import { requireRole } from "@/lib/auth";
-import { MEMBER_STATE, memberNoLabel, memberState, validUntilLabel, type MemberRow, type MemberState } from "@/lib/membership";
+import { MEMBER_STATE, dutyLines, memberNoLabel, memberState, validUntilLabel, type MemberRow, type MemberState } from "@/lib/membership";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
-import { deleteMemberAction, reviewMemberAction } from "./actions";
+import { deleteMemberAction, reviewMemberAction, saveMemberDutyAction } from "./actions";
 
 export const metadata: Metadata = { title: "Üyeler" };
 
@@ -24,6 +25,7 @@ const OK: Record<string, string> = {
   approved: "Üyelik onaylandı; kart üyenin hesabında açıldı.",
   rejected: "Başvuru onaylanmadı.",
   inactive: "Üye pasife alındı; kartı artık geçersiz.",
+  gorev: "Görev ve birim güncellendi; kartta görünüyor.",
   silindi: "Üyelik kaydı silindi.",
 };
 
@@ -54,6 +56,7 @@ export default async function MembersAdminPage({ searchParams }: { searchParams:
     const email = emails.get(member.profile_id);
     const sameName = members.filter((other) => other.profile_id !== member.profile_id && nameKey(other.full_name) === nameKey(member.full_name));
     const fields = (status: string) => ({ profile_id: member.profile_id, status, durum: filter.key });
+    const duty = dutyLines(member.position_title, member.unit);
     return (
       <article className="rounded-2xl border border-border bg-card p-5 md:p-6">
         <div className="flex flex-wrap items-start gap-4">
@@ -63,6 +66,7 @@ export default async function MembersAdminPage({ searchParams }: { searchParams:
             <p className="text-sm text-muted-foreground">
               {member.department} · {member.class_year}
             </p>
+            <p className="mt-0.5 text-sm font-medium text-brand-accent">{[duty.title, duty.subtitle].filter(Boolean).join(" · ")}</p>
             <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
               {member.member_no !== null && <span className="font-mono">No. {memberNoLabel(member.member_no)}</span>}
               {member.valid_until && <span>Geçerlilik {validUntilLabel(member.valid_until)}</span>}
@@ -83,6 +87,10 @@ export default async function MembersAdminPage({ searchParams }: { searchParams:
             <AlertTriangle className="mt-px h-3.5 w-3.5 shrink-0" />
             <span>Aynı adla başka kayıt var: {sameName.map((other) => `${emails.get(other.profile_id) || "e-posta yok"} (${MEMBER_STATE[memberState(other)].label})`).join(", ")}. Aynı kişi başka bir Gmail hesabıyla başvurmuş olabilir.</span>
           </p>
+        )}
+
+        {session?.role === "admin" && state !== "rejected" && (
+          <MemberDutyForm action={saveMemberDutyAction} profileId={member.profile_id} filter={filter.key} unit={member.unit} position={member.position_title} />
         )}
 
         <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-border pt-4">

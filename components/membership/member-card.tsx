@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { AlertCircle, Download, Loader2, Maximize2, X } from "lucide-react";
 import { BrandMark } from "@/components/brand/brand-mark";
-import { cardPhotoUrl, memberNoLabel, termLabel, validUntilLabel, type MemberCardData } from "@/lib/membership";
+import { cardPhotoUrl, dutyLines, memberNoLabel, termLabel, validUntilLabel, type MemberCardData } from "@/lib/membership";
 import { cn, initials } from "@/lib/utils";
 
 const NAVY = "#1F274B";
@@ -79,6 +79,7 @@ export function MemberCard({ card }: { card: MemberCardData }) {
   }
 
   const memberNo = memberNoLabel(card.memberNo);
+  const duty = dutyLines(card.positionTitle, card.unit);
   const actionClass =
     "inline-flex h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold transition-colors disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-2 focus-visible:ring-offset-card";
 
@@ -119,8 +120,16 @@ export function MemberCard({ card }: { card: MemberCardData }) {
                 <p className="mt-[1cqw] truncate text-[2.8cqw] opacity-80">{card.department}</p>
               </div>
 
+              {/* Görev ve birim */}
+              <div className="absolute left-[5cqw] top-[39.2cqw] w-[59cqw]">
+                <p className="truncate text-[3.4cqw] font-semibold leading-[1.2]" style={{ color: TINT }}>
+                  {duty.title}
+                </p>
+                {duty.subtitle && <p className="truncate text-[2.7cqw] leading-[1.3] opacity-[0.85]">{duty.subtitle}</p>}
+              </div>
+
               {/* Alt bilgiler */}
-              <dl className="absolute left-[5cqw] top-[47.5cqw] flex">
+              <dl className="absolute left-[5cqw] top-[50.2cqw] flex">
                 <div className="w-[22cqw]">
                   <dt className={label} style={{ color: TINT }}>
                     Dönem

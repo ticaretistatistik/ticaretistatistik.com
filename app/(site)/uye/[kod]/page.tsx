@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { AlertTriangle, BadgeCheck, ShieldX } from "lucide-react";
 import { UserAvatar } from "@/components/admin/user-avatar";
-import { CARD_CODE_PATTERN, cardPhotoUrl, memberNoLabel, validUntilLabel } from "@/lib/membership";
+import { CARD_CODE_PATTERN, cardPhotoUrl, dutyLines, memberNoLabel, validUntilLabel } from "@/lib/membership";
 import { createPublicClient, isSupabaseConfigured } from "@/lib/supabase/public";
 import { cn } from "@/lib/utils";
 
@@ -27,6 +27,7 @@ export default async function VerifyMemberPage({ params }: { params: { kod: stri
   const member = await verify(params.kod);
   const result = RESULT[member ? (member.is_valid ? "valid" : "expired") : "invalid"];
   const Icon = result.icon;
+  const duty = member ? dutyLines(member.position_title, member.unit) : null;
 
   return (
     <section className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 py-14 sm:px-6">
@@ -44,6 +45,7 @@ export default async function VerifyMemberPage({ params }: { params: { kod: stri
             <UserAvatar name={member.full_name} src={member.photo_url ? cardPhotoUrl(member.photo_url) : null} size="lg" className="!h-20 !w-20 text-xl" />
             <div className="min-w-0">
               <p className="font-serif text-2xl leading-tight text-foreground">{member.full_name}</p>
+              {duty && <p className="mt-1 text-sm font-semibold text-brand-accent">{[duty.title, duty.subtitle].filter(Boolean).join(" · ")}</p>}
               <p className="mt-1 font-mono text-xs text-muted-foreground">ÜYE NO {memberNoLabel(member.member_no)}</p>
               <p className="mt-0.5 text-sm text-muted-foreground">Geçerlilik: {validUntilLabel(member.valid_until)}</p>
             </div>

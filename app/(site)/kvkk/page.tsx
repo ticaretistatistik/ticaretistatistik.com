@@ -63,8 +63,8 @@ const sections: LegalSection[] = [
             görüneceğine dair tercihlerin.
           </li>
           <li>
-            <strong>Topluluğa üye olanlar:</strong> ad soyad, bölüm/program, sınıf, Google profil fotoğrafı, üye numarası, kartın geçerlilik tarihi ve
-            başvurunun değerlendirme sonucu.
+            <strong>Topluluğa üye olanlar:</strong> ad soyad, bölüm/program, sınıf, Google profil fotoğrafı, üye numarası, topluluktaki görev ve birim,
+            kartın geçerlilik tarihi ve başvurunun değerlendirme sonucu.
           </li>
           <li>
             <strong>Sözlüğe terim önerenler (giriş gerekmez):</strong> önerinin içeriği; isteğe bağlı olarak adın (yalnızca “adım görünsün” seçeneğini
@@ -152,7 +152,7 @@ const sections: LegalSection[] = [
             kabul ettikten sonra iki tarafa gösterilir,
           </li>
           <li>sitenin herkese açık bölümleri: yalnızca yayımlanmasına onay verdiğin mentör ve mezun profili bilgileri (e-posta adresin hiçbir zaman yayımlanmaz),</li>
-          <li>üyelik kartındaki QR kodu okutan kişi: yalnızca ad soyadın, fotoğrafın, üye numaran ve kartının geçerlilik durumu,</li>
+          <li>üyelik kartındaki QR kodu okutan kişi: yalnızca ad soyadın, fotoğrafın, üye numaran, topluluktaki görev ve birimin ve kartının geçerlilik durumu,</li>
           <li>hukuken yetkili kamu kurum ve kuruluşları, talep etmeleri hâlinde.</li>
         </ul>
         <p>

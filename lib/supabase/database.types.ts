@@ -139,14 +139,14 @@ isOneToOne: false
                   ]
                 },"members": {
                   Row: {
-                    "card_code": string,"class_year": string,"consent_at": string,"created_at": string,"department": string,"full_name": string,"member_no": number | null,"photo_url": string | null,"profile_id": string,"review_note": string | null,"reviewed_at": string | null,"status": Database["public"]['Enums']["member_status"],"updated_at": string,"valid_until": string | null
+                    "card_code": string,"class_year": string,"consent_at": string,"created_at": string,"department": string,"full_name": string,"member_no": number | null,"photo_url": string | null,"position_title": string,"profile_id": string,"review_note": string | null,"reviewed_at": string | null,"status": Database["public"]['Enums']["member_status"],"unit": string | null,"updated_at": string,"valid_until": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "card_code"?: string,"class_year": string,"consent_at"?: string,"created_at"?: string,"department": string,"full_name": string,"member_no"?: number | null,"photo_url"?: string | null,"profile_id": string,"review_note"?: string | null,"reviewed_at"?: string | null,"status"?: Database["public"]['Enums']["member_status"],"updated_at"?: string,"valid_until"?: string | null
+                    "card_code"?: string,"class_year": string,"consent_at"?: string,"created_at"?: string,"department": string,"full_name": string,"member_no"?: number | null,"photo_url"?: string | null,"position_title"?: string,"profile_id": string,"review_note"?: string | null,"reviewed_at"?: string | null,"status"?: Database["public"]['Enums']["member_status"],"unit"?: string | null,"updated_at"?: string,"valid_until"?: string | null
                   }
                   Update: {
-                    "card_code"?: string,"class_year"?: string,"consent_at"?: string,"created_at"?: string,"department"?: string,"full_name"?: string,"member_no"?: number | null,"photo_url"?: string | null,"profile_id"?: string,"review_note"?: string | null,"reviewed_at"?: string | null,"status"?: Database["public"]['Enums']["member_status"],"updated_at"?: string,"valid_until"?: string | null
+                    "card_code"?: string,"class_year"?: string,"consent_at"?: string,"created_at"?: string,"department"?: string,"full_name"?: string,"member_no"?: number | null,"photo_url"?: string | null,"position_title"?: string,"profile_id"?: string,"review_note"?: string | null,"reviewed_at"?: string | null,"status"?: Database["public"]['Enums']["member_status"],"unit"?: string | null,"updated_at"?: string,"valid_until"?: string | null
                   }
                   Relationships: [
                     {
@@ -413,7 +413,7 @@ isOneToOne: false
                            },
 "verify_member_card":
 { Args: { "code": string }; Returns: {
-              "full_name": string,"is_valid": boolean,"member_no": number,"photo_url": string,"valid_until": string
+              "full_name": string,"is_valid": boolean,"member_no": number,"photo_url": string,"position_title": string,"unit": string,"valid_until": string
             }[]
                            }
           }
