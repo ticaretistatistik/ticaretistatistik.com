@@ -5,7 +5,10 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, CalendarDays } from "lucide-react"
 import { Markdown } from "@/components/markdown/markdown";
 import { PROSE_CLASS } from "@/components/markdown/markdown-components";
 import { AuthorStack, GeneratedCover, ProjectTeam, StatusPill, SurveyFacts, SurveyResults, TypePill } from "@/components/projects/project-parts";
-import { dateFormatter, getProject, getProjects, isExternal } from "@/lib/projects";
+import { ProjectShare } from "@/components/projects/project-share";
+import { STATUS_META, TYPE_LABEL, dateFormatter, getProject, getProjects, isExternal, shortDateFormatter, type Project } from "@/lib/projects";
+import type { ShareProject } from "@/lib/share-image";
+import { absoluteUrl } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 export const revalidate = 3600;
@@ -25,6 +28,34 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: project.title,
     description: project.summary,
     openGraph: { title: project.title, description: project.summary, images: project.coverUrl ? [project.coverUrl] : undefined },
+  };
+}
+
+/** Instagram görseli için projenin özeti (görsel tarayıcıda çizilir). */
+function shareData(project: Project): ShareProject {
+  const survey = project.survey;
+  const facts: string[] = [];
+  if (project.type === "anket") {
+    if (survey?.duration) facts.push(`≈ ${survey.duration} dk`);
+    if (survey?.questions) facts.push(`${survey.questions} soru`);
+    if (survey?.participants) facts.push(`${survey.participants} yanıt`);
+    // Paylaşılan görsel günlerce görülür: "son 3 gün" yerine kesin tarih
+    if (project.status === "acik" && project.endDate) facts.push(`Son gün ${shortDateFormatter.format(new Date(project.endDate))}`);
+  }
+  return {
+    slug: project.slug,
+    title: project.title,
+    summary: project.summary,
+    typeLabel: TYPE_LABEL[project.type],
+    statusLabel: STATUS_META[project.status].label,
+    tone: STATUS_META[project.status].tone,
+    isSurvey: project.type === "anket",
+    url: absoluteUrl(project.permalink),
+    displayUrl: `ticaretistatistik.com${project.permalink}`,
+    coverUrl: project.coverUrl,
+    facts,
+    members: project.members.map((member) => ({ name: member.name, imageUrl: member.imageUrl })),
+    tags: project.tags,
   };
 }
 
@@ -87,33 +118,32 @@ export default async function ProjectPage({ params }: Props) {
             </ul>
           )}
 
-          {project.links.length > 0 && (
-            <div className="mt-8 flex flex-wrap gap-3">
-              {project.links.map((link, index) => {
-                const external = isExternal(link.url);
-                const className = cn(
-                  "inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold transition-colors",
-                  index === 0
-                    ? "bg-brand-accent text-brand-accent-foreground hover:bg-brand-mid dark:hover:bg-brand-light"
-                    : "border border-border bg-card text-foreground hover:border-foreground/20 hover:bg-muted",
-                  focusRing,
-                );
-                const Icon = external ? ArrowUpRight : ArrowRight;
-                return external ? (
-                  <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer" className={className}>
-                    {link.label}
-                    <Icon className="h-4 w-4" />
-                    <span className="sr-only">(yeni sekmede açılır)</span>
-                  </a>
-                ) : (
-                  <Link key={link.url} href={link.url} className={className}>
-                    {link.label}
-                    <Icon className="h-4 w-4" />
-                  </Link>
-                );
-              })}
-            </div>
-          )}
+          <div className="mt-8 flex flex-wrap gap-3">
+            {project.links.map((link, index) => {
+              const external = isExternal(link.url);
+              const className = cn(
+                "inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold transition-colors",
+                index === 0
+                  ? "bg-brand-accent text-brand-accent-foreground hover:bg-brand-mid dark:hover:bg-brand-light"
+                  : "border border-border bg-card text-foreground hover:border-foreground/20 hover:bg-muted",
+                focusRing,
+              );
+              const Icon = external ? ArrowUpRight : ArrowRight;
+              return external ? (
+                <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer" className={className}>
+                  {link.label}
+                  <Icon className="h-4 w-4" />
+                  <span className="sr-only">(yeni sekmede açılır)</span>
+                </a>
+              ) : (
+                <Link key={link.url} href={link.url} className={className}>
+                  {link.label}
+                  <Icon className="h-4 w-4" />
+                </Link>
+              );
+            })}
+            <ProjectShare project={shareData(project)} />
+          </div>
         </div>
       </header>
 

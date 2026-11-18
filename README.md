@@ -241,6 +241,15 @@ Davranış (`lib/analytics.ts`, `components/analytics/`):
 - Reklam özellikleri ve Google sinyalleri kapalıdır. Yönetim paneli (`/yonetim`) ölçülmez ve orada çerez uyarısı gösterilmez.
 - Gizlilik Politikası ve KVKK metni buna göre güncellendi (taslak — hukuki gözden geçirme gerekir).
 
+### Instagram paylaşım görseli
+
+Her proje sayfasında **"Instagram görseli"** düğmesi, projeyi Instagram'da paylaşmak için hazır görsel üretir (`components/projects/project-share.tsx`, çizim `lib/share-image.ts`). Herkes kullanabilir; görsel tarayıcıda canvas ile çizilir, hiçbir şey sunucuya yüklenmez.
+
+- **Biçimler:** gönderi 1080×1350 (4:5) ve hikâye 1080×1920 (9:16; Instagram arayüzünün kapattığı üst ~250 ve alt ~330 piksel boş bırakılır). Lacivert ve açık tema.
+- **İçerik:** logo, tür ve durum etiketi, kapak görseli (varsa, kapatılabilir), başlık, özet, anketlerde süre/soru/son gün, ekip (fotoğraf ya da baş harfler), proje adresi ve sayfaya giden QR kod (kapatılabilir). Uzun başlık ve özetler sığana kadar küçültülüp kısaltılır.
+- **Çıktı:** PNG indirme; telefonda "Paylaş" ile doğrudan Instagram'a gönderme (Web Share); hashtag'li hazır açıklama metni; hikâyede bağlantı çıkartması için adres kopyalama.
+- Kapak ve ekip fotoğrafları canvas'a çizilebilmek için CORS izni gerektirir: Supabase deposu ve site içi görseller sorunsuzdur; github.com profil fotoğrafları izinli avatars.githubusercontent.com adresinden alınır. İzni olmayan bir görsel çizilmez (kapak atlanır, kişi için baş harfler kullanılır).
+
 ## Araçlar
 
 `/araclar` altında, tamamen tarayıcıda çalışan araçlar (veri sunucuya gönderilmez, giriş gerekmez). Menüde **Kaynaklar → İstatistik Araçları** ve **QR Kod Oluşturucu**.
