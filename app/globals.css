@@ -358,7 +358,7 @@
   }
 }
 
-/* Oturumda daha önce gösterildiyse / panelde (betik), hareketi azalt tercihinde ve yazdırırken gösterme */
+/* Yönetim panelinde (betik), hareketi azalt tercihinde ve yazdırırken gösterme */
 html[data-intro="off"] .site-intro {
   display: none;
 }
