@@ -81,7 +81,7 @@ export default async function EventDetailPage({ params }: Props) {
     <div className="min-h-screen bg-zinc-50 dark:bg-background py-16">
       <div className="container-custom max-w-3xl mx-auto">
         <Link 
-          href="/topluluk/etkinliklerimiz" 
+          href="/etkinlikler" 
           className="inline-flex items-center text-sm font-medium text-zinc-500 hover:text-brand-accent transition-colors mb-8"
         >
           <ArrowLeft className="w-4 h-4 mr-2" />
