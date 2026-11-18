@@ -19,9 +19,10 @@
 11. [Mezun Ağı ve Yasal Metinler](#mezun-ağı-ve-yasal-metinler)
 12. [İstatistik Sözlüğü](#i̇statistik-sözlüğü)
 13. [Duyuru Bileti](#duyuru-bileti)
-14. [Tasarım Sistemi](#tasarım-sistemi)
-15. [Katkıda Bulunma Rehberi](#katkıda-bulunma-rehberi)
-16. [Lisans](#lisans)
+14. [Katılım Belgeleri](#katılım-belgeleri)
+15. [Tasarım Sistemi](#tasarım-sistemi)
+16. [Katkıda Bulunma Rehberi](#katkıda-bulunma-rehberi)
+17. [Lisans](#lisans)
 
 ## Proje Hakkında
 
@@ -196,6 +197,17 @@ Sitenin sağ altında beliren retro "davetiye" bileti; bir etkinliğe, kayıt fo
 - **Görünme aralığı:** başlangıç/bitiş tarihleri veritabanında uygulanır; aynı anda birden fazla bilet uygunsa en son başlayan gösterilir.
 - Ziyaretçi bileti kapatırsa tarayıcısı bunu hatırlar; bilet güncellenince yeniden görünür. Bilet giriş ve başvuru formlarında ve kendi bağlantısının gittiği sayfada gösterilmez.
 - Site bileti `/api/bilet` üzerinden alır (en fazla 60 sn önbellek; panelden kaydedince hemen yenilenir).
+
+## Katılım Belgeleri
+
+Etkinlik katılımcılarına toplu katılım belgesi üretir: `/yonetim/belgeler` (yönetici, editör). **Veritabanı kullanılmaz;** Excel dosyası, PDF üretimi ve ZIP tamamen tarayıcıda yapılır, katılımcı listesi hiçbir sunucuya gönderilmez ve saklanmaz.
+
+1. **Liste:** `.xlsx`, `.xls`, `.ods` ya da `.csv` (UTF-8 veya Türkçe Excel'in Windows-1254 kodlaması; `,` ya da `;` ayraçlı) yüklenir. Birden çok sayfa varsa sayfa seçilir. Başlık satırı, ilk/son katılımcı satırı ve ad soyad sütunu ayarlanır (başlıktan otomatik tahmin edilir); belge numarası otomatik verilir ya da bir sütundan alınır. Adı boş satırlar atlanır.
+2. **Metin:** etkinlik adı, tarih, yer, üst satır, başlık ve açıklama. Metinlerde yer tutucular her katılımcı için doldurulur: `{ad}`, `{etkinlik}`, `{tarih}`, `{yer}`, `{no}`, tablodaki başlık adları (`{Bölüm}`) ya da sütun harfleri (`{C}`).
+3. **Görünüm:** iki düzen (lacivert şerit, çerçeve), en fazla 3 imza (ad + unvan), belge numarası öneki ve başlangıcı. Canlı önizleme gerçek PDF'tir; katılımcılar arasında gezilebilir.
+4. **İndirme:** her katılımcı için A4 yatay bir PDF (`001-ayse-yilmaz.pdf` …), hepsi `katilim-belgeleri-<etkinlik>.zip` içinde.
+
+Şablon ayarları (katılımcılar değil) tarayıcıda hatırlanır; JSON olarak dışa/içe aktarılıp başka bilgisayarda kullanılabilir. Belgeler sitenin renkleri, logosu (`public/img/logo-lacivert.png`) ve yazı tipleriyle (Inter, Fraunces — `public/fonts/belge/`, Türkçe karakterlere küçültülmüş) üretilir. Kod: `lib/certificate/` ve `components/admin/certificate/`.
 
 ## Tasarım Sistemi
 

@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import * as Dialog from "@radix-ui/react-dialog";
 import {
   ArrowUpRight,
+  Award,
   BookOpenText,
   Contact,
   FileText,
@@ -46,6 +47,7 @@ const GROUPS: { label: string; items: NavItem[] }[] = [
     items: [
       { href: "/yonetim/mentorluk", label: "Mentörlük", icon: Handshake, roles: STAFF },
       { href: "/yonetim/mezun-agi", label: "Mezun ağı", icon: GraduationCap, roles: STAFF },
+      { href: "/yonetim/belgeler", label: "Katılım belgeleri", icon: Award, roles: STAFF },
     ],
   },
   {
