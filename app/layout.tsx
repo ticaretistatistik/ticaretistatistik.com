@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Inter } from "next/font/google";
 import "@/app/globals.css";
+import { SiteIntro } from "@/components/brand/site-intro";
 import { ThemeProvider } from "@/components/theme-provider";
 
 // Türkçe karakterler (ğ, ş, ı, İ) "latin-ext" alt kümesinde yer alır.
@@ -39,6 +40,8 @@ export default function RootLayout({
     <html lang="tr" suppressHydrationWarning>
       <body className={`${inter.variable} ${fraunces.variable} font-sans bg-background text-foreground transition-colors duration-300 ease-in-out`}>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+          {/* Tema betiğinden sonra gelmeli: perde ilk karede doğru temada çizilsin */}
+          <SiteIntro />
           {children}
         </ThemeProvider>
       </body>

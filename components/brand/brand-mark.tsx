@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
  * Logodaki işaret: sağ alt çeyreği kesik disk + içinden geçen 5 düğümlü yükselen çizgi.
  * Oranlar resmi logodan ölçüldü (disk yarıçapına göre normalize).
  */
-const NODES: [number, number][] = [
+export const BRAND_NODES: [number, number][] = [
   [-0.874, 0.478],
   [-0.511, 0.159],
   [-0.274, -0.293],
@@ -24,7 +24,7 @@ interface BrandMarkProps {
 }
 
 export function BrandMark({ className, disc = "currentColor", line = "#fff", weight = 0.035, title }: BrandMarkProps) {
-  const points = NODES.map(([x, y]) => `${x},${y}`).join(" ");
+  const points = BRAND_NODES.map(([x, y]) => `${x},${y}`).join(" ");
   const nodeOuter = weight * 2.1;
   const nodeInner = weight * 1.05;
   return (
@@ -37,7 +37,7 @@ export function BrandMark({ className, disc = "currentColor", line = "#fff", wei
     >
       <path d="M0 0 L0 1 A1 1 0 1 1 1 0 Z" fill={disc} />
       <polyline points={points} fill="none" stroke={line} strokeWidth={weight} strokeLinecap="round" strokeLinejoin="round" />
-      {NODES.map(([x, y]) => (
+      {BRAND_NODES.map(([x, y]) => (
         <g key={`${x}-${y}`}>
           <circle cx={x} cy={y} r={nodeOuter} fill={line} />
           <circle cx={x} cy={y} r={nodeInner} fill={disc} />
