@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { LogOut, ShieldAlert } from "lucide-react";
+import { Construction, LogOut, ShieldAlert } from "lucide-react";
 import { PanelShell } from "@/components/admin/panel-nav";
 import { CopyButton } from "@/components/brand/copy-button";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -23,14 +23,17 @@ export default async function PanelLayout({ children }: { children: ReactNode })
 
   // Menüdeki bekleyen iş rozetleri (mentörlük: eşleştirme bekleyen başvurular + mentör başvuruları)
   const badges: Record<string, number> = {};
+  let maintenanceOn = false;
   if (role === "admin" || role === "editor") {
     const supabase = createClient();
-    const [{ count: requests }, { count: mentors }, { count: alumni }, { count: suggestions }] = await Promise.all([
+    const [{ count: requests }, { count: mentors }, { count: alumni }, { count: suggestions }, { data: maintenance }] = await Promise.all([
       supabase.from("mentorship_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
       supabase.from("mentors").select("profile_id", { count: "exact", head: true }).eq("status", "pending"),
       supabase.from("alumni").select("profile_id", { count: "exact", head: true }).eq("status", "pending"),
       supabase.from("glossary_suggestions").select("id", { count: "exact", head: true }).eq("status", "pending"),
+      supabase.from("site_maintenance").select("enabled").maybeSingle(),
     ]);
+    maintenanceOn = maintenance?.enabled ?? false;
     badges["/yonetim/mentorluk"] = (requests ?? 0) + (mentors ?? 0);
     badges["/yonetim/mezun-agi"] = alumni ?? 0;
     badges["/yonetim/sozluk"] = suggestions ?? 0;
@@ -60,6 +63,18 @@ export default async function PanelLayout({ children }: { children: ReactNode })
 
   return (
     <PanelShell role={role} badges={badges} account={account}>
+        {/* Ekip siteyi normal gördüğü için bakımın açık kaldığı burada hatırlatılır */}
+        {maintenanceOn && (
+          <p role="status" className="mb-6 flex flex-wrap items-center gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-900 dark:text-amber-200">
+            <Construction className="h-4 w-4 shrink-0" />
+            <span className="flex-1">Site bakım modunda; ziyaretçiler bakım sayfasını görüyor.</span>
+            {role === "admin" && (
+              <Link href="/yonetim/bakim" className="font-semibold underline underline-offset-4">
+                Bakım ayarları
+              </Link>
+            )}
+          </p>
+        )}
         {role ? (
           children
         ) : (

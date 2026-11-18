@@ -19,13 +19,14 @@
 11. [Mezun Ağı ve Yasal Metinler](#mezun-ağı-ve-yasal-metinler)
 12. [İstatistik Sözlüğü](#i̇statistik-sözlüğü)
 13. [Duyuru Bileti](#duyuru-bileti)
-14. [Etkinlik Görselleri](#etkinlik-görselleri)
-15. [Katılım Belgeleri](#katılım-belgeleri)
-16. [Site Haritası ve Ziyaret İstatistikleri](#site-haritası-ve-ziyaret-i̇statistikleri)
-17. [Araçlar](#araçlar)
-18. [Tasarım Sistemi](#tasarım-sistemi)
-19. [Katkıda Bulunma Rehberi](#katkıda-bulunma-rehberi)
-20. [Lisans](#lisans)
+14. [Bakım Modu](#bakım-modu)
+15. [Etkinlik Görselleri](#etkinlik-görselleri)
+16. [Katılım Belgeleri](#katılım-belgeleri)
+17. [Site Haritası ve Ziyaret İstatistikleri](#site-haritası-ve-ziyaret-i̇statistikleri)
+18. [Araçlar](#araçlar)
+19. [Tasarım Sistemi](#tasarım-sistemi)
+20. [Katkıda Bulunma Rehberi](#katkıda-bulunma-rehberi)
+21. [Lisans](#lisans)
 
 ## Proje Hakkında
 
@@ -201,6 +202,15 @@ Sitenin sağ altında beliren retro "davetiye" bileti; bir etkinliğe, kayıt fo
 - **Görünme aralığı:** başlangıç/bitiş tarihleri veritabanında uygulanır; aynı anda birden fazla bilet uygunsa en son başlayan gösterilir.
 - Ziyaretçi bileti kapatırsa tarayıcısı bunu hatırlar; bilet güncellenince yeniden görünür. Bilet giriş ve başvuru formlarında ve kendi bağlantısının gittiği sayfada gösterilmez.
 - Site bileti `/api/bilet` üzerinden alır (en fazla 60 sn önbellek; panelden kaydedince hemen yenilenir).
+
+## Bakım Modu
+
+`/yonetim/bakim` (yalnızca yönetici) sayfasından site ziyaretçilere kapatılır; başlık ve mesaj aynı sayfadan düzenlenir, canlı önizlenir.
+
+- Bakım açıkken ziyaretçiler tüm sayfalarda `503` yanıtıyla bakım sayfasını görür, `/api/*` istekleri JSON `503` döner. Kontrol `middleware.ts` içinde yapılır.
+- `/giris`, `/auth/*` ve `/yonetim` her zaman açıktır. Giriş yapmış yönetici ve editörler siteyi normal görür; panelin üstünde bakımın açık olduğu hatırlatılır.
+- Değişiklik ziyaretçilere **en geç 15 saniyede** yansır. Durum okunamazsa son bilinen durum korunur, hiç bilgi yoksa site açık kalır.
+- Ayar `site_maintenance` tablosunda tek satır olarak tutulur.
 
 ## Etkinlik Görselleri
 

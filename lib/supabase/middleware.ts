@@ -5,17 +5,13 @@ import type { Database } from "./database.types";
 /** Oturum gerektiren sayfalar (yönetim paneli ve mentörlük hesap sayfaları). */
 const PROTECTED = [/^\/yonetim(\/|$)/, /^\/hesabim(\/|$)/, /^\/mentor(\/|$)/, /^\/mentorluk\/(basvuru|mentor-ol)(\/|$)/, /^\/mezun-agi\/katil(\/|$)/];
 
-/**
- * Oturum çerezlerini yeniler ve korunan sayfalara oturumsuz girişi /giris'e yönlendirir.
- * Rol kontrolü (admin/editör/yazar, mentör) sayfa düzeyinde yapılır.
- */
-export async function updateSession(request: NextRequest) {
-  let response = NextResponse.next({ request });
-
+/** İstek çerezleriyle çalışan istemci; yenilenen oturum çerezleri `response()` yanıtına yazılır. */
+function createSessionClient(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!url || !key) return response;
+  if (!url || !key) return null;
 
+  let response = NextResponse.next({ request });
   const supabase = createServerClient<Database>(url, key, {
     cookies: {
       getAll() {
@@ -30,10 +26,21 @@ export async function updateSession(request: NextRequest) {
     },
   });
 
+  return { supabase, response: () => response };
+}
+
+/**
+ * Oturum çerezlerini yeniler ve korunan sayfalara oturumsuz girişi /giris'e yönlendirir.
+ * Rol kontrolü (admin/editör/yazar, mentör) sayfa düzeyinde yapılır.
+ */
+export async function updateSession(request: NextRequest) {
+  const session = createSessionClient(request);
+  if (!session) return NextResponse.next({ request });
+
   // getUser() token'ı Supabase'e doğrulatır; getSession() yerine bunu kullanın.
   const {
     data: { user },
-  } = await supabase.auth.getUser();
+  } = await session.supabase.auth.getUser();
 
   if (!user && PROTECTED.some((pattern) => pattern.test(request.nextUrl.pathname))) {
     const loginUrl = request.nextUrl.clone();
@@ -42,5 +49,20 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  return response;
+  return session.response();
+}
+
+/** Bakım modunda siteyi görebilecek kullanıcıyı (yönetici, editör) belirler. */
+export async function readStaffAccess(request: NextRequest) {
+  const hasSessionCookie = request.cookies.getAll().some(({ name }) => name.startsWith("sb-") && name.includes("-auth-token"));
+  const session = hasSessionCookie ? createSessionClient(request) : null;
+  if (!session) return { isStaff: false, response: NextResponse.next({ request }) };
+
+  const {
+    data: { user },
+  } = await session.supabase.auth.getUser();
+  if (!user) return { isStaff: false, response: session.response() };
+
+  const { data: profile } = await session.supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
+  return { isStaff: profile?.role === "admin" || profile?.role === "editor", response: session.response() };
 }

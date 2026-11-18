@@ -289,6 +289,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"site_maintenance": {
+                  Row: {
+                    "enabled": boolean,"id": boolean,"message": string,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "enabled"?: boolean,"id"?: boolean,"message"?: string,"title"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "enabled"?: boolean,"id"?: boolean,"message"?: string,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"site_tickets": {
                   Row: {
                     "active": boolean,"created_at": string,"created_by": string | null,"cta_label": string,"event_at": string | null,"id": string,"kicker": string,"location": string | null,"show_from": string | null,"show_until": string | null,"theme": Database["public"]['Enums']["ticket_theme"],"title": string,"updated_at": string,"url": string
