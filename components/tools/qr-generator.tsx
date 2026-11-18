@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, Check, Copy, Download, ImageOff, Link2, Lock, RotateCcw, Type, Upload, UserRound, Wifi } from "lucide-react";
 import type QRCodeStyling from "qr-code-styling";
 import type { DotType, Options } from "qr-code-styling";
@@ -16,6 +16,7 @@ import {
   type WifiData,
   type WifiSecurity,
 } from "@/lib/qr-content";
+import { Field, Section, fieldClass, focusRing, labelClass, secondaryButton } from "@/components/tools/tool-parts";
 import { cn } from "@/lib/utils";
 
 // QR kod oluşturucu: her şey tarayıcıda üretilir, girilen bilgiler (Wi‑Fi şifresi dahil) hiçbir
@@ -74,15 +75,6 @@ const DEFAULTS = {
   exportSize: 1024,
 };
 
-const focusRing = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-2 focus-visible:ring-offset-card";
-const fieldClass =
-  "w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-brand-accent focus:outline-none focus:ring-2 focus:ring-brand-accent/30";
-const labelClass = "text-sm font-medium text-foreground";
-const secondaryButton = cn(
-  "inline-flex h-10 items-center justify-center gap-2 rounded-full border border-border bg-background px-4 text-sm font-semibold text-foreground transition-colors hover:bg-muted disabled:pointer-events-none disabled:opacity-50",
-  focusRing,
-);
-
 interface Logo {
   src: string;
   name: string;
@@ -129,30 +121,6 @@ const readAsDataUrl = (blob: Blob) =>
     reader.onerror = () => reject(reader.error);
     reader.readAsDataURL(blob);
   });
-
-function Section({ title, children, action }: { title: string; children: ReactNode; action?: ReactNode }) {
-  return (
-    <section className="rounded-2xl border border-border bg-card p-5 md:p-6">
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <h2 className="text-base font-semibold">{title}</h2>
-        {action}
-      </div>
-      <div className="space-y-4">{children}</div>
-    </section>
-  );
-}
-
-function Field({ id, label, hint, children, className }: { id: string; label: string; hint?: ReactNode; children: ReactNode; className?: string }) {
-  return (
-    <div className={cn("flex flex-col gap-1.5", className)}>
-      <label htmlFor={id} className={labelClass}>
-        {label}
-      </label>
-      {children}
-      {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
-    </div>
-  );
-}
 
 function ColorField({ id, label, value, onChange }: { id: string; label: string; value: string; onChange: (value: string) => void }) {
   const [draft, setDraft] = useState(value);

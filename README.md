@@ -22,9 +22,10 @@
 14. [Etkinlik Görselleri](#etkinlik-görselleri)
 15. [Katılım Belgeleri](#katılım-belgeleri)
 16. [Site Haritası ve Ziyaret İstatistikleri](#site-haritası-ve-ziyaret-i̇statistikleri)
-17. [Tasarım Sistemi](#tasarım-sistemi)
-18. [Katkıda Bulunma Rehberi](#katkıda-bulunma-rehberi)
-19. [Lisans](#lisans)
+17. [Araçlar](#araçlar)
+18. [Tasarım Sistemi](#tasarım-sistemi)
+19. [Katkıda Bulunma Rehberi](#katkıda-bulunma-rehberi)
+20. [Lisans](#lisans)
 
 ## Proje Hakkında
 
@@ -239,6 +240,21 @@ Davranış (`lib/analytics.ts`, `components/analytics/`):
 - Tercih tarayıcıda (`ti-cerez-tercihi`) 6 ay saklanır, sonra yeniden sorulur. Altbilgideki **"Çerez tercihleri"** uyarıyı yeniden açar; izin geri alınınca ölçüm durur ve `_ga` çerezleri silinir.
 - Reklam özellikleri ve Google sinyalleri kapalıdır. Yönetim paneli (`/yonetim`) ölçülmez ve orada çerez uyarısı gösterilmez.
 - Gizlilik Politikası ve KVKK metni buna göre güncellendi (taslak — hukuki gözden geçirme gerekir).
+
+## Araçlar
+
+`/araclar` altında, tamamen tarayıcıda çalışan araçlar (veri sunucuya gönderilmez, giriş gerekmez). Menüde **Kaynaklar → İstatistik Araçları** ve **QR Kod Oluşturucu**.
+
+| Araç | Yol | Ne yapar |
+|---|---|---|
+| Tanımlayıcı istatistik | `/araclar/tanimlayici-istatistik` | Yapıştırılan veriden ortalama, medyan, mod, varyans, s, çeyrekler, çarpıklık, basıklık, %95 güven aralığı, aykırı değerler (Tukey); histogram + kutu grafiği, frekans tablosu, Excel'e kopyalama |
+| Normal dağılım | `/araclar/normal-dagilim` | Olasılık (P(X < a), P(a < X < b) …) ve ters hesap (yüzdelik, ortadaki alan); taralı çan eğrisi |
+| z ve t testi | `/araclar/z-ve-t-testi` | Tek örneklem ortalama testi (σ biliniyorsa z, bilinmiyorsa t); özet değer ya da ham veri; p, kritik değer, güven aralığı, Cohen d, yorum |
+| QR kod oluşturucu | `/araclar/qr-kod-olusturucu` | Bağlantı, metin, Wi‑Fi, kişi kartı; logo, renk, PNG/SVG |
+
+- **Hesaplar** `lib/stats/` içindedir (bağımlılık yok). Normal dağılım R'ın `pnorm`'u ile aynı yöntemle (Cody), t dağılımı eksik beta fonksiyonuyla hesaplanır; SciPy'ye karşı sınanmıştır (normalde göreli hata ~1e-15, t'de ~1e-10). Çeyrekler Excel `QUARTILE.INC` / R tip 7 yöntemiyle.
+- **Veri okuma:** boşluk, satır sonu, sekme (Excel sütunu), noktalı virgül ya da virgülle ayrılmış sayılar. Virgül otomatik olarak ondalık ("3,5") ya da ayırıcı ("4, 8, 15") sayılır; araçta elle de seçilebilir. Sayı kutuları "3,5" ve "3.5" ikisini de kabul eder.
+- **Arayüz parçaları:** `components/tools/` (ortak alanlar `tool-parts.tsx`, grafikler `charts.tsx`).
 
 ## Tasarım Sistemi
 

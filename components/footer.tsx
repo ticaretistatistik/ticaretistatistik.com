@@ -26,6 +26,7 @@ const columns = [
       { label: "İstatistik sözlüğü", href: "/sozluk" },
       { label: "Marka kimliği", href: "/marka-kimligi" },
       { label: "Not hesaplayıcı", href: "https://hesapla.ticaretistatistik.com", external: true },
+      { label: "İstatistik araçları", href: "/araclar" },
       { label: "QR kod oluşturucu", href: "/araclar/qr-kod-olusturucu" },
       { label: "Üniversite web sitesi", href: "https://ticaret.edu.tr", external: true },
       { label: "İstatistik bölümü", href: "https://ticaret.edu.tr/istatistik", external: true },

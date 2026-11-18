@@ -22,6 +22,7 @@ import {
   Palette,
   QrCode,
   Search,
+  Sigma,
   Users,
   X,
 } from "lucide-react";
@@ -64,6 +65,7 @@ const resourceLinks: NavItem[] = [
     description: "Final notu ve AGNO hesabı",
     external: true,
   },
+  { label: "İstatistik Araçları", href: "/araclar", icon: Sigma, description: "Tanımlayıcı istatistik, normal dağılım, z ve t testi" },
   { label: "QR Kod Oluşturucu", href: "/araclar/qr-kod-olusturucu", icon: QrCode, description: "Logolu QR kod; PNG ya da SVG indir" },
   { label: "Mezun ve Sektör Ağı", href: "/mezun-agi", icon: Network, description: "Mezun rehberi, staj ve iş ilanları" },
   { label: "Mentörlük Programı", href: "/mentorluk", icon: Handshake, description: "Mentör bul, mentör ol, başvurunu takip et" },
