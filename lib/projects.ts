@@ -5,7 +5,7 @@ import { parseLinks, parseResults, parseSurvey, type Project, type ProjectMember
 export * from "@/lib/project-meta";
 
 export const PROJECT_SELECT =
-  "id, slug, title, summary, content, type, status, start_date, end_date, cover_url, tags, links, survey, results, project_members(role, position, authors(key, name, title, url, image_url))";
+  "id, slug, title, summary, content, findings, type, status, start_date, end_date, cover_url, tags, links, survey, results, project_members(role, position, authors(key, name, title, url, image_url))";
 
 type MemberRow = {
   role: string | null;
@@ -24,6 +24,7 @@ export function toProject(row: {
   title: string;
   summary: string;
   content: string;
+  findings: string;
   type: Project["type"];
   status: ProjectStatus;
   start_date: string;
@@ -58,6 +59,7 @@ export function toProject(row: {
     title: row.title,
     summary: row.summary,
     content: row.content,
+    findings: row.findings,
     type: row.type,
     status: row.status,
     date: row.start_date,

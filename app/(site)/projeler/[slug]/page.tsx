@@ -181,6 +181,20 @@ export default async function ProjectPage({ params }: Props) {
           </section>
         )}
 
+        {/* BULGULAR: anketin öne çıkan sonuçları, grafiklerden önce */}
+        {isSurvey && project.findings.trim() && (
+          <section aria-labelledby="bulgular" className="mb-14">
+            <h2 id="bulgular" className="mb-6 font-serif text-3xl font-normal text-foreground">
+              Bulgular
+            </h2>
+            <div className="rounded-2xl border border-brand-accent/30 bg-brand-light/40 p-6 dark:bg-brand-accent/[0.07] md:p-8">
+              <div className={cn(PROSE_CLASS, "[&>*:first-child]:mt-0 [&>*:last-child]:mb-0")}>
+                <Markdown content={project.findings} />
+              </div>
+            </div>
+          </section>
+        )}
+
         {/* SONUÇLAR */}
         {project.results.length > 0 && (
           <section aria-labelledby="sonuclar" className="mb-14">
@@ -203,12 +217,22 @@ export default async function ProjectPage({ params }: Props) {
           !isSurvey && <GeneratedCover project={project} className="mb-12 aspect-[21/9] rounded-2xl" />
         )}
 
-        {/* İÇERİK */}
-        {project.content.trim() && (
-          <div className={PROSE_CLASS}>
-            <Markdown content={project.content} />
-          </div>
-        )}
+        {/* İÇERİK: projenin açıklaması ya da anketin amacı ve yöntemi */}
+        {project.content.trim() &&
+          (isSurvey ? (
+            <section aria-labelledby="anket-hakkinda">
+              <h2 id="anket-hakkinda" className="mb-6 font-serif text-3xl font-normal text-foreground">
+                Anket hakkında
+              </h2>
+              <div className={PROSE_CLASS}>
+                <Markdown content={project.content} />
+              </div>
+            </section>
+          ) : (
+            <div className={PROSE_CLASS}>
+              <Markdown content={project.content} />
+            </div>
+          ))}
 
         {/* EKİP */}
         {project.members.length > 0 && (

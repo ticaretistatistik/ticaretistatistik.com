@@ -271,14 +271,14 @@ isOneToOne: false
                   ]
                 },"projects": {
                   Row: {
-                    "content": string,"cover_url": string | null,"created_at": string,"created_by": string | null,"end_date": string | null,"id": string,"links": NonNullable<Json>,"publish_status": Database["public"]['Enums']["post_status"],"results": NonNullable<Json>,"slug": string,"start_date": string,"status": Database["public"]['Enums']["project_status"],"summary": string,"survey": Json | null,"tags": (string)[],"title": string,"type": Database["public"]['Enums']["project_type"],"updated_at": string
+                    "content": string,"cover_url": string | null,"created_at": string,"created_by": string | null,"end_date": string | null,"findings": string,"id": string,"links": NonNullable<Json>,"publish_status": Database["public"]['Enums']["post_status"],"results": NonNullable<Json>,"slug": string,"start_date": string,"status": Database["public"]['Enums']["project_status"],"summary": string,"survey": Json | null,"tags": (string)[],"title": string,"type": Database["public"]['Enums']["project_type"],"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "content"?: string,"cover_url"?: string | null,"created_at"?: string,"created_by"?: string | null,"end_date"?: string | null,"id"?: string,"links"?: NonNullable<Json>,"publish_status"?: Database["public"]['Enums']["post_status"],"results"?: NonNullable<Json>,"slug": string,"start_date"?: string,"status"?: Database["public"]['Enums']["project_status"],"summary"?: string,"survey"?: Json | null,"tags"?: (string)[],"title": string,"type"?: Database["public"]['Enums']["project_type"],"updated_at"?: string
+                    "content"?: string,"cover_url"?: string | null,"created_at"?: string,"created_by"?: string | null,"end_date"?: string | null,"findings"?: string,"id"?: string,"links"?: NonNullable<Json>,"publish_status"?: Database["public"]['Enums']["post_status"],"results"?: NonNullable<Json>,"slug": string,"start_date"?: string,"status"?: Database["public"]['Enums']["project_status"],"summary"?: string,"survey"?: Json | null,"tags"?: (string)[],"title": string,"type"?: Database["public"]['Enums']["project_type"],"updated_at"?: string
                   }
                   Update: {
-                    "content"?: string,"cover_url"?: string | null,"created_at"?: string,"created_by"?: string | null,"end_date"?: string | null,"id"?: string,"links"?: NonNullable<Json>,"publish_status"?: Database["public"]['Enums']["post_status"],"results"?: NonNullable<Json>,"slug"?: string,"start_date"?: string,"status"?: Database["public"]['Enums']["project_status"],"summary"?: string,"survey"?: Json | null,"tags"?: (string)[],"title"?: string,"type"?: Database["public"]['Enums']["project_type"],"updated_at"?: string
+                    "content"?: string,"cover_url"?: string | null,"created_at"?: string,"created_by"?: string | null,"end_date"?: string | null,"findings"?: string,"id"?: string,"links"?: NonNullable<Json>,"publish_status"?: Database["public"]['Enums']["post_status"],"results"?: NonNullable<Json>,"slug"?: string,"start_date"?: string,"status"?: Database["public"]['Enums']["project_status"],"summary"?: string,"survey"?: Json | null,"tags"?: (string)[],"title"?: string,"type"?: Database["public"]['Enums']["project_type"],"updated_at"?: string
                   }
                   Relationships: [
                     {

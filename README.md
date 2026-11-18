@@ -111,7 +111,8 @@ Projeler ve anketler veritabanında tutulur ve **yönetim panelinden** eklenir: 
 | Bağlantılar | Proje sayfasının başındaki düğmeler; ilki ana düğmedir. Adresler `https://` ya da site içi `/…` olmalı |
 | Anket bilgileri | Form adresi, süre, soru ve yanıt sayısı. "Yanıtlara açık" anketlerde "Ankete katıl" düğmesi forma gider ve anket liste sayfasının en üstünde öne çıkar |
 | Sonuçlar | Her soru için seçenekler ve değerleri (`%` ya da `kişi`); sitede çubuk grafik olarak gösterilir |
-| Açıklama | Yazılardaki Tiptap düzenleyicisiyle yazılır (Markdown olarak saklanır) |
+| Bulgular | Yalnızca anketlerde: sonuçlardan çıkan başlıca bulgular. Sitede sonuç grafiklerinin üstünde, ayrı ve vurgulu bir "Bulgular" bölümü olarak gösterilir; boşsa bölüm görünmez |
+| Açıklama / Anket hakkında | Projelerde açıklama; anketlerde amaç, hedef kitle ve yöntem (sitede "Anket hakkında" başlığıyla, grafiklerden sonra). Yazılardaki Tiptap düzenleyicisiyle yazılır (Markdown olarak saklanır) |
 
 - **Yetki:** yönetici ve editörler tüm projeleri yayınlar. Yazarlar proje açabilir ve incelemeye gönderebilir; ayrıca **ekibine atandıkları** projeleri (kişi kayıtları panel hesaplarına bağlıysa) taslak ya da incelemedeyken düzenleyebilir.
 - **Kişiler (`/yonetim/kisiler`, yönetici ve editör):** blog yazarları ve proje ekipleri bu ortak listeden seçilir (ad, unvan, bağlantı, fotoğraf). Yönetici bir kişiyi panel hesabına bağlayabilir. Bir projede ya da yazıda geçen kişi silinemez.

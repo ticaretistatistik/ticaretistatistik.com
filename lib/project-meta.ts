@@ -45,8 +45,10 @@ export interface Project {
   slug: string;
   title: string;
   summary: string;
-  /** Markdown */
+  /** Markdown: projenin açıklaması ya da anketin amacı ve yöntemi */
   content: string;
+  /** Markdown: anketin öne çıkan bulguları (projelerde boş) */
+  findings: string;
   type: ProjectType;
   status: ProjectStatus;
   /** Proje başlangıcı ya da anket yayın günü (YYYY-MM-DD) */

@@ -54,6 +54,7 @@ export function ProjectEditor({ project, members: initialMembers = [], people, r
   const [endDate, setEndDate] = useState(project?.end_date ?? "");
   const [coverUrl, setCoverUrl] = useState(project?.cover_url ?? "");
   const [content, setContent] = useState(project?.content ?? "");
+  const [findings, setFindings] = useState(project?.findings ?? "");
   const [members, setMembers] = useState<MemberValue[]>(initialMembers);
   const [links, setLinks] = useState<LinkDraft[]>(() => parseLinks(project?.links).map((link) => ({ id: nextId(), ...link })));
   const initialSurvey = useMemo(() => parseSurvey(project?.survey), [project?.survey]);
@@ -122,6 +123,7 @@ export function ProjectEditor({ project, members: initialMembers = [], people, r
         <input ref={intentRef} type="hidden" name="intent" defaultValue="draft" />
         <input type="hidden" name="type" value={type} />
         <input type="hidden" name="content" value={content} />
+        <input type="hidden" name="findings" value={findings} />
         <input type="hidden" name="members" value={JSON.stringify(members)} />
         <input type="hidden" name="links" value={JSON.stringify(links.map(({ label, url }) => ({ label, url })))} />
         <input type="hidden" name="survey" value={JSON.stringify(survey)} />
@@ -294,13 +296,33 @@ export function ProjectEditor({ project, members: initialMembers = [], people, r
             </Card>
           )}
 
+          {isSurvey && (
+            <div>
+              <h2 className="text-sm font-semibold text-foreground">Bulgular</h2>
+              <p className="mb-2 mt-1 text-xs text-muted-foreground">
+                Sonuçlardan çıkan başlıca bulgular: kısa, sayıyla desteklenmiş cümleler. Sitede sonuç grafiklerinin üstünde ayrı bir bölüm olarak görünür; boş
+                bırakılırsa bölüm gösterilmez.
+              </p>
+              <RichEditor
+                initialMarkdown={project?.findings ?? ""}
+                onChange={(markdown) => {
+                  setFindings(markdown);
+                  setDirty(true);
+                }}
+                onUploadImage={uploadImage}
+              />
+            </div>
+          )}
+
           <Card title="Bağlantılar" hint="Proje sayfasının başında düğme olarak görünür; ilki ana düğmedir. Site içi sayfalar için / ile başla (ör. /blog/…).">
             <LinkListEditor value={links} onChange={touch(setLinks)} nextId={nextId} />
             {errors.links && <p className="mt-2 text-sm text-rose-600 dark:text-rose-400">{errors.links}</p>}
           </Card>
 
           <div>
-            <h2 className="mb-2 text-sm font-semibold text-foreground">{isSurvey ? "Anketin amacı ve bulgular" : "Proje açıklaması"}</h2>
+            <h2 className="text-sm font-semibold text-foreground">{isSurvey ? "Anket hakkında" : "Proje açıklaması"}</h2>
+            {isSurvey && <p className="mb-2 mt-1 text-xs text-muted-foreground">Anketin amacı, hedef kitlesi ve yöntemi (ne zaman, nasıl, kaç kişiye uygulandığı). Bulguları yukarıdaki ayrı alana yaz.</p>}
+            {!isSurvey && <div className="mb-2" />}
             <RichEditor
               initialMarkdown={project?.content ?? ""}
               onChange={(markdown) => {

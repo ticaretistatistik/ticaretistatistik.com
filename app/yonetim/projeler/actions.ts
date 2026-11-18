@@ -126,6 +126,8 @@ export async function saveProject(_prev: ProjectSaveState, formData: FormData): 
   const summary = String(formData.get("summary") ?? "").trim();
   const content = String(formData.get("content") ?? "");
   const type: ProjectType = formData.get("type") === "anket" ? "anket" : "proje";
+  // Bulgular yalnızca anketlerde; tür projeye çevrilirse boşaltılır
+  const findings = type === "anket" ? String(formData.get("findings") ?? "").trim() : "";
   const rawStatus = String(formData.get("status") ?? "") as ProjectStatus;
   const status = STATUSES_BY_TYPE[type].includes(rawStatus) ? rawStatus : STATUSES_BY_TYPE[type][0];
   const startDate = String(formData.get("start_date") ?? "");
@@ -171,6 +173,7 @@ export async function saveProject(_prev: ProjectSaveState, formData: FormData): 
     slug,
     summary,
     content,
+    findings,
     type,
     status,
     start_date: startDate,
