@@ -79,7 +79,7 @@ export const teamMembers: TeamMember[] = [
     name: "Nisa Nur Vanlı",
     role: "Tasarım ve Sosyal Medya Birimi Başkan Yardımcısı",
     bio: "Etkinlik duyuruları ve sosyal medya içeriklerinin hazırlanmasına destek olur. Görsellerin marka kimliğine uygun üretilmesinde birim başkanıyla birlikte çalışır.",
-    image: null,
+    image: "/img/team/NisaNurVanli.jpg",
     linkedin: null,
     github: null,
     medium: null,
