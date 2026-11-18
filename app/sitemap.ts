@@ -24,6 +24,7 @@ const STATIC_PAGES = [
   "/mentorluk",
   "/mezun-agi",
   "/marka-kimligi",
+  "/araclar/qr-kod-olusturucu",
   "/gizlilik",
   "/kvkk",
   "/kullanim-kosullari",

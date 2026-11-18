@@ -15,14 +15,15 @@ import {
   FolderKanban,
   Github,
   GraduationCap,
+  Handshake,
   Instagram,
   Menu,
   Network,
   Palette,
+  QrCode,
   Search,
   Users,
   X,
-  Handshake,
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -63,6 +64,7 @@ const resourceLinks: NavItem[] = [
     description: "Final notu ve AGNO hesabı",
     external: true,
   },
+  { label: "QR Kod Oluşturucu", href: "/araclar/qr-kod-olusturucu", icon: QrCode, description: "Logolu QR kod; PNG ya da SVG indir" },
   { label: "Mezun ve Sektör Ağı", href: "/mezun-agi", icon: Network, description: "Mezun rehberi, staj ve iş ilanları" },
   { label: "Mentörlük Programı", href: "/mentorluk", icon: Handshake, description: "Mentör bul, mentör ol, başvurunu takip et" },
   { label: "Marka Kimliği", href: "/marka-kimligi", icon: Palette, description: "Logo, renkler ve indirilebilir marka dosyaları" },
