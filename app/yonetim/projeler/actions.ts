@@ -163,7 +163,7 @@ export async function saveProject(_prev: ProjectSaveState, formData: FormData): 
     return { status: "error", message: "Yayınlama yetkin yok; projeyi incelemeye gönderebilirsin." };
   }
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const previous = id ? (await supabase.from("projects").select("slug, publish_status").eq("id", id).maybeSingle()).data : null;
   if (id && !previous) return { status: "error", message: "Proje bulunamadı ya da erişim yetkin yok." };
 
@@ -224,7 +224,7 @@ export async function deleteProject(formData: FormData) {
   if (session?.profile?.role !== "admin") throw new Error("Yalnızca yöneticiler proje silebilir.");
 
   const id = String(formData.get("id") ?? "");
-  const { data } = await createClient().from("projects").delete().eq("id", id).select("slug, publish_status").maybeSingle();
+  const { data } = await (await createClient()).from("projects").delete().eq("id", id).select("slug, publish_status").maybeSingle();
   if (data?.publish_status === "published") revalidateProjects(data.slug);
   revalidatePath("/yonetim/projeler");
   redirect("/yonetim/projeler?silindi=1");

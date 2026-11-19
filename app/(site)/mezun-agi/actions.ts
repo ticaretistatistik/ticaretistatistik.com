@@ -24,7 +24,7 @@ export async function saveAlumniProfile(_prev: AlumniFormState, formData: FormDa
   const session = await getSession();
   if (!session) return { status: "error", message: "Oturumun kapanmış; tekrar giriş yap." };
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: existing } = await supabase.from("alumni").select("profile_id").eq("profile_id", session.user.id).maybeSingle();
 
   const fullName = text(formData, "full_name", 80);
@@ -80,7 +80,7 @@ export async function saveAlumniProfile(_prev: AlumniFormState, formData: FormDa
 export async function deleteAlumniProfile() {
   const session = await getSession();
   if (!session) redirect("/giris?next=%2Fmezun-agi%2Fkatil");
-  await createClient().from("alumni").delete().eq("profile_id", session.user.id);
+  await (await createClient()).from("alumni").delete().eq("profile_id", session.user.id);
   revalidateNetwork();
   redirect("/hesabim?mezun=silindi");
 }

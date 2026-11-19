@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { useFormState } from "react-dom";
 import { AlertCircle, Loader2, Trash2 } from "lucide-react";
 import { deletePost, savePost, type SaveState } from "@/app/yonetim/actions";
 import { slugify } from "@/lib/slug";
 import type { Database } from "@/lib/supabase/database.types";
+import { keepValues } from "@/lib/keep-form-values";
 import { Card, CoverField, PublishCard, SlugField, fieldClass, uploadMedia } from "./form-parts";
 
 type PostRow = Database["public"]["Tables"]["posts"]["Row"];
@@ -51,7 +51,7 @@ export interface PostEditorProps {
 
 export function PostEditor({ post, authors, role, savedIntent }: PostEditorProps) {
   const isPublisher = role === "admin" || role === "editor";
-  const [state, formAction] = useFormState<SaveState, FormData>(
+  const [state, formAction] = useActionState<SaveState, FormData>(
     savePost,
     savedIntent && SAVED_MESSAGES[savedIntent] ? { status: "saved", message: SAVED_MESSAGES[savedIntent] } : { status: "idle" },
   );
@@ -91,7 +91,7 @@ export function PostEditor({ post, authors, role, savedIntent }: PostEditorProps
 
   return (
     <>
-      <form action={formAction} onChange={() => setDirty(true)} className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
+      <form action={formAction} onSubmit={keepValues(formAction)} onChange={() => setDirty(true)} className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
         <input type="hidden" name="id" value={post?.id ?? ""} />
         <input ref={intentRef} type="hidden" name="intent" defaultValue="draft" />
         <input type="hidden" name="content" value={content} />

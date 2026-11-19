@@ -29,11 +29,14 @@ const button =
 const fieldClass =
   "w-full rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-brand-accent focus:outline-none";
 
-export default async function GlossaryAdminPage({ searchParams }: { searchParams: { sekme?: string; durum?: string; tamam?: string; hata?: string } }) {
+export default async function GlossaryAdminPage(
+  props: { searchParams: Promise<{ sekme?: string; durum?: string; tamam?: string; hata?: string }> }
+) {
+  const searchParams = await props.searchParams;
   const session = await requireRole(["admin", "editor"]);
   if (!session) return null;
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const [{ data: suggestionRows }, { data: termRows }] = await Promise.all([
     supabase.from("glossary_suggestions").select("*").order("created_at", { ascending: false }),
     supabase.from("glossary_terms").select("*"),

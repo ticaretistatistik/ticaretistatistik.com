@@ -61,7 +61,7 @@ export async function submitMentorshipRequest(_prev: MentorshipFormState, formDa
   if (formData.get("consent") !== "on") fieldErrors.consent = "Devam etmek için onay vermelisin.";
   if (Object.keys(fieldErrors).length) return { status: "error", message: "Formdaki eksikleri tamamla.", fieldErrors };
 
-  const { error } = await createClient()
+  const { error } = await (await createClient())
     .from("mentorship_requests")
     .insert({
       student_id: session.user.id,
@@ -87,7 +87,7 @@ export async function submitMentorshipRequest(_prev: MentorshipFormState, formDa
 
 export async function cancelMentorshipRequest(formData: FormData) {
   const id = String(formData.get("id") ?? "");
-  const { error } = await createClient().rpc("cancel_mentorship_request", { p_request_id: id });
+  const { error } = await (await createClient()).rpc("cancel_mentorship_request", { p_request_id: id });
   revalidateMentorship();
   redirect(error ? "/hesabim?hata=geri-cekilemedi" : "/hesabim?geri-cekildi=1");
 }
@@ -139,7 +139,7 @@ export async function submitMentorApplication(_prev: MentorshipFormState, formDa
 
   // Fotoğraf olarak Google profil fotoğrafı kullanılır
   const avatar = session.profile?.avatar_url;
-  const { error } = await createClient()
+  const { error } = await (await createClient())
     .from("mentors")
     .insert({
       profile_id: session.user.id,
@@ -164,7 +164,7 @@ export async function updateMentorProfile(_prev: MentorshipFormState, formData: 
   const { values, fieldErrors } = readMentorForm(formData);
   if (Object.keys(fieldErrors).length) return { status: "error", message: "Formdaki eksikleri tamamla.", fieldErrors };
 
-  const { data, error } = await createClient()
+  const { data, error } = await (await createClient())
     .from("mentors")
     .update({ ...values, accepting: formData.get("accepting") === "on" })
     .eq("profile_id", session.user.id)
@@ -181,14 +181,14 @@ export async function updateMentorProfile(_prev: MentorshipFormState, formData: 
 export async function respondToMentorship(formData: FormData) {
   const id = String(formData.get("id") ?? "");
   const accept = formData.get("accept") === "1";
-  const { error } = await createClient().rpc("respond_to_mentorship", { p_request_id: id, p_accept: accept });
+  const { error } = await (await createClient()).rpc("respond_to_mentorship", { p_request_id: id, p_accept: accept });
   revalidateMentorship();
   redirect(error ? "/mentor?hata=yanit" : accept ? "/mentor?kabul=1" : "/mentor?ret=1");
 }
 
 export async function completeMentorshipAsMentor(formData: FormData) {
   const id = String(formData.get("id") ?? "");
-  const { error } = await createClient().rpc("complete_mentorship", { p_request_id: id });
+  const { error } = await (await createClient()).rpc("complete_mentorship", { p_request_id: id });
   revalidateMentorship();
   redirect(error ? "/mentor?hata=tamamlama" : "/mentor?tamamlandi=1");
 }

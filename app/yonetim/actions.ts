@@ -69,7 +69,7 @@ export async function savePost(_prev: SaveState, formData: FormData): Promise<Sa
     return { status: "error", message: "Yayınlama yetkin yok; yazını incelemeye gönderebilirsin." };
   }
 
-  const supabase = createClient();
+  const supabase = await createClient();
 
   // Önceki durum: yayın tarihi korunur, adres değiştiyse eski sayfa da yenilenir
   const previous = id
@@ -115,7 +115,7 @@ export async function deletePost(formData: FormData) {
   if (session?.profile?.role !== "admin") throw new Error("Yalnızca yöneticiler yazı silebilir.");
 
   const id = String(formData.get("id") ?? "");
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data } = await supabase.from("posts").delete().eq("id", id).select("slug, status").maybeSingle();
   if (data?.status === "published") revalidateBlog(data.slug);
   revalidatePath("/yonetim/yazilar");
@@ -133,7 +133,7 @@ export async function updateUserRole(formData: FormData) {
   // Kendi yönetici yetkini yanlışlıkla kaldırıp paneli kilitlemeyi önle
   if (userId === session.user.id && role !== "admin") redirect("/yonetim/kullanicilar?hata=kendi-rolun");
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const { error } = await supabase.from("profiles").update({ role }).eq("id", userId);
   revalidatePath("/yonetim/kullanicilar");
   redirect(error ? "/yonetim/kullanicilar?hata=kaydedilemedi" : "/yonetim/kullanicilar?kaydedildi=1");
@@ -184,7 +184,7 @@ export async function inviteUser(_prev: InviteState, formData: FormData): Promis
   }
 
   // Rol, oturumdaki yöneticinin yetkisiyle yazılır (erişim kuralları ve rol koruması devrede kalır)
-  const { error } = await createClient().from("profiles").update({ role }).eq("id", userId);
+  const { error } = await (await createClient()).from("profiles").update({ role }).eq("id", userId);
   if (error) return { status: "error", message: "Hesap oluştu ama rol verilemedi. Listeden rolü elle seç." };
 
   revalidatePath("/yonetim/kullanicilar");
@@ -217,7 +217,7 @@ export async function deleteUser(formData: FormData) {
 }
 
 export async function signOut() {
-  const supabase = createClient();
+  const supabase = await createClient();
   await supabase.auth.signOut();
   redirect("/giris");
 }

@@ -66,9 +66,10 @@ function StudentCard({ request, email, children }: { request: MentorshipRequestR
   );
 }
 
-export default async function MentorPanelPage({ searchParams }: { searchParams: Record<string, string | undefined> }) {
+export default async function MentorPanelPage(props: { searchParams: Promise<Record<string, string | undefined>> }) {
+  const searchParams = await props.searchParams;
   const { user } = await requireSession("/mentor");
-  const supabase = createClient();
+  const supabase = await createClient();
   const [{ data: mentor }, { data: requests }, { data: contacts }] = await Promise.all([
     supabase.from("mentors").select("*").eq("profile_id", user.id).maybeSingle(),
     supabase.from("mentorship_requests").select("*").eq("mentor_id", user.id).order("matched_at", { ascending: false }),

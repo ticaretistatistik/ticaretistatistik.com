@@ -24,7 +24,7 @@ export async function applyMembership(_prev: MemberFormState, formData: FormData
   const session = await getSession();
   if (!session) return { status: "error", message: "Oturumun kapanmış; tekrar giriş yap." };
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data: existing } = await supabase.from("members").select("status, valid_until").eq("profile_id", session.user.id).maybeSingle();
   const state = existing ? memberState(existing) : null;
   if (state === "active" || state === "inactive") return { status: "error", message: "Üyelik kaydın bu durumda değiştirilemez." };
@@ -54,14 +54,14 @@ export async function applyMembership(_prev: MemberFormState, formData: FormData
 
 /** Yanlış Google hesabıyla girildiyse yalnızca bu cihazda çıkış yapıp hesap seçimine döner. */
 export async function switchMembershipAccount() {
-  await createClient().auth.signOut({ scope: "local" });
+  await (await createClient()).auth.signOut({ scope: "local" });
   redirect("/giris?next=%2Fuyelik");
 }
 
 export async function deleteMembership() {
   const session = await getSession();
   if (!session) redirect("/giris?next=%2Fuyelik");
-  await createClient().from("members").delete().eq("profile_id", session.user.id);
+  await (await createClient()).from("members").delete().eq("profile_id", session.user.id);
   revalidateMembership();
   redirect("/uyelik?kayit=silindi");
 }

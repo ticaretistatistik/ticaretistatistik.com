@@ -1,11 +1,12 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { useFormState, useFormStatus } from "react-dom";
+import { useActionState, type ReactNode } from "react";
+import { useFormStatus } from "react-dom";
 import { AlertCircle, Loader2 } from "lucide-react";
 import { applyMembership, type MemberFormState } from "@/app/(site)/uyelik/actions";
 import { fieldClass, labelClass } from "@/components/admin/form-parts";
 import { CLASS_YEARS, MEMBER_CONSENT_TEXT, type MemberRow } from "@/lib/membership";
+import { keepValues } from "@/lib/keep-form-values";
 
 function Field({ id, label, error, children, className }: { id: string; label: string; error?: string; children: ReactNode; className?: string }) {
   return (
@@ -35,12 +36,13 @@ function Submit({ children }: { children: ReactNode }) {
 
 /** Üyelik başvurusu; reddedilen ya da süresi dolan üye aynı formla yeniden başvurur. */
 export function MemberForm({ member, defaultName, submitLabel }: { member?: MemberRow; defaultName?: string; submitLabel: string }) {
-  const [state, action] = useFormState<MemberFormState, FormData>(applyMembership, { status: "idle" });
+  const [state, action] = useActionState<MemberFormState, FormData>(applyMembership, { status: "idle" });
   const errors = state.fieldErrors ?? {};
 
   return (
     <form
       action={action}
+      onSubmit={keepValues(action)}
       onKeyDown={(event) => {
         if (event.key === "Enter" && event.target instanceof HTMLInputElement) event.preventDefault();
       }}

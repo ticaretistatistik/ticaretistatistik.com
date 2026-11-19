@@ -11,7 +11,7 @@ import { getEventMedia } from "@/lib/event-media-data";
 import { calendarText } from "@/lib/event-text";
 
 interface Props {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }
 
 const dateFormat = new Intl.DateTimeFormat("tr-TR", { day: "2-digit", month: "long", year: "numeric", timeZone: "Europe/Istanbul" });
@@ -25,7 +25,7 @@ function decode(value: string) {
 }
 
 /** Etkinlik takvimden, görseller veritabanından; takvimden kaldırılmış ama fotoğrafı olan etkinlikler de açılır. */
-async function loadEvent(params: Props["params"]) {
+async function loadEvent(params: Awaited<Props["params"]>) {
   const uid = decode(params.id);
   const [events, media] = await Promise.all([getEvents(), getEventMedia(uid)]);
   const fromCalendar = events.find((e) => e.id === uid || e.id === params.id);
@@ -54,7 +54,8 @@ export async function generateStaticParams() {
   }));
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const params = await props.params;
   const { event, media } = await loadEvent(params);
 
   if (!event) {
@@ -70,7 +71,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function EventDetailPage({ params }: Props) {
+export default async function EventDetailPage(props: Props) {
+  const params = await props.params;
   const { event, media } = await loadEvent(params);
 
   if (!event) {

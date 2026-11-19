@@ -6,8 +6,8 @@ import { safeNextPath } from "@/lib/auth";
 import { publicSupabaseEnv } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 
-function siteOrigin() {
-  const h = headers();
+async function siteOrigin() {
+  const h = await headers();
   const origin = h.get("origin");
   if (origin) return origin;
   const host = h.get("x-forwarded-host") ?? h.get("host");
@@ -37,11 +37,11 @@ export async function signInWithGoogle(formData: FormData) {
   // Sağlayıcı kapalıyken kullanıcıyı Supabase'in ham hata sayfasına göndermemek için
   if (!(await isProviderEnabled("google"))) redirect(back("google-kapali"));
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",
     options: {
-      redirectTo: `${siteOrigin()}/auth/callback${nextQuery ? `?${nextQuery}` : ""}`,
+      redirectTo: `${await siteOrigin()}/auth/callback${nextQuery ? `?${nextQuery}` : ""}`,
       // Birden fazla Google hesabı açıksa hangisiyle girileceğini sor
       queryParams: { prompt: "select_account" },
     },

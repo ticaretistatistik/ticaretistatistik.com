@@ -61,7 +61,7 @@ export async function saveTicket(prev: TicketFormState, formData: FormData): Pro
   if (!TICKET_URL_PATTERN.test(url)) return { status: "error", message: "Bağlantı https:// ile başlayan bir adres ya da / ile başlayan site içi bir yol olmalı.", version: prev.version };
   if (showFrom && showUntil && new Date(showUntil) <= new Date(showFrom)) return { status: "error", message: "Bitiş, başlangıçtan sonra olmalı.", version: prev.version };
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const { error } = id ? await supabase.from("site_tickets").update(values).eq("id", id) : await supabase.from("site_tickets").insert(values);
   if (error) return { status: "error", message: error.code === "42501" ? "Bu işlem için yetkin yok." : "Bilet kaydedilemedi.", version: prev.version };
 
@@ -70,7 +70,7 @@ export async function saveTicket(prev: TicketFormState, formData: FormData): Pro
 }
 
 export async function toggleTicketAction(formData: FormData) {
-  const { error } = await createClient()
+  const { error } = await (await createClient())
     .from("site_tickets")
     .update({ active: formData.get("active") === "1" })
     .eq("id", text(formData, "id", 64));
@@ -79,7 +79,7 @@ export async function toggleTicketAction(formData: FormData) {
 }
 
 export async function deleteTicketAction(formData: FormData) {
-  const { error } = await createClient().from("site_tickets").delete().eq("id", text(formData, "id", 64));
+  const { error } = await (await createClient()).from("site_tickets").delete().eq("id", text(formData, "id", 64));
   revalidateTicket();
   redirect(error ? `${BASE}?hata=1` : `${BASE}?tamam=silindi`);
 }

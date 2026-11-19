@@ -29,7 +29,7 @@ function back(formData: FormData, result: string) {
 export async function reviewAlumniAction(formData: FormData) {
   const raw = String(formData.get("status") ?? "");
   const status = (["approved", "rejected", "inactive"].includes(raw) ? raw : "pending") as AlumniStatus;
-  const { data, error } = await createClient()
+  const { data, error } = await (await createClient())
     .from("alumni")
     .update({ status, review_note: String(formData.get("note") ?? "").trim().slice(0, 500) || null, reviewed_at: new Date().toISOString() })
     .eq("profile_id", String(formData.get("profile_id") ?? ""))
@@ -76,7 +76,7 @@ export async function saveOpportunity(prev: OpportunityFormState, formData: Form
     description,
     published: formData.get("published") === "on",
   };
-  const supabase = createClient();
+  const supabase = await createClient();
   const { error } = id ? await supabase.from("opportunities").update(values).eq("id", id) : await supabase.from("opportunities").insert(values);
   if (error) return { status: "error", message: error.code === "42501" ? "Bu işlem için yetkin yok." : "İlan kaydedilemedi." };
 
@@ -85,7 +85,7 @@ export async function saveOpportunity(prev: OpportunityFormState, formData: Form
 }
 
 export async function toggleOpportunityAction(formData: FormData) {
-  const { error } = await createClient()
+  const { error } = await (await createClient())
     .from("opportunities")
     .update({ published: formData.get("published") === "1" })
     .eq("id", String(formData.get("id") ?? ""));
@@ -93,6 +93,6 @@ export async function toggleOpportunityAction(formData: FormData) {
 }
 
 export async function deleteOpportunityAction(formData: FormData) {
-  const { error } = await createClient().from("opportunities").delete().eq("id", String(formData.get("id") ?? ""));
+  const { error } = await (await createClient()).from("opportunities").delete().eq("id", String(formData.get("id") ?? ""));
   back(formData, error ? "hata:durum" : "ilan-silindi");
 }

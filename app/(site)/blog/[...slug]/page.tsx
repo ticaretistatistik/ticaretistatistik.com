@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 export const revalidate = 3600;
 
 interface Props {
-  params: { slug: string[] };
+  params: Promise<{ slug: string[] }>;
 }
 
 export async function generateStaticParams() {
@@ -19,7 +19,8 @@ export async function generateStaticParams() {
   return posts.map((post) => ({ slug: [post.slug] }));
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const params = await props.params;
   const post = await getPublishedPost(params.slug.join("/"));
   if (!post) return {};
   return {
@@ -38,7 +39,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
-export default async function PostPage({ params }: Props) {
+export default async function PostPage(props: Props) {
+  const params = await props.params;
   const slug = params.slug.join("/");
   const [post, authors, allPosts] = await Promise.all([getPublishedPost(slug), getBlogAuthors(), getPublishedPosts()]);
   if (!post) notFound();

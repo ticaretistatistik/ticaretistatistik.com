@@ -11,13 +11,17 @@ export const metadata: Metadata = { title: "Projeyi düzenle" };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export default async function EditProjectPage({ params, searchParams }: { params: { id: string }; searchParams: { kaydedildi?: string; ekip?: string } }) {
+export default async function EditProjectPage(
+  props: { params: Promise<{ id: string }>; searchParams: Promise<{ kaydedildi?: string; ekip?: string }> }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const session = await requireRole();
   if (!session) return null;
   if (!UUID.test(params.id)) notFound();
 
   const [{ data: project }, people] = await Promise.all([
-    createClient().from("projects").select("*, project_members(person_key, role, position, authors(profile_id))").eq("id", params.id).maybeSingle(),
+    (await createClient()).from("projects").select("*, project_members(person_key, role, position, authors(profile_id))").eq("id", params.id).maybeSingle(),
     getPeopleOptions(),
   ]);
   if (!project) notFound();

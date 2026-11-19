@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import { useFormState } from "react-dom";
+import { useActionState, useEffect, useMemo, useRef, useState } from "react";
 import { AlertCircle, ClipboardList, FlaskConical } from "lucide-react";
 import { deleteProject, saveProject, type ProjectSaveState } from "@/app/yonetim/projeler/actions";
 import { parseLinks, parseResults, parseSurvey, STATUS_META, STATUSES_BY_TYPE, type ProjectStatus, type ProjectType } from "@/lib/project-meta";
 import { slugify } from "@/lib/slug";
 import type { Database } from "@/lib/supabase/database.types";
 import { cn } from "@/lib/utils";
+import { keepValues } from "@/lib/keep-form-values";
 import { Card, CoverField, PublishCard, SlugField, fieldClass, labelClass, uploadMedia } from "../form-parts";
 import { DeleteForm, RichEditor, useUnsavedWarning } from "../post-editor";
 import { LinkListEditor, ResultsEditor, type LinkDraft, type ResultDraft } from "./list-editors";
@@ -31,7 +31,7 @@ export interface ProjectEditorProps {
 
 export function ProjectEditor({ project, members: initialMembers = [], people, role, savedIntent, teamError }: ProjectEditorProps) {
   const isPublisher = role === "admin" || role === "editor";
-  const [state, formAction] = useFormState<ProjectSaveState, FormData>(
+  const [state, formAction] = useActionState<ProjectSaveState, FormData>(
     saveProject,
     teamError
       ? { status: "error", message: "Proje kaydedildi ama ekip kaydedilemedi; ekibi kontrol edip tekrar kaydet." }
@@ -112,6 +112,7 @@ export function ProjectEditor({ project, members: initialMembers = [], people, r
     <>
       <form
         action={formAction}
+        onSubmit={keepValues(formAction)}
         onChange={() => setDirty(true)}
         // Metin kutularında Enter formu göndermesin
         onKeyDown={(event) => {

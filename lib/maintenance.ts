@@ -4,7 +4,7 @@
 export const MAINTENANCE_TITLE_MAX = 80;
 export const MAINTENANCE_MESSAGE_MAX = 600;
 
-/** Panelde değişikliğin ziyaretçilere yansıma süresi (middleware önbelleği). */
+/** Panelde değişikliğin ziyaretçilere yansıma süresi (proxy önbelleği). */
 export const MAINTENANCE_CACHE_SECONDS = 15;
 
 export interface MaintenanceContent {

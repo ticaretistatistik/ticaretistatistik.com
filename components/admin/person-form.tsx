@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { useFormState, useFormStatus } from "react-dom";
+import { useActionState, useEffect, useRef, useState } from "react";
+import { useFormStatus } from "react-dom";
 import { AlertCircle, CheckCircle2, Loader2, Upload, X } from "lucide-react";
 import { savePerson, type PersonSaveState } from "@/app/yonetim/kisiler/actions";
 import { cn } from "@/lib/utils";
+import { keepValues } from "@/lib/keep-form-values";
 import { IMAGE_TYPES, fieldClass, labelClass, uploadMedia } from "./form-parts";
 import { UserAvatar } from "./user-avatar";
 
@@ -33,7 +34,7 @@ function SubmitButton({ isNew }: { isNew: boolean }) {
 
 /** Kişi ekleme/düzenleme formu. `profiles` yalnızca yöneticiye verilir (panel hesabı bağlama). */
 export function PersonForm({ person, profiles }: { person?: PersonValue; profiles?: { id: string; label: string }[] }) {
-  const [state, action] = useFormState<PersonSaveState, FormData>(savePerson, { status: "idle", version: 0 });
+  const [state, action] = useActionState<PersonSaveState, FormData>(savePerson, { status: "idle", version: 0 });
   const [name, setName] = useState(person?.name ?? "");
   const [imageUrl, setImageUrl] = useState(person?.image_url ?? "");
   const [uploading, setUploading] = useState(false);
@@ -65,6 +66,7 @@ export function PersonForm({ person, profiles }: { person?: PersonValue; profile
     <form
       ref={formRef}
       action={action}
+      onSubmit={keepValues(action)}
       onKeyDown={(event) => {
         if (event.key === "Enter" && event.target instanceof HTMLInputElement) event.preventDefault();
       }}

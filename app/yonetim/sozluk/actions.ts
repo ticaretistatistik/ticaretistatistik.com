@@ -51,7 +51,7 @@ export async function saveTerm(prev: TermFormState, formData: FormData): Promise
   if (values.definition.length < 10) return { status: "error", message: "Tanım en az 10 karakter olmalı." };
   if (!SLUG_PATTERN.test(slug)) return { status: "error", message: "Adres geçersiz." };
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const conflict = (code?: string) => (code === "23505" ? "Bu adreste başka bir terim var; adresi değiştir." : "Kaydedilemedi. Lütfen tekrar dene.");
 
   if (mode === "accept") {
@@ -85,7 +85,7 @@ export async function saveTerm(prev: TermFormState, formData: FormData): Promise
 export async function rejectSuggestionAction(formData: FormData) {
   const session = await getSession();
   if (!(await isStaff()) || !session) redirect(`${BASE}?hata=yetki`);
-  const { data, error } = await createClient()
+  const { data, error } = await (await createClient())
     .from("glossary_suggestions")
     .update({
       status: "rejected",
@@ -103,7 +103,7 @@ export async function rejectSuggestionAction(formData: FormData) {
 
 export async function deleteTermAction(formData: FormData) {
   if (!(await isStaff())) redirect(`${BASE}?sekme=terimler&hata=yetki`);
-  const { data } = await createClient().from("glossary_terms").delete().eq("id", text(formData, "id", 64)).select("slug").maybeSingle();
+  const { data } = await (await createClient()).from("glossary_terms").delete().eq("id", text(formData, "id", 64)).select("slug").maybeSingle();
   revalidateGlossary(data?.slug);
   redirect(`${BASE}?sekme=terimler&tamam=silindi`);
 }

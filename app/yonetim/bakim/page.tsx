@@ -11,7 +11,7 @@ export default async function MaintenanceAdminPage() {
   const session = await requireRole(["admin"]);
   if (!session) return null;
 
-  const { data } = await createClient().from("site_maintenance").select("enabled, title, message").maybeSingle();
+  const { data } = await (await createClient()).from("site_maintenance").select("enabled, title, message").maybeSingle();
 
   return (
     <div>

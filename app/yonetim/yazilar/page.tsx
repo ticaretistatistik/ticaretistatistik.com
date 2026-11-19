@@ -21,11 +21,12 @@ const updatedFormatter = new Intl.DateTimeFormat("tr-TR", {
   timeZone: "Europe/Istanbul",
 });
 
-export default async function PostsPage({ searchParams }: { searchParams: { durum?: string; silindi?: string } }) {
+export default async function PostsPage(props: { searchParams: Promise<{ durum?: string; silindi?: string }> }) {
+  const searchParams = await props.searchParams;
   const session = await requireRole();
   if (!session) return null;
 
-  const supabase = createClient();
+  const supabase = await createClient();
   let query = supabase
     .from("posts")
     .select("id, slug, title, status, updated_at, published_at")

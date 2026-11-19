@@ -39,9 +39,10 @@ const STEP_INDEX: Partial<Record<MentorshipStatus, number>> = { pending: 1, matc
 const button =
   "inline-flex h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-2 focus-visible:ring-offset-card";
 
-export default async function AccountPage({ searchParams }: { searchParams: Record<string, string | undefined> }) {
+export default async function AccountPage(props: { searchParams: Promise<Record<string, string | undefined>> }) {
+  const searchParams = await props.searchParams;
   const { user, profile } = await requireSession("/hesabim");
-  const supabase = createClient();
+  const supabase = await createClient();
   const [{ data: requests }, { data: mentor }, { data: contacts }, { data: assigned }, publicMentors, { data: alumnus }, { data: member }] = await Promise.all([
     supabase.from("mentorship_requests").select("*").eq("student_id", user.id).order("created_at", { ascending: false }),
     supabase.from("mentors").select("status, review_note").eq("profile_id", user.id).maybeSingle(),

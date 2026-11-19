@@ -6,20 +6,19 @@ import Link from "next/link";
 import { ArrowLeft, Calendar, LayoutGrid } from "lucide-react";
 
 interface ArchivePageProps {
-  params: {
+  params: Promise<{
     slug: string[];
-  };
+  }>;
 }
 
-async function getArchiveFromParams({ params }: ArchivePageProps) {
+async function getArchiveFromParams({ params }: { params: Awaited<ArchivePageProps["params"]> }) {
   const slug = params.slug?.join("/") || "";
   const event = archive.find((p) => p.slug === slug || p.slug.split("/").pop() === slug);
   return event || null;
 }
 
-export async function generateMetadata({
-  params,
-}: ArchivePageProps): Promise<Metadata> {
+export async function generateMetadata(props: ArchivePageProps): Promise<Metadata> {
+  const params = await props.params;
   const event = await getArchiveFromParams({ params });
   if (!event) return {};
   return {
@@ -37,7 +36,8 @@ export async function generateStaticParams() {
   }));
 }
 
-export default async function ArchiveEventPage({ params }: ArchivePageProps) {
+export default async function ArchiveEventPage(props: ArchivePageProps) {
+  const params = await props.params;
   const event = await getArchiveFromParams({ params });
 
   if (!event) {

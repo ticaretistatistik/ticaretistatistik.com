@@ -208,7 +208,7 @@ Sitenin sağ altında beliren retro "davetiye" bileti; bir etkinliğe, kayıt fo
 
 `/yonetim/bakim` (yalnızca yönetici) sayfasından site ziyaretçilere kapatılır; başlık ve mesaj aynı sayfadan düzenlenir, canlı önizlenir.
 
-- Bakım açıkken ziyaretçiler tüm sayfalarda `503` yanıtıyla bakım sayfasını görür, `/api/*` istekleri JSON `503` döner. Kontrol `middleware.ts` içinde yapılır.
+- Bakım açıkken ziyaretçiler tüm sayfalarda `503` yanıtıyla bakım sayfasını görür, `/api/*` istekleri JSON `503` döner. Kontrol `proxy.ts` içinde yapılır (Next 16'da `middleware`'in yeni adı).
 - `/giris`, `/auth/*` ve `/yonetim` her zaman açıktır. Giriş yapmış yönetici ve editörler siteyi normal görür; panelin üstünde bakımın açık olduğu hatırlatılır.
 - Değişiklik ziyaretçilere **en geç 15 saniyede** yansır. Durum okunamazsa son bilinen durum korunur, hiç bilgi yoksa site açık kalır.
 - Ayar `site_maintenance` tablosunda tek satır olarak tutulur.

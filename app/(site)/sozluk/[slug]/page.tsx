@@ -9,14 +9,15 @@ import { cn } from "@/lib/utils";
 export const revalidate = 600;
 
 interface Props {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }
 
 export async function generateStaticParams() {
   return (await getPublishedTerms()).map((term) => ({ slug: term.slug }));
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const params = await props.params;
   const term = await getPublishedTerm(params.slug);
   if (!term) return {};
   const title = term.en ? `${term.term} (${term.en})` : term.term;
@@ -30,7 +31,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
-export default async function TermPage({ params }: Props) {
+export default async function TermPage(props: Props) {
+  const params = await props.params;
   const [term, terms] = await Promise.all([getPublishedTerm(params.slug), getPublishedTerms()]);
   if (!term) notFound();
 

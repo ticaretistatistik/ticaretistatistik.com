@@ -49,7 +49,7 @@ export async function submitGlossarySuggestion(prev: SuggestionState, formData: 
   if (showName && !contributorName) fieldErrors.contributor_name = "Adının görünmesini istiyorsan adını yaz.";
   if (Object.keys(fieldErrors).length) return { status: "error", message: "Formdaki eksikleri tamamla.", fieldErrors, version: prev.version };
 
-  const forwarded = headers().get("x-forwarded-for");
+  const forwarded = (await headers()).get("x-forwarded-for");
   const verified = await verifyTurnstile(String(formData.get("cf-turnstile-response") ?? ""), forwarded?.split(",")[0]?.trim());
   if (!verified) return { status: "error", message: "Robot doğrulaması tamamlanamadı. Kutucuğu yeniden işaretleyip tekrar dene.", version: (prev.version ?? 0) + 1 };
 

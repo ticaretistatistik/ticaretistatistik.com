@@ -1,12 +1,13 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { useFormState, useFormStatus } from "react-dom";
+import { useActionState, type ReactNode } from "react";
+import { useFormStatus } from "react-dom";
 import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 import { saveAlumniProfile, type AlumniFormState } from "@/app/(site)/mezun-agi/actions";
 import { fieldClass, labelClass } from "@/components/admin/form-parts";
 import { ALUMNI_CONSENT_TEXT, DEGREES, SECTORS, type AlumniRow } from "@/lib/network";
 import { cn } from "@/lib/utils";
+import { keepValues } from "@/lib/keep-form-values";
 
 function Field({ id, label, hint, error, children, className }: { id: string; label: ReactNode; hint?: string; error?: string; children: ReactNode; className?: string }) {
   return (
@@ -49,13 +50,14 @@ function Submit({ children }: { children: ReactNode }) {
 
 /** Mezun rehberi profili: ilk katılım ve düzenleme. */
 export function AlumniForm({ alumnus, defaultName, isMentor }: { alumnus?: AlumniRow; defaultName?: string; isMentor: boolean }) {
-  const [state, action] = useFormState<AlumniFormState, FormData>(saveAlumniProfile, { status: "idle" });
+  const [state, action] = useActionState<AlumniFormState, FormData>(saveAlumniProfile, { status: "idle" });
   const errors = state.fieldErrors ?? {};
   const isNew = !alumnus;
 
   return (
     <form
       action={action}
+      onSubmit={keepValues(action)}
       onKeyDown={(event) => {
         if (event.key === "Enter" && event.target instanceof HTMLInputElement) event.preventDefault();
       }}

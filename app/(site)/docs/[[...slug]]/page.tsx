@@ -6,21 +6,20 @@ import { Metadata } from "next";
 import { Book, Code, Database, LineChart } from "lucide-react";
 
 interface DocPageProps {
-  params: {
+  params: Promise<{
     slug: string[];
-  };
+  }>;
 }
 
-async function getDocFromParams({ params }: DocPageProps) {
+async function getDocFromParams({ params }: { params: Awaited<DocPageProps["params"]> }) {
   const slug = params.slug?.join("/") || "";
   const doc = docs.find((doc) => doc.slug === slug);
   if (!doc) return null;
   return doc;
 }
 
-export async function generateMetadata({
-  params,
-}: DocPageProps): Promise<Metadata> {
+export async function generateMetadata(props: DocPageProps): Promise<Metadata> {
+  const params = await props.params;
   const doc = await getDocFromParams({ params });
   if (!doc) return {};
   return {
@@ -40,7 +39,8 @@ export async function generateStaticParams() {
   return paths;
 }
 
-export default async function DocPage({ params }: DocPageProps) {
+export default async function DocPage(props: DocPageProps) {
+  const params = await props.params;
   const doc = await getDocFromParams({ params });
 
   if (!doc) {

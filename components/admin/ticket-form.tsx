@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
-import { useFormState, useFormStatus } from "react-dom";
+import { useActionState, useEffect, useState, type ReactNode } from "react";
+import { useFormStatus } from "react-dom";
 import { AlertCircle, CalendarPlus, Check, CheckCircle2, Loader2 } from "lucide-react";
 import { saveTicket, type TicketFormState } from "@/app/yonetim/bilet/actions";
 import { TicketArt } from "@/components/ticket/ticket-art";
 import { TICKET_THEMES, fromLocalInput, toLocalInput, type TicketRow, type TicketTheme } from "@/lib/ticket";
 import { cn } from "@/lib/utils";
+import { keepValues } from "@/lib/keep-form-values";
 import { fieldClass, labelClass } from "./form-parts";
 
 export interface UpcomingEvent {
@@ -46,7 +47,7 @@ const empty = { kicker: "Davetlisin", title: "", event_at: "", location: "", cta
 
 /** Duyuru bileti formu: canlı önizleme ve yaklaşan etkinlikten doldurma. */
 export function TicketForm({ ticket, events = [] }: { ticket?: TicketRow; events?: UpcomingEvent[] }) {
-  const [state, action] = useFormState<TicketFormState, FormData>(saveTicket, { status: "idle", version: 0 });
+  const [state, action] = useActionState<TicketFormState, FormData>(saveTicket, { status: "idle", version: 0 });
   const initial = ticket
     ? {
         kicker: ticket.kicker,
@@ -91,6 +92,7 @@ export function TicketForm({ ticket, events = [] }: { ticket?: TicketRow; events
   return (
     <form
       action={action}
+      onSubmit={keepValues(action)}
       onKeyDown={(event) => {
         if (event.key === "Enter" && event.target instanceof HTMLInputElement) event.preventDefault();
       }}

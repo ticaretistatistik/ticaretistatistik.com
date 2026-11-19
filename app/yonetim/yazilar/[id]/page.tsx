@@ -10,12 +10,16 @@ export const metadata: Metadata = { title: "Yazıyı düzenle" };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export default async function EditPostPage({ params, searchParams }: { params: { id: string }; searchParams: { kaydedildi?: string } }) {
+export default async function EditPostPage(
+  props: { params: Promise<{ id: string }>; searchParams: Promise<{ kaydedildi?: string }> }
+) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const session = await requireRole();
   if (!session) return null;
   if (!UUID.test(params.id)) notFound();
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const [{ data: post }, { data: authors }] = await Promise.all([
     supabase.from("posts").select("*").eq("id", params.id).maybeSingle(),
     supabase.from("authors").select("key, name").order("name"),

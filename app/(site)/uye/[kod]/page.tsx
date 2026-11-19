@@ -23,7 +23,8 @@ const RESULT = {
   invalid: { icon: ShieldX, title: "Kart doğrulanamadı", text: "Bu kod geçerli bir üyelik kartına ait değil.", box: "border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300" },
 };
 
-export default async function VerifyMemberPage({ params }: { params: { kod: string } }) {
+export default async function VerifyMemberPage(props: { params: Promise<{ kod: string }> }) {
+  const params = await props.params;
   const member = await verify(params.kod);
   const result = RESULT[member ? (member.is_valid ? "valid" : "expired") : "invalid"];
   const Icon = result.icon;

@@ -39,11 +39,14 @@ const button =
 const fieldClass =
   "w-full rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-brand-accent focus:outline-none";
 
-export default async function NetworkAdminPage({ searchParams }: { searchParams: { sekme?: string; durum?: string; tamam?: string; hata?: string } }) {
+export default async function NetworkAdminPage(
+  props: { searchParams: Promise<{ sekme?: string; durum?: string; tamam?: string; hata?: string }> }
+) {
+  const searchParams = await props.searchParams;
   const session = await requireRole(["admin", "editor"]);
   if (!session) return null;
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const [{ data: alumniRows }, { data: opportunityRows }, { data: mentorRows }, { data: usersData }] = await Promise.all([
     supabase.from("alumni").select("*").order("created_at", { ascending: false }),
     supabase.from("opportunities").select("*").order("created_at", { ascending: false }),

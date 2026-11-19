@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
-import { useFormState, useFormStatus } from "react-dom";
+import { useActionState, useEffect, useState, type ReactNode } from "react";
+import { useFormStatus } from "react-dom";
 import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 import { saveMaintenance, type MaintenanceFormState } from "@/app/yonetim/bakim/actions";
 import { Pill } from "@/components/mentorship/parts";
 import { MAINTENANCE_MESSAGE_MAX, MAINTENANCE_TITLE_MAX, renderMaintenancePage } from "@/lib/maintenance";
 import { cn } from "@/lib/utils";
+import { keepValues } from "@/lib/keep-form-values";
 import { fieldClass, labelClass } from "./form-parts";
 
 const buttonClass =
@@ -33,7 +34,7 @@ function SubmitButton({ intent, confirm, className, children }: { intent: string
 
 /** Bakım modunu açıp kapatma, metni düzenleme ve bakım sayfasının canlı önizlemesi. */
 export function MaintenanceForm({ enabled, title, message }: { enabled: boolean; title: string; message: string }) {
-  const [state, action] = useFormState<MaintenanceFormState, FormData>(saveMaintenance, { status: "idle" });
+  const [state, action] = useActionState<MaintenanceFormState, FormData>(saveMaintenance, { status: "idle" });
   const [values, setValues] = useState({ title, message });
   const [preview, setPreview] = useState(() => renderMaintenancePage({ title, message }));
   const dirty = values.title !== title || values.message !== message;
@@ -47,6 +48,7 @@ export function MaintenanceForm({ enabled, title, message }: { enabled: boolean;
   return (
     <form
       action={action}
+      onSubmit={keepValues(action)}
       onKeyDown={(event) => {
         if (event.key === "Enter" && event.target instanceof HTMLInputElement) event.preventDefault();
       }}

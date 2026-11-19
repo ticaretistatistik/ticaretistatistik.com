@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 
 /** Panelde kişi seçicide kullanılan liste (ada göre). */
 export async function getPeopleOptions(): Promise<Person[]> {
-  const { data } = await createClient().from("authors").select("key, name, title, image_url").order("name");
+  const { data } = await (await createClient()).from("authors").select("key, name, title, image_url").order("name");
   return (data ?? []).map((person) => ({ key: person.key, name: person.name, title: person.title, imageUrl: person.image_url }));
 }
 

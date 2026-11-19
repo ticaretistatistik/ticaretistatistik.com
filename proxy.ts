@@ -5,7 +5,7 @@ import { updateSession } from "@/lib/supabase/middleware";
 /** Oturumu yenilenen sayfalar; herkese açık sayfalar oturum okumaz ve statik kalır. */
 const SESSION_PATHS = [/^\/yonetim(\/|$)/, /^\/giris\/?$/, /^\/hesabim(\/|$)/, /^\/mentor(\/|$)/, /^\/mentorluk\/(basvuru|mentor-ol)\/?$/, /^\/mezun-agi\/katil\/?$/, /^\/uyelik(\/|$)/, /^\/hata-onizleme\/?$/];
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const maintenance = await maintenanceGate(request);
   if (maintenance) return maintenance;
 

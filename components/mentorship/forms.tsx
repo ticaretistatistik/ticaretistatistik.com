@@ -1,13 +1,14 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import { useFormState, useFormStatus } from "react-dom";
+import { useActionState, useState, type ReactNode } from "react";
+import { useFormStatus } from "react-dom";
 import { AlertCircle, Check, CheckCircle2, Loader2 } from "lucide-react";
 import { submitMentorApplication, submitMentorshipRequest, updateMentorProfile, type MentorshipFormState } from "@/app/(site)/mentorluk/actions";
 import { fieldClass, labelClass } from "@/components/admin/form-parts";
 import { CLASS_YEARS, CONSENT_TEXT, MEETING_LABEL, TOPICS, mentorHeadline, type MeetingPref, type MentorRow, type PublicMentor } from "@/lib/mentorship";
 import { SECTORS } from "@/lib/network";
 import { cn } from "@/lib/utils";
+import { keepValues } from "@/lib/keep-form-values";
 
 function FieldError({ message }: { message?: string }) {
   if (!message) return null;
@@ -145,12 +146,12 @@ const noEnterSubmit = (event: React.KeyboardEvent<HTMLFormElement>) => {
 // Öğrenci başvurusu
 // ---------------------------------------------------------------------
 export function MentorshipRequestForm({ defaultName, mentors, preferredId }: { defaultName: string; mentors: PublicMentor[]; preferredId?: string }) {
-  const [state, action] = useFormState<MentorshipFormState, FormData>(submitMentorshipRequest, { status: "idle" });
+  const [state, action] = useActionState<MentorshipFormState, FormData>(submitMentorshipRequest, { status: "idle" });
   const errors = state.fieldErrors ?? {};
   const selectable = mentors.filter((mentor) => mentor.accepting && mentor.open_slots > 0);
 
   return (
-    <form action={action} onKeyDown={noEnterSubmit} className="space-y-6" noValidate>
+    <form action={action} onSubmit={keepValues(action)} onKeyDown={noEnterSubmit} className="space-y-6" noValidate>
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <Field id="full_name" label="Ad soyad" error={errors.full_name}>
           <input id="full_name" name="full_name" defaultValue={defaultName} maxLength={80} autoComplete="name" className={fieldClass} />
@@ -216,7 +217,7 @@ export function MentorshipRequestForm({ defaultName, mentors, preferredId }: { d
 type MentorPrefill = Partial<Pick<MentorRow, "full_name" | "job_title" | "company" | "sector" | "is_alumni" | "grad_year" | "linkedin_url">>;
 
 export function MentorForm({ mode, defaultName, mentor, prefill }: { mode: "apply" | "edit"; defaultName?: string; mentor?: MentorRow; prefill?: MentorPrefill }) {
-  const [state, action] = useFormState<MentorshipFormState, FormData>(mode === "apply" ? submitMentorApplication : updateMentorProfile, { status: "idle" });
+  const [state, action] = useActionState<MentorshipFormState, FormData>(mode === "apply" ? submitMentorApplication : updateMentorProfile, { status: "idle" });
   // Başvuruda mezun kaydı varsa bilgiler oradan gelir
   const base: MentorPrefill | undefined = mentor ?? prefill;
   const [isAlumni, setIsAlumni] = useState(base?.is_alumni ?? false);
@@ -224,7 +225,7 @@ export function MentorForm({ mode, defaultName, mentor, prefill }: { mode: "appl
   const id = (name: string) => `${mode}-${name}`;
 
   return (
-    <form action={action} onKeyDown={noEnterSubmit} className="space-y-6" noValidate>
+    <form action={action} onSubmit={keepValues(action)} onKeyDown={noEnterSubmit} className="space-y-6" noValidate>
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <Field id={id("full_name")} label="Ad soyad" error={errors.full_name}>
           <input id={id("full_name")} name="full_name" defaultValue={base?.full_name ?? defaultName} maxLength={80} className={fieldClass} />

@@ -20,14 +20,15 @@ function decode(value: string) {
   }
 }
 
-export default async function EventMediaPage({ params }: { params: { uid: string } }) {
+export default async function EventMediaPage(props: { params: Promise<{ uid: string }> }) {
+  const params = await props.params;
   const session = await requireRole(["admin", "editor"]);
   if (!session) return null;
 
   const uid = decode(params.uid);
   const [events, { data: media }] = await Promise.all([
     getEvents().catch(() => []),
-    createClient()
+    (await createClient())
       .from("event_media")
       .select("title, starts_at, poster_path, poster_width, poster_height, event_photos(id, path, width, height, position, created_at)")
       .eq("event_uid", uid)

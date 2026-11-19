@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 /**
  * Oturum ve menü rozetleri sunucudan gelene kadar panel iskeleti akış hâlinde gösterilir:
  * sayfa yenilendiğinde tarayıcı boş beklemez, hemen açılış ekranını (PanelBoot) çizer.
- * Giriş yapmamış ziyaretçiyi middleware bu noktaya gelmeden giriş sayfasına yönlendirir.
+ * Giriş yapmamış ziyaretçiyi proxy (proxy.ts) bu noktaya gelmeden giriş sayfasına yönlendirir.
  */
 export default function PanelLayout({ children }: { children: ReactNode }) {
   return (
@@ -43,7 +43,7 @@ async function PanelFrame({ children }: { children: ReactNode }) {
   const badges: Record<string, number> = {};
   let maintenanceOn = false;
   if (role === "admin" || role === "editor") {
-    const supabase = createClient();
+    const supabase = await createClient();
     const [{ count: requests }, { count: mentors }, { count: alumni }, { count: suggestions }, { data: maintenance }, { count: members }] = await Promise.all([
       supabase.from("mentorship_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
       supabase.from("mentors").select("profile_id", { count: "exact", head: true }).eq("status", "pending"),

@@ -34,12 +34,15 @@ const button =
 const fieldClass =
   "w-full rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-brand-accent focus:outline-none";
 
-export default async function MembersAdminPage({ searchParams }: { searchParams: { durum?: string; tamam?: string; hata?: string } }) {
+export default async function MembersAdminPage(
+  props: { searchParams: Promise<{ durum?: string; tamam?: string; hata?: string }> }
+) {
+  const searchParams = await props.searchParams;
   const session = await requireRole(["admin", "editor"]);
   if (!session) return null;
 
   const [{ data: rows }, { data: usersData }] = await Promise.all([
-    createClient().from("members").select("*").order("created_at", { ascending: false }),
+    (await createClient()).from("members").select("*").order("created_at", { ascending: false }),
     // Üye e-postaları için (birim kontrolü yukarıda yapıldı)
     createAdminClient().auth.admin.listUsers({ perPage: 1000 }),
   ]);

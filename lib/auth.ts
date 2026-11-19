@@ -19,7 +19,7 @@ export interface SessionInfo {
 
 /** Oturumdaki kullanıcı ve profili; oturum yoksa null. */
 export async function getSession(): Promise<SessionInfo | null> {
-  const supabase = createClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();

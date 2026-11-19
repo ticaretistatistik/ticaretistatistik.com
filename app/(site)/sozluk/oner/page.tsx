@@ -7,7 +7,8 @@ import { turnstileSiteKey } from "@/lib/turnstile";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Terim öner — İstatistik Sözlüğü", robots: { index: false } };
 
-export default async function SuggestTermPage({ searchParams }: { searchParams: { terim?: string; ad?: string } }) {
+export default async function SuggestTermPage(props: { searchParams: Promise<{ terim?: string; ad?: string }> }) {
+  const searchParams = await props.searchParams;
   const target = searchParams.terim ? await getPublishedTermFresh(searchParams.terim) : null;
   const siteKey = turnstileSiteKey();
 

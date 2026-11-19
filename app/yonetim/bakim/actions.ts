@@ -35,7 +35,7 @@ export async function saveMaintenance(_prev: MaintenanceFormState, formData: For
     ...(intent === "enable" ? { enabled: true } : intent === "disable" ? { enabled: false } : {}),
   };
 
-  const { error } = await createClient().from("site_maintenance").update(values).eq("id", true).select("id").single();
+  const { error } = await (await createClient()).from("site_maintenance").update(values).eq("id", true).select("id").single();
   if (error) return { status: "error", message: "Kaydedilemedi; sayfayı yenileyip tekrar dene." };
 
   revalidatePath("/yonetim", "layout");

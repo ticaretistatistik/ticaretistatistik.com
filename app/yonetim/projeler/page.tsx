@@ -18,11 +18,12 @@ const FILTERS: (PublishStatus | "tumu")[] = ["tumu", "draft", "review", "publish
 
 const updatedFormatter = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Istanbul" });
 
-export default async function ProjectsAdminPage({ searchParams }: { searchParams: { durum?: string; silindi?: string } }) {
+export default async function ProjectsAdminPage(props: { searchParams: Promise<{ durum?: string; silindi?: string }> }) {
+  const searchParams = await props.searchParams;
   const session = await requireRole();
   if (!session) return null;
 
-  const { data } = await createClient()
+  const { data } = await (await createClient())
     .from("projects")
     .select("id, slug, title, type, status, publish_status, updated_at, created_by, project_members(person_key, role, position, authors(name, image_url, profile_id))")
     .order("updated_at", { ascending: false });

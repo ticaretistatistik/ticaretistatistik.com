@@ -9,12 +9,13 @@ import { FormShell, Notice, primaryButton } from "../form-shell";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Mentör talep et", robots: { index: false } };
 
-export default async function MentorshipRequestPage({ searchParams }: { searchParams: { mentor?: string } }) {
+export default async function MentorshipRequestPage(props: { searchParams: Promise<{ mentor?: string }> }) {
+  const searchParams = await props.searchParams;
   const next = `/mentorluk/basvuru${searchParams.mentor ? `?mentor=${encodeURIComponent(searchParams.mentor)}` : ""}`;
   const { user, profile } = await requireSession(next);
 
   const [{ data: open }, mentors] = await Promise.all([
-    createClient().from("mentorship_requests").select("id").eq("student_id", user.id).in("status", ["pending", "matched", "active"]).maybeSingle(),
+    (await createClient()).from("mentorship_requests").select("id").eq("student_id", user.id).in("status", ["pending", "matched", "active"]).maybeSingle(),
     getPublicMentors(),
   ]);
 

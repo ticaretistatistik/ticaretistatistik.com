@@ -50,7 +50,7 @@ export async function savePerson(prev: PersonSaveState, formData: FormData): Pro
     values.profile_id = UUID.test(profileId) ? profileId : null;
   }
 
-  const supabase = createClient();
+  const supabase = await createClient();
   let error;
   if (existingKey) {
     ({ error } = await supabase.from("authors").update(values).eq("key", existingKey));
@@ -76,7 +76,7 @@ export async function deletePerson(formData: FormData) {
   if (session?.profile?.role !== "admin") throw new Error("Yalnızca yöneticiler kişi silebilir.");
 
   const key = String(formData.get("key") ?? "");
-  const supabase = createClient();
+  const supabase = await createClient();
   const [{ count: projectCount }, { count: postCount }] = await Promise.all([
     supabase.from("project_members").select("person_key", { count: "exact", head: true }).eq("person_key", key),
     supabase.from("posts").select("id", { count: "exact", head: true }).contains("author_keys", [key]),

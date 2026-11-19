@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Mezun ağına katıl", robots: { ind
 
 export default async function JoinNetworkPage() {
   const { user, profile } = await requireSession("/mezun-agi/katil");
-  const supabase = createClient();
+  const supabase = await createClient();
   const [{ data: alumnus }, { data: mentor }] = await Promise.all([
     supabase.from("alumni").select("*").eq("profile_id", user.id).maybeSingle(),
     supabase.from("mentors").select("profile_id").eq("profile_id", user.id).maybeSingle(),

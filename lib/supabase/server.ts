@@ -8,9 +8,9 @@ import { publicSupabaseEnv } from "./env";
  * Oturum çerezlerini okur; erişim kuralları (RLS) giriş yapan kullanıcıya göre uygulanır.
  * Her istekte yeniden oluşturun — istemciyi istekler arasında paylaşmayın.
  */
-export function createClient() {
+export async function createClient() {
   const { url, publishableKey } = publicSupabaseEnv();
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
 
   return createServerClient<Database>(url, publishableKey, {
     cookies: {
@@ -22,7 +22,7 @@ export function createClient() {
           cookiesToSet.forEach(({ name, value, options }) => cookieStore.set(name, value, options));
         } catch {
           // Sunucu bileşeninden çağrıldığında çerez yazılamaz; oturum yenilemesini
-          // middleware üstlenir. Server Action / Route Handler içinde yazma çalışır.
+          // proxy (proxy.ts) üstlenir. Server Action / Route Handler içinde yazma çalışır.
         }
       },
     },

@@ -74,13 +74,14 @@ function EventList({ title, rows, empty }: { title: string; rows: Row[]; empty?:
   );
 }
 
-export default async function EventMediaListPage({ searchParams }: { searchParams: { q?: string } }) {
+export default async function EventMediaListPage(props: { searchParams: Promise<{ q?: string }> }) {
+  const searchParams = await props.searchParams;
   const session = await requireRole(["admin", "editor"]);
   if (!session) return null;
 
   const [events, { data: media }] = await Promise.all([
     getEvents().catch(() => []),
-    createClient().from("event_media").select("event_uid, title, starts_at, poster_path, event_photos(count)"),
+    (await createClient()).from("event_media").select("event_uid, title, starts_at, poster_path, event_photos(count)"),
   ]);
   const byUid = new Map((media ?? []).map((row) => [row.event_uid, row]));
   const query = normalize((searchParams.q ?? "").trim().slice(0, 80));

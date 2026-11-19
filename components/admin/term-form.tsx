@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { useFormState, useFormStatus } from "react-dom";
+import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
+import { useFormStatus } from "react-dom";
 import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 import { saveTerm, type TermFormState } from "@/app/yonetim/sozluk/actions";
 import { termSlug } from "@/lib/glossary";
 import { cn } from "@/lib/utils";
+import { keepValues } from "@/lib/keep-form-values";
 import { fieldClass, labelClass } from "./form-parts";
 
 function Submit({ children }: { children: ReactNode }) {
@@ -39,7 +40,7 @@ export interface TermValues {
  * göstermeyi seçtiyse kendiliğinden eklenir); "create": yeni terim; "edit": mevcut terim.
  */
 export function TermForm({ mode, values, suggestionId }: { mode: "accept" | "create" | "edit"; values?: TermValues; suggestionId?: string }) {
-  const [state, action] = useFormState<TermFormState, FormData>(saveTerm, { status: "idle", version: 0 });
+  const [state, action] = useActionState<TermFormState, FormData>(saveTerm, { status: "idle", version: 0 });
   const [term, setTerm] = useState(values?.term ?? "");
   const [slug, setSlug] = useState(values?.slug ?? "");
   const [slugTouched, setSlugTouched] = useState(Boolean(values?.slug));
@@ -60,6 +61,7 @@ export function TermForm({ mode, values, suggestionId }: { mode: "accept" | "cre
     <form
       ref={formRef}
       action={action}
+      onSubmit={keepValues(action)}
       onKeyDown={(event) => {
         if (event.key === "Enter" && event.target instanceof HTMLInputElement) event.preventDefault();
       }}

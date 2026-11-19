@@ -33,17 +33,17 @@ function back(formData: FormData, result: { ok: string } | { error: PostgrestErr
 const id = (formData: FormData, key: string) => String(formData.get(key) ?? "");
 
 export async function assignMentorAction(formData: FormData) {
-  const { error } = await createClient().rpc("assign_mentor", { p_request_id: id(formData, "request_id"), p_mentor_id: id(formData, "mentor_id") });
+  const { error } = await (await createClient()).rpc("assign_mentor", { p_request_id: id(formData, "request_id"), p_mentor_id: id(formData, "mentor_id") });
   back(formData, error ? { error } : { ok: "eslestirildi" });
 }
 
 export async function unassignMentorAction(formData: FormData) {
-  const { error } = await createClient().rpc("unassign_mentor", { p_request_id: id(formData, "request_id") });
+  const { error } = await (await createClient()).rpc("unassign_mentor", { p_request_id: id(formData, "request_id") });
   back(formData, error ? { error } : { ok: "geri-alindi" });
 }
 
 export async function rejectRequestAction(formData: FormData) {
-  const { error } = await createClient().rpc("reject_mentorship_request", {
+  const { error } = await (await createClient()).rpc("reject_mentorship_request", {
     p_request_id: id(formData, "request_id"),
     p_note: String(formData.get("note") ?? "").slice(0, 500),
   });
@@ -51,14 +51,14 @@ export async function rejectRequestAction(formData: FormData) {
 }
 
 export async function completeRequestAction(formData: FormData) {
-  const { error } = await createClient().rpc("complete_mentorship", { p_request_id: id(formData, "request_id") });
+  const { error } = await (await createClient()).rpc("complete_mentorship", { p_request_id: id(formData, "request_id") });
   back(formData, error ? { error } : { ok: "tamamlandi" });
 }
 
 export async function reviewMentorAction(formData: FormData) {
   const raw = String(formData.get("status") ?? "");
   const status = (["approved", "rejected", "inactive"].includes(raw) ? raw : "pending") as MentorStatus;
-  const { error } = await createClient().rpc("review_mentor", {
+  const { error } = await (await createClient()).rpc("review_mentor", {
     p_mentor_id: id(formData, "mentor_id"),
     p_status: status,
     p_note: String(formData.get("note") ?? "").slice(0, 500),

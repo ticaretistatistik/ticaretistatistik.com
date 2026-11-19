@@ -11,7 +11,7 @@ export default async function NewPostPage() {
   const session = await requireRole();
   if (!session) return null;
 
-  const { data: authors } = await createClient().from("authors").select("key, name").order("name");
+  const { data: authors } = await (await createClient()).from("authors").select("key, name").order("name");
 
   return (
     <div>

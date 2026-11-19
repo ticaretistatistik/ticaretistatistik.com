@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { requireRole } from "@/lib/auth";
 import { getEvents } from "@/lib/calendar";
 import { EVENT_MEDIA_TAG, MAX_EVENT_PHOTOS, isEventImagePath, thumbPath, type StoredImage } from "@/lib/event-media";
@@ -23,20 +23,21 @@ function validImage(uid: string, image: unknown): image is StoredImage {
 }
 
 function refresh() {
-  revalidateTag(EVENT_MEDIA_TAG);
+  // Anında geçersiz kılar (Next 16'da revalidateTag eskiyi gösterip arkada yeniler)
+  updateTag(EVENT_MEDIA_TAG);
   revalidatePath("/etkinlikler", "layout");
   revalidatePath("/arsiv");
   revalidatePath("/yonetim/etkinlikler", "layout");
 }
 
-async function removeFiles(supabase: ReturnType<typeof createClient>, paths: string[]) {
+async function removeFiles(supabase: Awaited<ReturnType<typeof createClient>>, paths: string[]) {
   if (!paths.length) return;
   const { error } = await supabase.storage.from("media").remove(paths.flatMap((path) => [path, thumbPath(path)]));
   if (error) console.error("Etkinlik görseli depodan silinemedi:", error.message);
 }
 
 /** Etkinliğin kaydı yoksa takvimden ad ve tarihle oluşturur; varsa bu bilgileri tazeler. */
-async function ensureEvent(supabase: ReturnType<typeof createClient>, uid: string): Promise<string | null> {
+async function ensureEvent(supabase: Awaited<ReturnType<typeof createClient>>, uid: string): Promise<string | null> {
   const event = (await getEvents()).find((item) => item.id === uid);
   if (event) {
     const { error } = await supabase

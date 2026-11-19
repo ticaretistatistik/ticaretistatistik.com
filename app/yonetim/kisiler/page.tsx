@@ -15,12 +15,13 @@ const MESSAGES: Record<string, { ok: boolean; text: string }> = {
   silinemedi: { ok: false, text: "Kişi silinemedi." },
 };
 
-export default async function PeoplePage({ searchParams }: { searchParams: { silindi?: string; hata?: string } }) {
+export default async function PeoplePage(props: { searchParams: Promise<{ silindi?: string; hata?: string }> }) {
+  const searchParams = await props.searchParams;
   const session = await requireRole(["admin", "editor"]);
   if (!session) return null;
   const isAdmin = session.role === "admin";
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const [{ data: people }, { data: memberships }, { data: posts }] = await Promise.all([
     supabase.from("authors").select("key, name, title, url, image_url, profile_id").order("name"),
     supabase.from("project_members").select("person_key"),

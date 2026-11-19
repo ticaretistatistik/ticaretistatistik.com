@@ -18,7 +18,8 @@ const ERRORS: Record<string, string> = {
   "kayit-kapali": "Bu Google hesabıyla henüz kayıt yok ve yeni kayıtlar şu an kapalı. Topluluk yönetimine yaz.",
 };
 
-export default async function LoginPage({ searchParams }: { searchParams: { next?: string; hata?: string } }) {
+export default async function LoginPage(props: { searchParams: Promise<{ next?: string; hata?: string }> }) {
+  const searchParams = await props.searchParams;
   // next yoksa girişten sonra role göre yönlendirilir (panel ekibi → /yonetim, diğerleri → /hesabim)
   const next = safeNextPath(searchParams.next, "");
   const session = await getSession();

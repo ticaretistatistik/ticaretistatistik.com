@@ -43,9 +43,10 @@ const INTRO = {
   inactive: "Üyeliğin şu an pasif.",
 };
 
-export default async function MembershipPage({ searchParams }: { searchParams: Record<string, string | undefined> }) {
+export default async function MembershipPage(props: { searchParams: Promise<Record<string, string | undefined>> }) {
+  const searchParams = await props.searchParams;
   const { user, profile } = await requireSession("/uyelik");
-  const { data: member } = await createClient().from("members").select("*").eq("profile_id", user.id).maybeSingle();
+  const { data: member } = await (await createClient()).from("members").select("*").eq("profile_id", user.id).maybeSingle();
 
   const state = member ? memberState(member) : null;
   const flash = Object.entries(searchParams)

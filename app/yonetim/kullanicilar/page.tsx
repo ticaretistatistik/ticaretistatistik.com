@@ -28,16 +28,17 @@ const MESSAGES: Record<string, { ok: boolean; text: string }> = {
   silinemedi: { ok: false, text: "Kullanıcı silinemedi. Lütfen tekrar dene." },
 };
 
-export default async function UsersPage({
-  searchParams,
-}: {
-  searchParams: { kaydedildi?: string; silindi?: string; hata?: string; grup?: string };
-}) {
+export default async function UsersPage(
+  props: {
+    searchParams: Promise<{ kaydedildi?: string; silindi?: string; hata?: string; grup?: string }>;
+  }
+) {
+  const searchParams = await props.searchParams;
   // Yalnızca yöneticiler: aşağıdaki gizli anahtarlı istemci bu kontrolden sonra kullanılır
   const session = await requireRole(["admin"]);
   if (!session) return null;
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const [{ data: profiles }, { data: usersData }, { data: mentorRows }, { data: requestRows }, { data: alumniRows }] = await Promise.all([
     supabase.from("profiles").select("id, full_name, avatar_url, role, created_at").order("created_at"),
     createAdminClient().auth.admin.listUsers({ perPage: 1000 }),

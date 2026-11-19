@@ -9,9 +9,10 @@ import { FormShell, Notice, primaryButton } from "../form-shell";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Mentör ol", robots: { index: false } };
 
-export default async function BecomeMentorPage({ searchParams }: { searchParams: { mezun?: string } }) {
+export default async function BecomeMentorPage(props: { searchParams: Promise<{ mezun?: string }> }) {
+  const searchParams = await props.searchParams;
   const { user, profile } = await requireSession("/mentorluk/mentor-ol");
-  const supabase = createClient();
+  const supabase = await createClient();
   const [{ data: mentor }, { data: alumnus }] = await Promise.all([
     supabase.from("mentors").select("status").eq("profile_id", user.id).maybeSingle(),
     supabase.from("alumni").select("full_name, job_title, company, sector, grad_year, linkedin_url").eq("profile_id", user.id).maybeSingle(),

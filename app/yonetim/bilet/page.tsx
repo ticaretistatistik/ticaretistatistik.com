@@ -28,12 +28,13 @@ function windowText(ticket: TicketRow) {
   return [ticket.show_from ? dateTime.format(new Date(ticket.show_from)) : "Hemen", ticket.show_until ? dateTime.format(new Date(ticket.show_until)) : "kapatılana kadar"].join(" → ");
 }
 
-export default async function TicketAdminPage({ searchParams }: { searchParams: { tamam?: string; hata?: string } }) {
+export default async function TicketAdminPage(props: { searchParams: Promise<{ tamam?: string; hata?: string }> }) {
+  const searchParams = await props.searchParams;
   const session = await requireRole(["admin", "editor"]);
   if (!session) return null;
 
   const [{ data }, calendar] = await Promise.all([
-    createClient().from("site_tickets").select("*").order("updated_at", { ascending: false }),
+    (await createClient()).from("site_tickets").select("*").order("updated_at", { ascending: false }),
     getEvents().catch(() => []),
   ]);
   const tickets = data ?? [];

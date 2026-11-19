@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { useFormState, useFormStatus } from "react-dom";
+import { useActionState, useEffect, useRef } from "react";
+import { useFormStatus } from "react-dom";
 import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 import { saveOpportunity, type OpportunityFormState } from "@/app/yonetim/mezun-agi/actions";
 import { OPPORTUNITY_LABEL, type OpportunityRow, type OpportunityType } from "@/lib/network";
 import { cn } from "@/lib/utils";
+import { keepValues } from "@/lib/keep-form-values";
 import { fieldClass, labelClass } from "./form-parts";
 
 function Submit({ isNew }: { isNew: boolean }) {
@@ -24,7 +25,7 @@ function Submit({ isNew }: { isNew: boolean }) {
 
 /** Staj / iş ilanı ekleme ve düzenleme formu. */
 export function OpportunityForm({ opportunity }: { opportunity?: OpportunityRow }) {
-  const [state, action] = useFormState<OpportunityFormState, FormData>(saveOpportunity, { status: "idle", version: 0 });
+  const [state, action] = useActionState<OpportunityFormState, FormData>(saveOpportunity, { status: "idle", version: 0 });
   const formRef = useRef<HTMLFormElement>(null);
   const id = (name: string) => `${opportunity?.id ?? "yeni"}-${name}`;
 
@@ -37,6 +38,7 @@ export function OpportunityForm({ opportunity }: { opportunity?: OpportunityRow 
     <form
       ref={formRef}
       action={action}
+      onSubmit={keepValues(action)}
       onKeyDown={(event) => {
         if (event.key === "Enter" && event.target instanceof HTMLInputElement) event.preventDefault();
       }}

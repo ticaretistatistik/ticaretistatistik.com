@@ -1,13 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import Script from "next/script";
-import { useFormState, useFormStatus } from "react-dom";
+import { useFormStatus } from "react-dom";
 import { AlertCircle, ArrowRight, CheckCircle2, Loader2, ShieldCheck } from "lucide-react";
 import { submitGlossarySuggestion, type SuggestionState } from "@/app/(site)/sozluk/actions";
 import { fieldClass, labelClass } from "@/components/admin/form-parts";
 import { cn } from "@/lib/utils";
+import { keepValues } from "@/lib/keep-form-values";
 
 declare global {
   interface Window {
@@ -88,7 +89,7 @@ export interface SuggestionDefaults {
 
 /** Girişsiz terim önerisi formu (yeni terim ya da mevcut terim için düzeltme). */
 export function SuggestionForm({ siteKey, target, defaults }: { siteKey: string; target?: string; defaults?: SuggestionDefaults }) {
-  const [state, action] = useFormState<SuggestionState, FormData>(submitGlossarySuggestion, { status: "idle", version: 0 });
+  const [state, action] = useActionState<SuggestionState, FormData>(submitGlossarySuggestion, { status: "idle", version: 0 });
   const [showName, setShowName] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const errors = state.fieldErrors ?? {};
@@ -105,6 +106,7 @@ export function SuggestionForm({ siteKey, target, defaults }: { siteKey: string;
     <form
       ref={formRef}
       action={action}
+      onSubmit={keepValues(action)}
       onKeyDown={(event) => {
         if (event.key === "Enter" && event.target instanceof HTMLInputElement) event.preventDefault();
       }}

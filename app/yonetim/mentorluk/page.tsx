@@ -63,11 +63,14 @@ function Hidden({ values }: { values: Record<string, string> }) {
   );
 }
 
-export default async function MentorshipAdminPage({ searchParams }: { searchParams: { sekme?: string; durum?: string; tamam?: string; hata?: string } }) {
+export default async function MentorshipAdminPage(
+  props: { searchParams: Promise<{ sekme?: string; durum?: string; tamam?: string; hata?: string }> }
+) {
+  const searchParams = await props.searchParams;
   const session = await requireRole(["admin", "editor"]);
   if (!session) return null;
 
-  const supabase = createClient();
+  const supabase = await createClient();
   const [{ data: requestRows }, { data: mentorRows }, { data: contacts }, { data: usersData }] = await Promise.all([
     supabase.from("mentorship_requests").select("*").order("created_at", { ascending: false }),
     supabase.from("mentors").select("*").order("created_at", { ascending: false }),

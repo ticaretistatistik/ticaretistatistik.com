@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { useFormState, useFormStatus } from "react-dom";
+import { useActionState, useEffect, useRef } from "react";
+import { useFormStatus } from "react-dom";
 import { AlertCircle, CheckCircle2, Loader2, UserPlus } from "lucide-react";
 import { inviteUser, type InviteState } from "@/app/yonetim/actions";
+import { keepValues } from "@/lib/keep-form-values";
 
 const ROLE_OPTIONS = [
   { value: "author", label: "Yazar" },
@@ -26,7 +27,7 @@ function SubmitButton() {
 }
 
 export function InviteForm() {
-  const [state, action] = useFormState<InviteState, FormData>(inviteUser, { status: "idle" });
+  const [state, action] = useActionState<InviteState, FormData>(inviteUser, { status: "idle" });
   const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
@@ -39,7 +40,7 @@ export function InviteForm() {
       <p className="mt-1 text-sm text-muted-foreground">
         Kişinin Google hesabının e-posta adresini yaz. Bu adresle Google'dan giriş yaptığında panele seçtiğin rolle girer.
       </p>
-      <form ref={formRef} action={action} className="mt-4 flex flex-col gap-2 sm:flex-row" noValidate>
+      <form ref={formRef} action={action} onSubmit={keepValues(action)} className="mt-4 flex flex-col gap-2 sm:flex-row" noValidate>
         <label htmlFor="davet-eposta" className="sr-only">
           E-posta adresi
         </label>
