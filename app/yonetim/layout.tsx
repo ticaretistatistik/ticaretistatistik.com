@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import { Construction, LogOut, ShieldAlert } from "lucide-react";
+import { PanelIntro } from "@/components/admin/panel-intro";
+import { PanelBoot } from "@/components/admin/panel-loading";
 import { PanelShell } from "@/components/admin/panel-nav";
 import { CopyButton } from "@/components/brand/copy-button";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -17,7 +19,23 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function PanelLayout({ children }: { children: ReactNode }) {
+/**
+ * Oturum ve menü rozetleri sunucudan gelene kadar panel iskeleti akış hâlinde gösterilir:
+ * sayfa yenilendiğinde tarayıcı boş beklemez, hemen açılış ekranını (PanelBoot) çizer.
+ * Giriş yapmamış ziyaretçiyi middleware bu noktaya gelmeden giriş sayfasına yönlendirir.
+ */
+export default function PanelLayout({ children }: { children: ReactNode }) {
+  return (
+    <>
+      <PanelIntro />
+      <Suspense fallback={<PanelBoot />}>
+        <PanelFrame>{children}</PanelFrame>
+      </Suspense>
+    </>
+  );
+}
+
+async function PanelFrame({ children }: { children: ReactNode }) {
   const { user, profile } = await requireSession("/yonetim");
   const role = profile?.role ?? null;
 

@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import type { AppRole } from "@/lib/auth";
 import { cn } from "@/lib/utils";
+import { panelState } from "./panel-ready";
 
 interface NavItem {
   href: string;
@@ -64,6 +65,15 @@ const GROUPS: { label: string; items: NavItem[] }[] = [
     ],
   },
 ];
+
+/** Adresin ait olduğu menü bölümü (yükleme ve hata ekranlarında başlık olarak kullanılır). */
+export function panelSection(pathname: string) {
+  for (const group of GROUPS) {
+    const item = group.items.find(({ href }) => pathname === href || pathname.startsWith(`${href}/`));
+    if (item) return { group: group.label, label: item.label, icon: item.icon };
+  }
+  return null;
+}
 
 function visibleGroups(role: AppRole | null) {
   if (!role) return [];
@@ -147,10 +157,18 @@ export function PanelShell({ role, badges = {}, account, children }: { role: App
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const totalBadges = Object.values(badges).reduce((sum, count) => sum + count, 0);
-  const current = GROUPS.flatMap((group) => group.items).find((item) => pathname === item.href || pathname.startsWith(`${item.href}/`));
+  const current = panelSection(pathname);
 
   // Sayfa değişince çekmece kapansın
   useEffect(() => setOpen(false), [pathname]);
+
+  // Panelin açıldığı an: menüden geçişlerdeki yükleme ekranları gecikmeli belirir (panel-ready.ts)
+  useEffect(() => {
+    panelState.readyAt = performance.now();
+    return () => {
+      panelState.readyAt = 0;
+    };
+  }, []);
 
   return (
     <div className="min-h-screen bg-background lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">

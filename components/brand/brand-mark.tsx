@@ -12,6 +12,19 @@ export const BRAND_NODES: [number, number][] = [
   [0.519, -0.856],
 ];
 
+/**
+ * Açılış animasyonları için: çizgi `start` saniyede başlayıp `duration` saniyede sabit hızla
+ * çizildiğinde her düğümün belireceği an (çizgi düğüme vardığında).
+ */
+export function brandNodeDelays(start: number, duration: number) {
+  const segments = BRAND_NODES.slice(1).map(([x, y], index) => Math.hypot(x - BRAND_NODES[index][0], y - BRAND_NODES[index][1]));
+  const total = segments.reduce((sum, length) => sum + length, 0);
+  return BRAND_NODES.map((_, index) => {
+    const travelled = segments.slice(0, index).reduce((sum, length) => sum + length, 0);
+    return (start + (travelled / total) * duration).toFixed(3);
+  });
+}
+
 interface BrandMarkProps {
   className?: string;
   /** Disk rengi (CSS rengi). */

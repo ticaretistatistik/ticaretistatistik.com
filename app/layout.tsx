@@ -1,19 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Inter } from "next/font/google";
 import "@/app/globals.css";
 import { CookieConsent } from "@/components/analytics/cookie-consent";
 import { SiteIntro } from "@/components/brand/site-intro";
 import { ThemeProvider } from "@/components/theme-provider";
 import { GA_ID } from "@/lib/analytics";
+import { fraunces, inter } from "@/lib/fonts";
 import { SITE_URL } from "@/lib/site";
-
-// Türkçe karakterler (ğ, ş, ı, İ) "latin-ext" alt kümesinde yer alır.
-const inter = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-inter" });
-const fraunces = Fraunces({
-  subsets: ["latin", "latin-ext"],
-  style: ["normal", "italic"],
-  variable: "--font-fraunces",
-});
 
 export const metadata: Metadata = {
   // Paylaşım görselleri ve kanonik adresler yayındaki alan adına göre tam adres olsun

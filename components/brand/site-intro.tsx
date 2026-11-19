@@ -1,4 +1,4 @@
-import { BRAND_NODES } from "@/components/brand/brand-mark";
+import { BRAND_NODES, brandNodeDelays } from "@/components/brand/brand-mark";
 
 /**
  * Açılış animasyonu: logodaki işaret pasta grafiği gibi çizilir, yükselen çizgi düğüm düğüm
@@ -8,22 +8,15 @@ import { BRAND_NODES } from "@/components/brand/brand-mark";
  *   Sayfa içi geçişlerde kök layout yeniden çizilmediği için oynamaz.
  * - Animasyon tamamen CSS'tir ve kendiliğinden kapanır: JavaScript yüklenmese ya da yavaş
  *   olsa bile site perde arkasında kalmaz. Sayfa içeriği arkada normal şekilde yüklenir.
- * - Aşağıdaki tek satırlık betik perdeden önce çalışır; yönetim panelinde ve QR ile açılan üyelik
- *   doğrulama sayfasında (/uye/<kod>) perdeyi hiç göstermez (`data-intro="off"`): etkinlik girişinde
- *   sonuç beklemeden görünmeli. "Hareketi azalt" tercihi ve yazdırma CSS'te ele alınır (globals.css).
+ * - Aşağıdaki tek satırlık betik perdeden önce çalışır; yönetim panelinde (panelin kendi açılışı var:
+ *   components/admin/panel-intro.tsx) ve QR ile açılan üyelik doğrulama sayfasında (/uye/<kod>) perdeyi
+ *   hiç göstermez (`data-intro="off"`): etkinlik girişinde sonuç beklemeden görünmeli. "Hareketi azalt" tercihi ve yazdırma CSS'te ele alınır (globals.css).
  * - ThemeProvider'ın tema betiğinden sonra yer almalı ki perde ilk karede doğru temada çizilsin.
  */
 const SCRIPT = `/^\\/(yonetim|uye)(\\/|$)/.test(location.pathname)&&document.documentElement.setAttribute("data-intro","off")`;
 
 // Çizgi 0,3 sn'de başlayıp 0,5 sn'de tamamlanır; her düğüm çizgi ona vardığında belirir.
-const LINE_START = 0.3;
-const LINE_DURATION = 0.5;
-const segments = BRAND_NODES.slice(1).map(([x, y], index) => Math.hypot(x - BRAND_NODES[index][0], y - BRAND_NODES[index][1]));
-const total = segments.reduce((sum, length) => sum + length, 0);
-const NODE_DELAYS = BRAND_NODES.map((_, index) => {
-  const travelled = segments.slice(0, index).reduce((sum, length) => sum + length, 0);
-  return (LINE_START + (travelled / total) * LINE_DURATION).toFixed(3);
-});
+const NODE_DELAYS = brandNodeDelays(0.3, 0.5);
 
 const POINTS = BRAND_NODES.map(([x, y]) => `${x},${y}`).join(" ");
 const WEIGHT = 0.05;
