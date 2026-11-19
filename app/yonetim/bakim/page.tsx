@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { AlertCircle } from "lucide-react";
+import { ErrorPreview } from "@/components/admin/error-preview";
 import { MaintenanceForm } from "@/components/admin/maintenance-form";
 import { requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -27,6 +28,8 @@ export default async function MaintenanceAdminPage() {
           Bakım ayarı okunamadı. Veritabanı güncellemesi henüz uygulanmamış olabilir (npm run db:push).
         </p>
       )}
+
+      <ErrorPreview />
     </div>
   );
 }
