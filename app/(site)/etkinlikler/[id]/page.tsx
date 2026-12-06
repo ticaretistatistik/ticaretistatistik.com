@@ -6,8 +6,10 @@ import { Metadata } from "next";
 import { EventPoster } from "@/components/events/event-poster";
 import { LinkedText } from "@/components/events/linked-text";
 import { PhotoGallery } from "@/components/events/photo-gallery";
+import { RegistrationCallout } from "@/components/events/registration-cta";
 import { mediaUrl } from "@/lib/event-media";
 import { getEventMedia } from "@/lib/event-media-data";
+import { getEventForm } from "@/lib/event-registration-data";
 import { calendarText } from "@/lib/event-text";
 
 interface Props {
@@ -73,7 +75,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 
 export default async function EventDetailPage(props: Props) {
   const params = await props.params;
-  const { event, media } = await loadEvent(params);
+  const [{ event, media }, form] = await Promise.all([loadEvent(params), getEventForm(decode(params.id))]);
 
   if (!event) {
     notFound();
@@ -139,6 +141,8 @@ export default async function EventDetailPage(props: Props) {
               </div>
             </div>}
           </div>
+
+          {event.status === "upcoming" && <RegistrationCallout form={form} />}
 
           {event.description && (
             <div className="prose dark:prose-invert max-w-none text-zinc-600 dark:text-zinc-300">

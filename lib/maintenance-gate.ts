@@ -3,7 +3,7 @@ import { MAINTENANCE_CACHE_SECONDS, MAINTENANCE_DEFAULTS, renderMaintenancePage,
 import { readStaffAccess } from "@/lib/supabase/middleware";
 
 /** Bakım sırasında da açık kalan yollar: ekip giriş yapıp bakımı kapatabilsin. */
-const ALWAYS_OPEN = [/^\/yonetim(\/|$)/, /^\/giris\/?$/, /^\/auth(\/|$)/];
+const ALWAYS_OPEN = [/^\/yonetim(\/|$)/, /^\/giris\/?$/, /^\/auth(\/|$)/, /^\/api\/cron(\/|$)/];
 
 const READ_TIMEOUT_MS = 1500;
 const OPEN_STATE: MaintenanceState = { enabled: false, ...MAINTENANCE_DEFAULTS };

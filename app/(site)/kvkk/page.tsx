@@ -67,6 +67,11 @@ const sections: LegalSection[] = [
             kartın geçerlilik tarihi ve başvurunun değerlendirme sonucu.
           </li>
           <li>
+            <strong>Etkinliklere kaydolanlar:</strong> ad soyad, e-posta, bölüm veya kurum, sınıf, isteğe bağlı telefon, etkinliğe özel soruların
+            cevapları, kayıt ve yedek liste durumu, kayıt ve giriş saatleri. Giriş yapmadan kaydolursan robot doğrulaması sırasında Cloudflare Turnstile,
+            tarayıcı ve cihaz sinyallerini işler.
+          </li>
+          <li>
             <strong>Sözlüğe terim önerenler (giriş gerekmez):</strong> önerinin içeriği; isteğe bağlı olarak adın (yalnızca “adım görünsün” seçeneğini
             işaretlersen terimde yayımlanır) ve e-posta adresin (yalnızca {LEGAL.shortName} yönetimi görür). Robot doğrulaması sırasında Cloudflare
             Turnstile, tarayıcı ve cihaz sinyallerini işler.
@@ -99,6 +104,10 @@ const sections: LegalSection[] = [
         <li>mezun rehberinin oluşturulması ve onaylanan profillerin, senin seçtiğin alanlarla sitede yayımlanması,</li>
         <li>mentör listesinde onaylı mentör profillerinin yayımlanması,</li>
         <li>topluluk üyeliğinin yürütülmesi, dijital üyelik kartının oluşturulması ve kartın QR koduyla doğrulanması,</li>
+        <li>
+          etkinlik kayıtlarının alınması, kontenjan ve yedek listenin yönetilmesi, kapıda giriş kartıyla giriş kontrolü, katılım belgelerinin
+          hazırlanması ve etkinlikle ilgili bilgilendirme e-postalarının (kayıt onayı, yer açıldı, hatırlatma) gönderilmesi,
+        </li>
         <li>yönetim panelinin işletilmesi ve sitedeki içeriklerin (blog, projeler) yazarlarıyla birlikte yayımlanması,</li>
         <li>izin vermen hâlinde, sitenin nasıl kullanıldığının ölçülmesi ve içeriklerin buna göre geliştirilmesi (ziyaret istatistikleri),</li>
         <li>bilgi güvenliğinin sağlanması, yetkisiz erişimin ve kötüye kullanımın önlenmesi,</li>
@@ -115,7 +124,7 @@ const sections: LegalSection[] = [
         <ul>
           <li>
             <strong>Bir sözleşmenin kurulması veya ifası (md. 5/2-c):</strong> hesabının oluşturulması, mentörlük ve mezun ağı başvurularının işleme
-            alınması, eşleştirmenin yapılması gibi senin talep ettiğin hizmetlerin sunulması.
+            alınması, eşleştirmenin yapılması, etkinlik kaydının alınması gibi senin talep ettiğin hizmetlerin sunulması.
           </li>
           <li>
             <strong>Meşru menfaat (md. 5/2-f):</strong> bilgi güvenliği, kötüye kullanımın önlenmesi ve teknik sunucu kayıtları; temel hak ve
@@ -153,6 +162,10 @@ const sections: LegalSection[] = [
           </li>
           <li>sitenin herkese açık bölümleri: yalnızca yayımlanmasına onay verdiğin mentör ve mezun profili bilgileri (e-posta adresin hiçbir zaman yayımlanmaz),</li>
           <li>üyelik kartındaki QR kodu okutan kişi: yalnızca ad soyadın, fotoğrafın, üye numaran, topluluktaki görev ve birimin ve kartının geçerlilik durumu,</li>
+          <li>
+            etkinlik giriş kartındaki QR kodu okutan kişi ve kapıdaki yoklama görevlileri: yalnızca ad soyadın, etkinlik bilgisi ve kayıt durumun
+            (e-posta, telefon ve form cevapların gösterilmez),
+          </li>
           <li>hukuken yetkili kamu kurum ve kuruluşları, talep etmeleri hâlinde.</li>
         </ul>
         <p>
@@ -168,7 +181,7 @@ const sections: LegalSection[] = [
             <strong>Vercel Inc. (ABD)</strong> — sitenin barındırılması ve teknik sunucu kayıtları.
           </li>
           <li>
-            <strong>Cloudflare, Inc. (ABD)</strong> — sözlük öneri formunda robot doğrulaması (Turnstile).
+            <strong>Cloudflare, Inc. (ABD)</strong> — sözlük öneri formunda ve girişsiz etkinlik kaydında robot doğrulaması (Turnstile).
           </li>
           <li>
             <strong>Google LLC (ABD)</strong> — Google ile giriş (kimlik doğrulama) ve, izin vermen hâlinde, Google Analytics ile ziyaret
@@ -197,11 +210,13 @@ const sections: LegalSection[] = [
       <>
         <p>
           Kişisel verilerin, işlendikleri amaç için gereken süre boyunca saklanır. Hesabın silindiğinde profilin ile hesabına bağlı mentörlük başvuruları,
-          mentör ve mezun kayıtların veritabanından silinir. Yazdığın blog yazıları ve projeler sitede kalabilir; bu içeriklerde yalnızca “oluşturan”
+          mentör, mezun ve etkinlik kayıtların veritabanından silinir. Yazdığın blog yazıları ve projeler sitede kalabilir; bu içeriklerde yalnızca “oluşturan”
           bilgisi kaldırılır.
         </p>
         <p>
-          Mezun ve üyelik kaydını dilediğin an ilgili sayfadan silebilir, mentörlük başvurunu eşleşme kabul edilmeden önce geri çekebilirsin. Teknik sunucu
+          Mezun ve üyelik kaydını dilediğin an ilgili sayfadan silebilir, mentörlük başvurunu eşleşme kabul edilmeden önce geri çekebilirsin. Etkinlik
+          kaydını etkinlik başlayana kadar kayıt sayfasından, Hesabım&apos;dan ya da kayıt e-postasındaki bağlantıdan iptal edebilirsin; iptal edilen
+          ya da geçmiş etkinliklere ait kayıtların silinmesini {LEGAL.shortName} yönetiminden isteyebilirsin. Teknik sunucu
           kayıtları, barındırma hizmeti sağlayıcısının belirlediği süre boyunca tutulur. Google Analytics&apos;te ziyaretlere ait ayrıntılı veriler 2
           ay sonra otomatik olarak silinir; raporlarda yalnızca toplu sayılar kalır.
         </p>

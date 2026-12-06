@@ -14,6 +14,10 @@ Disallow: /mentor/
 Disallow: /mentorluk/basvuru
 Disallow: /mentorluk/mentor-ol
 Disallow: /mezun-agi/katil
+# Etkinlik kaydı, giriş kartları, iptal ve yoklama bağlantıları
+Disallow: /etkinlikler/*/kayit
+Disallow: /katilim
+Disallow: /yoklama
 # /uye hem üyelik sayfasını hem kart doğrulama adreslerini kapsar
 Disallow: /uye
 Disallow: /auth/

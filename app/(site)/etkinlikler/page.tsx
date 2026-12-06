@@ -2,9 +2,11 @@ import { Metadata } from "next";
 import { Calendar, MapPin, Clock, ArrowRight, Video, Users, Sparkles, CheckCircle2, Images } from "lucide-react";
 import Link from "next/link";
 import { EventPoster } from "@/components/events/event-poster";
+import { RegistrationChip } from "@/components/events/registration-cta";
 import { getEvents } from "@/lib/calendar";
 import { mediaUrl, thumbPath } from "@/lib/event-media";
 import { getEventMediaIndex } from "@/lib/event-media-data";
+import { getEventFormIndex } from "@/lib/event-registration-data";
 import { calendarText } from "@/lib/event-text";
 
 export const revalidate = 3600;
@@ -15,7 +17,7 @@ export const metadata: Metadata = {
 };
 
 export default async function EventsPage() {
-  const [events, media] = await Promise.all([getEvents(), getEventMediaIndex()]);
+  const [events, media, forms] = await Promise.all([getEvents(), getEventMediaIndex(), getEventFormIndex()]);
 
   const upcomingEvents = events
     .filter(e => e.status === "upcoming")
@@ -62,9 +64,12 @@ export default async function EventsPage() {
                 <Link key={event.id} href={`/etkinlikler/${encodeURIComponent(event.id)}`} className="group bg-white dark:bg-zinc-900 rounded-3xl border border-zinc-200 dark:border-zinc-800 p-6 flex flex-col overflow-hidden hover:border-brand-accent/50 hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
                   {poster && <EventPoster image={poster} alt={`${event.title} afişi`} className="-mx-6 -mt-6 mb-6 aspect-[4/3]" />}
                   <div className="flex justify-between items-start mb-6">
-                    <span className="inline-flex items-center px-3 py-1 rounded-full bg-brand-accent/10 text-brand-accent text-xs font-semibold tracking-wide uppercase">
-                      {event.category}
-                    </span>
+                    <div className="flex flex-wrap gap-2">
+                      <span className="inline-flex items-center px-3 py-1 rounded-full bg-brand-accent/10 text-brand-accent text-xs font-semibold tracking-wide uppercase">
+                        {event.category}
+                      </span>
+                      <RegistrationChip form={forms.get(event.id)} />
+                    </div>
                     <div className="text-right">
                       <div className="text-xl font-bold text-brand-ink dark:text-white">{event.date.split(" ")[0]}</div>
                       <div className="text-sm font-medium text-zinc-500">{event.date.split(" ").slice(1).join(" ")}</div>

@@ -10,7 +10,7 @@ import { TicketArt } from "./ticket-art";
 
 const STORAGE_KEY = "duyuru-bileti:kapatildi";
 // Formların olduğu sayfalarda bilet dikkat dağıtmasın
-const HIDDEN_ON = ["/giris", "/mentorluk/basvuru", "/mentorluk/mentor-ol", "/mezun-agi/katil", "/sozluk/oner", "/uye"];
+const HIDDEN_ON = ["/giris", "/mentorluk/basvuru", "/mentorluk/mentor-ol", "/mezun-agi/katil", "/sozluk/oner", "/uye", "/katilim", "/yoklama"];
 
 const versionOf = (ticket: TicketView) => `${ticket.id}:${ticket.updatedAt}`;
 

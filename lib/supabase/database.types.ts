@@ -45,6 +45,46 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"event_door_tokens": {
+                  Row: {
+                    "created_at": string,"event_uid": string,"token": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"event_uid": string,"token"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"event_uid"?: string,"token"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "event_door_tokens_event_uid_fkey"
+      columns: ["event_uid"]
+isOneToOne: true
+      referencedRelation: "event_forms"
+      referencedColumns: ["event_uid"]
+    }
+                  ]
+                },"event_forms": {
+                  Row: {
+                    "access": Database["public"]['Enums']["event_form_access"],"capacity": number | null,"closes_at": string | null,"created_at": string,"event_uid": string,"is_open": boolean,"location": string | null,"questions": NonNullable<Json>,"starts_at": string,"title": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "access"?: Database["public"]['Enums']["event_form_access"],"capacity"?: number | null,"closes_at"?: string | null,"created_at"?: string,"event_uid": string,"is_open"?: boolean,"location"?: string | null,"questions"?: NonNullable<Json>,"starts_at": string,"title": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "access"?: Database["public"]['Enums']["event_form_access"],"capacity"?: number | null,"closes_at"?: string | null,"created_at"?: string,"event_uid"?: string,"is_open"?: boolean,"location"?: string | null,"questions"?: NonNullable<Json>,"starts_at"?: string,"title"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "event_forms_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"event_media": {
                   Row: {
                     "created_at": string,"event_uid": string,"poster_height": number | null,"poster_path": string | null,"poster_width": number | null,"starts_at": string,"title": string,"updated_at": string,"updated_by": string | null
@@ -89,6 +129,32 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "event_media"
       referencedColumns: ["event_uid"]
+    }
+                  ]
+                },"event_registrations": {
+                  Row: {
+                    "answers": NonNullable<Json>,"cancel_token": string,"cancelled_at": string | null,"checked_in_at": string | null,"checked_in_via": string | null,"class_year": string | null,"confirmation_sent_at": string | null,"consent_at": string | null,"created_at": string,"department": string | null,"email": string | null,"event_uid": string,"full_name": string,"id": string,"pass_code": string,"phone": string | null,"profile_id": string | null,"promoted_at": string | null,"promotion_sent_at": string | null,"queued_at": string,"reminder_sent_at": string | null,"source": Database["public"]['Enums']["registration_source"],"status": Database["public"]['Enums']["registration_status"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "answers"?: NonNullable<Json>,"cancel_token"?: string,"cancelled_at"?: string | null,"checked_in_at"?: string | null,"checked_in_via"?: string | null,"class_year"?: string | null,"confirmation_sent_at"?: string | null,"consent_at"?: string | null,"created_at"?: string,"department"?: string | null,"email"?: string | null,"event_uid": string,"full_name": string,"id"?: string,"pass_code"?: string,"phone"?: string | null,"profile_id"?: string | null,"promoted_at"?: string | null,"promotion_sent_at"?: string | null,"queued_at"?: string,"reminder_sent_at"?: string | null,"source"?: Database["public"]['Enums']["registration_source"],"status": Database["public"]['Enums']["registration_status"],"updated_at"?: string
+                  }
+                  Update: {
+                    "answers"?: NonNullable<Json>,"cancel_token"?: string,"cancelled_at"?: string | null,"checked_in_at"?: string | null,"checked_in_via"?: string | null,"class_year"?: string | null,"confirmation_sent_at"?: string | null,"consent_at"?: string | null,"created_at"?: string,"department"?: string | null,"email"?: string | null,"event_uid"?: string,"full_name"?: string,"id"?: string,"pass_code"?: string,"phone"?: string | null,"profile_id"?: string | null,"promoted_at"?: string | null,"promotion_sent_at"?: string | null,"queued_at"?: string,"reminder_sent_at"?: string | null,"source"?: Database["public"]['Enums']["registration_source"],"status"?: Database["public"]['Enums']["registration_status"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "event_registrations_event_uid_fkey"
+      columns: ["event_uid"]
+isOneToOne: false
+      referencedRelation: "event_forms"
+      referencedColumns: ["event_uid"]
+    },{
+      foreignKeyName: "event_registrations_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
     }
                   ]
                 },"glossary_suggestions": {
@@ -367,6 +433,19 @@ isOneToOne: false
 "current_app_role":
 { Args: Record<PropertyKey, never>; Returns: Database["public"]['Enums']["app_role"]
                            },
+"event_register_core":
+{ Args: { "p_answers": Json,"p_class_year": string,"p_department": string,"p_email": string,"p_event_uid": string,"p_full_name": string,"p_guest": boolean,"p_phone": string,"p_profile_id": string }; Returns: {
+              "already_registered": boolean,"code": string,"registration_id": string,"registration_status": Database["public"]['Enums']["registration_status"]
+            }[]
+                           },
+"event_registration_counts":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "event_uid": string,"registered": number,"waitlisted": number
+            }[]
+                           },
+"fill_event_waitlist":
+{ Args: { "p_event_uid": string }; Returns: undefined
+                           },
 "is_project_member":
 { Args: { "p_project_id": string }; Returns: boolean
                            },
@@ -396,6 +475,16 @@ isOneToOne: false
               "bio": string,"company": string,"full_name": string,"job_title": string,"linkedin_url": string,"meeting": Database["public"]['Enums']["meeting_pref"],"photo_url": string,"profile_id": string,"sector": string
             }[]
                            },
+"register_for_event":
+{ Args: { "p_answers": Json,"p_class_year": string,"p_department": string,"p_event_uid": string,"p_full_name": string,"p_phone": string }; Returns: {
+              "already_registered": boolean,"code": string,"registration_id": string,"registration_status": Database["public"]['Enums']["registration_status"]
+            }[]
+                           },
+"register_guest_for_event":
+{ Args: { "p_answers": Json,"p_class_year": string,"p_department": string,"p_email": string,"p_event_uid": string,"p_full_name": string,"p_phone": string }; Returns: {
+              "already_registered": boolean,"code": string,"registration_id": string,"registration_status": Database["public"]['Enums']["registration_status"]
+            }[]
+                           },
 "reject_mentorship_request":
 { Args: { "p_note": string,"p_request_id": string }; Returns: undefined
                            },
@@ -418,7 +507,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "alumni_status": "pending"|"approved"|"rejected"|"inactive","app_role": "admin"|"editor"|"author","glossary_status": "draft"|"published","meeting_pref": "online"|"yuz-yuze"|"farketmez","member_status": "pending"|"approved"|"rejected"|"inactive","mentor_status": "pending"|"approved"|"rejected"|"inactive","mentorship_status": "pending"|"matched"|"active"|"completed"|"rejected"|"cancelled","opportunity_type": "staj"|"tam-zamanli"|"yari-zamanli"|"proje","post_status": "draft"|"review"|"published"|"archived","project_status": "planlaniyor"|"devam-ediyor"|"yayinda"|"bakimda"|"tamamlandi"|"acik"|"kapali"|"sonuclandi","project_type": "proje"|"anket","suggestion_status": "pending"|"accepted"|"rejected","ticket_theme": "krem"|"lacivert"|"mavi"
+            "alumni_status": "pending"|"approved"|"rejected"|"inactive","app_role": "admin"|"editor"|"author","event_form_access": "login"|"open","glossary_status": "draft"|"published","meeting_pref": "online"|"yuz-yuze"|"farketmez","member_status": "pending"|"approved"|"rejected"|"inactive","mentor_status": "pending"|"approved"|"rejected"|"inactive","mentorship_status": "pending"|"matched"|"active"|"completed"|"rejected"|"cancelled","opportunity_type": "staj"|"tam-zamanli"|"yari-zamanli"|"proje","post_status": "draft"|"review"|"published"|"archived","project_status": "planlaniyor"|"devam-ediyor"|"yayinda"|"bakimda"|"tamamlandi"|"acik"|"kapali"|"sonuclandi","project_type": "proje"|"anket","registration_source": "form"|"walk_in","registration_status": "registered"|"waitlisted"|"cancelled","suggestion_status": "pending"|"accepted"|"rejected","ticket_theme": "krem"|"lacivert"|"mavi"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -534,7 +623,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "alumni_status": ["pending", "approved", "rejected", "inactive"],"app_role": ["admin", "editor", "author"],"glossary_status": ["draft", "published"],"meeting_pref": ["online", "yuz-yuze", "farketmez"],"member_status": ["pending", "approved", "rejected", "inactive"],"mentor_status": ["pending", "approved", "rejected", "inactive"],"mentorship_status": ["pending", "matched", "active", "completed", "rejected", "cancelled"],"opportunity_type": ["staj", "tam-zamanli", "yari-zamanli", "proje"],"post_status": ["draft", "review", "published", "archived"],"project_status": ["planlaniyor", "devam-ediyor", "yayinda", "bakimda", "tamamlandi", "acik", "kapali", "sonuclandi"],"project_type": ["proje", "anket"],"suggestion_status": ["pending", "accepted", "rejected"],"ticket_theme": ["krem", "lacivert", "mavi"]
+            "alumni_status": ["pending", "approved", "rejected", "inactive"],"app_role": ["admin", "editor", "author"],"event_form_access": ["login", "open"],"glossary_status": ["draft", "published"],"meeting_pref": ["online", "yuz-yuze", "farketmez"],"member_status": ["pending", "approved", "rejected", "inactive"],"mentor_status": ["pending", "approved", "rejected", "inactive"],"mentorship_status": ["pending", "matched", "active", "completed", "rejected", "cancelled"],"opportunity_type": ["staj", "tam-zamanli", "yari-zamanli", "proje"],"post_status": ["draft", "review", "published", "archived"],"project_status": ["planlaniyor", "devam-ediyor", "yayinda", "bakimda", "tamamlandi", "acik", "kapali", "sonuclandi"],"project_type": ["proje", "anket"],"registration_source": ["form", "walk_in"],"registration_status": ["registered", "waitlisted", "cancelled"],"suggestion_status": ["pending", "accepted", "rejected"],"ticket_theme": ["krem", "lacivert", "mavi"]
           }
         }
 } as const

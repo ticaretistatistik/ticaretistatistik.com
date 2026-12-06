@@ -8,7 +8,7 @@ export const LEGAL = {
   email: "ticaretstat@gmail.com",
   address: "Sütlüce Yerleşkesi, İmrahor Cd. No:90, 34445 Beyoğlu/İstanbul",
   site: "ticaretistatistik.com",
-  updated: "18 Kasım 2026",
+  updated: "22 Kasım 2026",
 };
 
 export const LEGAL_PAGES = [

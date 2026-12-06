@@ -2,55 +2,13 @@
 
 import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import Script from "next/script";
 import { useFormStatus } from "react-dom";
 import { AlertCircle, ArrowRight, CheckCircle2, Loader2, ShieldCheck } from "lucide-react";
 import { submitGlossarySuggestion, type SuggestionState } from "@/app/(site)/sozluk/actions";
 import { fieldClass, labelClass } from "@/components/admin/form-parts";
+import { Turnstile } from "@/components/forms/turnstile";
 import { cn } from "@/lib/utils";
 import { keepValues } from "@/lib/keep-form-values";
-
-declare global {
-  interface Window {
-    turnstile?: {
-      render: (element: HTMLElement, options: Record<string, unknown>) => string;
-      reset: (widgetId?: string) => void;
-      remove: (widgetId: string) => void;
-    };
-  }
-}
-
-/** Cloudflare Turnstile kutucuğu; belirteci `cf-turnstile-response` adlı gizli alana yazar. */
-function Turnstile({ siteKey, resetKey }: { siteKey: string; resetKey: number }) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const widgetRef = useRef<string | null>(null);
-
-  const render = () => {
-    if (!containerRef.current || !window.turnstile || widgetRef.current) return;
-    widgetRef.current = window.turnstile.render(containerRef.current, { sitekey: siteKey, language: "tr", theme: "auto", size: "flexible" });
-  };
-
-  useEffect(() => {
-    render();
-    return () => {
-      if (widgetRef.current) window.turnstile?.remove(widgetRef.current);
-      widgetRef.current = null;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // Her gönderimden sonra yeni belirteç gerekir (belirteçler tek kullanımlıktır)
-  useEffect(() => {
-    if (resetKey && widgetRef.current) window.turnstile?.reset(widgetRef.current);
-  }, [resetKey]);
-
-  return (
-    <>
-      <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" strategy="afterInteractive" onReady={render} />
-      <div ref={containerRef} className="min-h-[65px]" />
-    </>
-  );
-}
 
 function Field({ id, label, hint, error, children, className }: { id: string; label: ReactNode; hint?: string; error?: string; children: ReactNode; className?: string }) {
   return (

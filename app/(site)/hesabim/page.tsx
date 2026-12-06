@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AlertCircle, ArrowRight, Check, CheckCircle2, GraduationCap, IdCard, Linkedin, LayoutDashboard, Mail, UserPlus } from "lucide-react";
+import { AlertCircle, ArrowRight, CalendarDays, Check, CheckCircle2, GraduationCap, IdCard, Linkedin, LayoutDashboard, Mail, Ticket, UserPlus } from "lucide-react";
 import { cancelMentorshipRequest } from "@/app/(site)/mentorluk/actions";
 import { UserAvatar } from "@/components/admin/user-avatar";
 import { ConfirmButton } from "@/components/mentorship/confirm-button";
 import { MeetingInfo, Pill, TopicChips, shortDate } from "@/components/mentorship/parts";
 import { requireSession } from "@/lib/auth";
+import { REGISTRATION_STATE, dateTimeLabel, passHref, registrationState } from "@/lib/event-registration";
 import { MENTOR_STATUS, REQUEST_STATUS, mentorHeadline, type MentorshipStatus } from "@/lib/mentorship";
 import { MEMBER_STATE, memberState, type MemberState } from "@/lib/membership";
 import { ALUMNI_STATUS } from "@/lib/network";
@@ -43,7 +44,7 @@ export default async function AccountPage(props: { searchParams: Promise<Record<
   const searchParams = await props.searchParams;
   const { user, profile } = await requireSession("/hesabim");
   const supabase = await createClient();
-  const [{ data: requests }, { data: mentor }, { data: contacts }, { data: assigned }, publicMentors, { data: alumnus }, { data: member }] = await Promise.all([
+  const [{ data: requests }, { data: mentor }, { data: contacts }, { data: assigned }, publicMentors, { data: alumnus }, { data: member }, { data: registrations }] = await Promise.all([
     supabase.from("mentorship_requests").select("*").eq("student_id", user.id).order("created_at", { ascending: false }),
     supabase.from("mentors").select("status, review_note").eq("profile_id", user.id).maybeSingle(),
     supabase.rpc("mentorship_contacts"),
@@ -51,8 +52,25 @@ export default async function AccountPage(props: { searchParams: Promise<Record<
     getPublicMentors(),
     supabase.from("alumni").select("status, listed").eq("profile_id", user.id).maybeSingle(),
     supabase.from("members").select("status, valid_until").eq("profile_id", user.id).maybeSingle(),
+    supabase
+      .from("event_registrations")
+      .select("id, status, checked_in_at, pass_code, event_forms!inner(title, starts_at)")
+      .eq("profile_id", user.id)
+      .neq("status", "cancelled")
+      .order("created_at", { ascending: false })
+      .limit(30),
   ]);
   const membership = member ? memberState(member) : null;
+  // Yaklaşan etkinlikler önce (yakın tarih en üstte), geçmişler sonra (yeni tarih en üstte)
+  const now = Date.now();
+  const myEvents = (registrations ?? []).sort((a, b) => {
+    const ta = new Date(a.event_forms.starts_at).getTime();
+    const tb = new Date(b.event_forms.starts_at).getTime();
+    const pa = ta < now;
+    const pb = tb < now;
+    if (pa !== pb) return pa ? 1 : -1;
+    return pa ? tb - ta : ta - tb;
+  });
 
   const flash = Object.entries(searchParams)
     .map(([key, value]) => FLASH[`${key}=${value}`])
@@ -111,6 +129,47 @@ export default async function AccountPage(props: { searchParams: Promise<Record<
             {membership === "active" ? "Kartımı göster" : membership ? "Üyeliğimi görüntüle" : "Üye ol"}
           </Link>
         </div>
+      </section>
+
+      {/* Etkinlik kayıtları */}
+      <section aria-labelledby="etkinliklerim" className="mt-12">
+        <h2 id="etkinliklerim" className="font-semibold text-foreground">
+          Etkinliklerim
+        </h2>
+        {myEvents.length ? (
+          <ul className="mt-4 divide-y divide-border rounded-3xl border border-border bg-card">
+            {myEvents.map((item) => {
+              const state = registrationState(item);
+              const past = new Date(item.event_forms.starts_at).getTime() < now;
+              return (
+                <li key={item.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4 md:px-6">
+                  <div className="min-w-0 flex-1">
+                    <p className={cn("truncate font-medium", past ? "text-muted-foreground" : "text-foreground")}>{item.event_forms.title}</p>
+                    <p className="mt-0.5 inline-flex items-center gap-1.5 text-sm text-muted-foreground">
+                      <CalendarDays className="h-3.5 w-3.5" />
+                      {dateTimeLabel(item.event_forms.starts_at)}
+                    </p>
+                  </div>
+                  <Pill tone={REGISTRATION_STATE[state].tone}>{REGISTRATION_STATE[state].label}</Pill>
+                  {!past && (
+                    <Link href={passHref(item.pass_code)} className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-accent hover:underline">
+                      <Ticket className="h-4 w-4" />
+                      Giriş kartı
+                    </Link>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <div className="mt-4 flex flex-col items-start gap-4 rounded-3xl border border-dashed border-border bg-card/60 p-6 sm:flex-row sm:items-center sm:justify-between md:p-8">
+            <p className="max-w-md text-sm leading-relaxed text-muted-foreground">Kaydolduğun etkinlikler ve giriş kartların burada görünür.</p>
+            <Link href="/etkinlikler" className={cn(button, "border border-border bg-background text-foreground hover:bg-muted")}>
+              <CalendarDays className="h-4 w-4" />
+              Etkinliklere göz at
+            </Link>
+          </div>
+        )}
       </section>
 
       {/* Öğrenci: başvuru */}

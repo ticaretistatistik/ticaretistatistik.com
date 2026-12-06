@@ -85,8 +85,20 @@ function download(blob: Blob, name: string) {
 
 const formatBytes = (bytes: number) => (bytes > 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`);
 
-/** Katılım belgesi stüdyosu: Excel'den katılımcıları okur, şablonu düzenler, PDF'leri ZIP olarak indirir. */
-export function CertificateStudio() {
+/** Etkinlik kaydından gelen hazır liste (yoklamada giriş yapanlar) ve etkinlik bilgileri. */
+export interface StudioSource {
+  sheet: ParsedSheet;
+  label: string;
+  eventName: string;
+  eventDate: string;
+  eventPlace: string;
+}
+
+/**
+ * Katılım belgesi stüdyosu: Excel'den katılımcıları okur, şablonu düzenler, PDF'leri ZIP olarak indirir.
+ * `source` verilirse liste etkinlik kaydından hazır gelir (yine de başka bir dosya yüklenebilir).
+ */
+export function CertificateStudio({ source }: { source?: StudioSource } = {}) {
   const [fileName, setFileName] = useState<string | null>(null);
   const [sheets, setSheets] = useState<ParsedSheet[]>([]);
   const [sheetIndex, setSheetIndex] = useState(0);
@@ -103,15 +115,25 @@ export function CertificateStudio() {
   const previewUrlRef = useRef<string | null>(null);
   const templateFileRef = useRef<HTMLInputElement>(null);
 
-  // Şablon bu tarayıcıda hatırlanır (katılımcı listesi hiçbir yerde saklanmaz)
+  // Şablon bu tarayıcıda hatırlanır (katılımcı listesi hiçbir yerde saklanmaz). Etkinlik kaydından
+  // gelindiyse etkinlik adı, tarihi ve yeri kayıtlı şablonun üzerine yazılır.
   useEffect(() => {
+    let next = DEFAULT_TEMPLATE;
     try {
       const saved = window.localStorage.getItem(STORAGE_KEY);
-      if (saved) setTemplate(sanitizeTemplate(JSON.parse(saved)));
+      if (saved) next = sanitizeTemplate(JSON.parse(saved));
     } catch {
       // Depolama kapalıysa varsayılan şablonla devam
     }
+    if (source) {
+      next = { ...next, eventName: source.eventName.slice(0, 120), eventDate: source.eventDate.slice(0, 60), eventPlace: source.eventPlace.slice(0, 80) };
+      setSheets([source.sheet]);
+      setFileName(source.label);
+      selectSheet([source.sheet], 0);
+    }
+    setTemplate(next);
     setLoaded(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => {
     if (!loaded) return;
@@ -300,7 +322,9 @@ export function CertificateStudio() {
           hint={
             <span className="inline-flex items-start gap-1.5">
               <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
-              Dosya yalnızca tarayıcında işlenir; hiçbir yere yüklenmez ve kaydedilmez.
+              {source
+                ? "Liste etkinlik kaydından geldi: yoklamada giriş yapanlar. Başka bir liste kullanmak için dosya yükleyebilirsin; yüklenen dosya hiçbir yere gönderilmez."
+                : "Dosya yalnızca tarayıcında işlenir; hiçbir yere yüklenmez ve kaydedilmez."}
             </span>
           }
         >

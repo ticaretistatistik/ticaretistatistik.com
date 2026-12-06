@@ -33,12 +33,16 @@ const sections: LegalSection[] = [
         <p>Siteyi giriş yapmadan gezebilirsin; bu durumda senden hiçbir bilgi istemeyiz. Giriş yaptığında ve formları doldurduğunda şu bilgiler işlenir:</p>
         <ul>
           <li>Google hesabından: ad soyad, e-posta adresi ve profil fotoğrafı,</li>
-          <li>mentörlük başvurusu, mentör başvurusu, mezun profili ya da üyelik formlarına senin yazdığın bilgiler,</li>
+          <li>mentörlük başvurusu, mentör başvurusu, mezun profili, üyelik ya da etkinlik kayıt formlarına senin yazdığın bilgiler,</li>
           <li>başvurularının durumu ve tarihleri gibi hizmetin işleyişi için gereken kayıtlar.</li>
         </ul>
         <p>
           Sözlüğe terim önermek için giriş yapman gerekmez; ad ve e-posta isteğe bağlıdır. Adın yalnızca “adım görünsün” seçeneğini işaretlersen ve önerin
           onaylanırsa terimde gösterilir; e-postan yalnızca {LEGAL.shortName} yönetimine görünür.
+        </p>
+        <p>
+          Herkese açık etkinliklere giriş yapmadan da kaydolabilirsin; bu durumda adını, e-postanı ve form cevaplarını yalnızca o etkinlik için alırız.
+          Giriş kartın ve iptal bağlantın bu e-postaya gönderilir.
         </p>
         <p>
           Hangi verilerin hangi hukuki sebeple işlendiğinin ayrıntılı açıklaması <Link href="/kvkk">KVKK Aydınlatma Metni</Link>&apos;nde yer alır.
@@ -121,6 +125,10 @@ const sections: LegalSection[] = [
               </td>
             </tr>
             <tr>
+              <td className="px-4 py-2.5 font-medium text-foreground">Etkinlik kapısındaki görevliler</td>
+              <td className="px-4 py-2.5">Girişte yalnızca ad soyadını ve kayıt durumunu (e-posta, telefon ve form cevapların gösterilmez)</td>
+            </tr>
+            <tr>
               <td className="px-4 py-2.5 font-medium text-foreground">{LEGAL.shortName} yönetimi</td>
               <td className="px-4 py-2.5">Başvuruları değerlendirmek ve eşleştirme yapmak için başvuru bilgilerini ve e-posta adresini (yalnızca görevli yönetim kurulu üyeleri)</td>
             </tr>
@@ -155,7 +163,7 @@ const sections: LegalSection[] = [
             Google Analytics IP adreslerini saklamaz. Veriler Google&apos;ın gizlilik politikasına tabidir.
           </li>
           <li>
-            <strong>Cloudflare Turnstile</strong> — sözlük öneri formunda robot doğrulaması. Yalnızca bu formun bulunduğu sayfada yüklenir; doğrulama için
+            <strong>Cloudflare Turnstile</strong> — sözlük öneri formunda ve girişsiz etkinlik kaydında robot doğrulaması. Yalnızca bu formların bulunduğu sayfalarda yüklenir; doğrulama için
             tarayıcı ve cihaz sinyallerini işler ve Cloudflare&apos;in gizlilik politikasına tabidir.
           </li>
           <li>
@@ -195,6 +203,10 @@ const sections: LegalSection[] = [
             <Link href="/mezun-agi/katil">Mezun profilini</Link> dilediğin an düzenleyebilir, rehberden gizleyebilir ya da tamamen silebilirsin.
           </li>
           <li>Mentörlük başvurunu, eşleşme kabul edilmeden önce <Link href="/hesabim">Hesabım</Link> sayfasından geri çekebilirsin.</li>
+          <li>
+            Etkinlik kaydını, etkinlik başlayana kadar kayıt sayfasından, <Link href="/hesabim">Hesabım</Link>&apos;dan ya da kayıt e-postasındaki
+            bağlantıdan iptal edebilirsin.
+          </li>
           <li>Mentör profilini mentör panelinden düzenleyebilir ya da listede görünmeyi kapatabilirsin.</li>
           <li>
             Hesabının ve ona bağlı tüm kayıtlarının silinmesi için <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a> adresine, sitede kullandığın
