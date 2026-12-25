@@ -16,6 +16,7 @@ import {
   GraduationCap,
   Handshake,
   IdCard,
+  Mail,
   Menu,
   Ticket,
   Users,
@@ -54,6 +55,7 @@ const GROUPS: { label: string; items: NavItem[] }[] = [
       { href: "/yonetim/mentorluk", label: "Mentörlük", icon: Handshake, roles: STAFF },
       { href: "/yonetim/mezun-agi", label: "Mezun ağı", icon: GraduationCap, roles: STAFF },
       { href: "/yonetim/belgeler", label: "Katılım belgeleri", icon: Award, roles: STAFF },
+      { href: "/yonetim/e-posta", label: "E-posta", icon: Mail, roles: STAFF },
     ],
   },
   {

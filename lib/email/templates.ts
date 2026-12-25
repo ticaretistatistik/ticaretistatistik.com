@@ -1,6 +1,7 @@
 // Etkinlik e-postalarının metinleri (Türkçe, sade HTML + düz metin). Kullanıcıdan gelen her değer kaçışlanır.
 import { cancelHref, dateTimeLabel, passHref } from "@/lib/event-registration";
 import { absoluteUrl } from "@/lib/site";
+import { escapeHtml as escape } from "./compose";
 import type { EmailMessage } from "./send";
 
 export interface EmailEvent {
@@ -16,8 +17,6 @@ export interface EmailRegistration {
   pass_code: string;
   cancel_token: string;
 }
-
-const escape = (value: string) => value.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char] ?? char);
 
 const firstName = (fullName: string) => fullName.trim().split(/\s+/)[0] ?? fullName;
 

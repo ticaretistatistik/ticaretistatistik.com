@@ -20,14 +20,15 @@
 12. [İstatistik Sözlüğü](#i̇statistik-sözlüğü)
 13. [Duyuru Bileti](#duyuru-bileti)
 14. [Bakım Modu](#bakım-modu)
-15. [Üyelik Kartı](#üyelik-kartı)
-16. [Etkinlik Görselleri](#etkinlik-görselleri)
-17. [Katılım Belgeleri](#katılım-belgeleri)
-18. [Site Haritası ve Ziyaret İstatistikleri](#site-haritası-ve-ziyaret-i̇statistikleri)
-19. [Araçlar](#araçlar)
-20. [Tasarım Sistemi](#tasarım-sistemi)
-21. [Katkıda Bulunma Rehberi](#katkıda-bulunma-rehberi)
-22. [Lisans](#lisans)
+15. [E-posta](#e-posta)
+16. [Üyelik Kartı](#üyelik-kartı)
+17. [Etkinlik Görselleri](#etkinlik-görselleri)
+18. [Katılım Belgeleri](#katılım-belgeleri)
+19. [Site Haritası ve Ziyaret İstatistikleri](#site-haritası-ve-ziyaret-i̇statistikleri)
+20. [Araçlar](#araçlar)
+21. [Tasarım Sistemi](#tasarım-sistemi)
+22. [Katkıda Bulunma Rehberi](#katkıda-bulunma-rehberi)
+23. [Lisans](#lisans)
 
 ## Proje Hakkında
 
@@ -212,6 +213,22 @@ Sitenin sağ altında beliren retro "davetiye" bileti; bir etkinliğe, kayıt fo
 - `/giris`, `/auth/*` ve `/yonetim` her zaman açıktır. Giriş yapmış yönetici ve editörler siteyi normal görür; panelin üstünde bakımın açık olduğu hatırlatılır.
 - Değişiklik ziyaretçilere **en geç 15 saniyede** yansır. Durum okunamazsa son bilinen durum korunur, hiç bilgi yoksa site açık kalır.
 - Ayar `site_maintenance` tablosunda tek satır olarak tutulur.
+
+## E-posta
+
+`/yonetim/e-posta` (yönetici, editör) sayfasından e-posta yazılır, önizlenir, kendine denenir ve gönderilir. Tek seferde en fazla 50 alıcı; herkese ayrı e-posta gider. Aynı servis etkinlik kayıt e-postalarında da (onay, yer açıldı, hatırlatma) kullanılır; servis tanımlanınca bekleyen e-postalar ilk taramada gider.
+
+Servis ortam değişkenleriyle seçilir (Vercel'de ve `.env.local`'da; değiştirince siteyi yeniden yayınlayın):
+
+| Servis | Değişkenler |
+| --- | --- |
+| **Resend** | `RESEND_API_KEY` (gönderen alan adı Resend'de doğrulanmış olmalı) |
+| **SMTP / Gmail** | `SMTP_USER`, `SMTP_PASSWORD` (Google uygulama şifresi). Başka sunucu için `SMTP_HOST` ve `SMTP_PORT` (varsayılan `smtp.gmail.com`, `465`) |
+| **Meyacove** | `MEYACOVE_URL` (`https://…`), `MEYACOVE_SEND_KEY` (`mcs_…` uygulama gönderim anahtarı) |
+
+- `EMAIL_FROM` (isteğe bağlı): `Ad <adres>` biçiminde gönderen. Gmail kendi hesabının adresini, Meyacove anahtarın adresini kullanır; Meyacove'da buradan yalnızca ad alınır.
+- `EMAIL_PROVIDER` (isteğe bağlı): birden çok servis tanımlıysa `resend`, `smtp` ya da `meyacove`.
+- Yeni servis eklemek için `lib/email/transports.ts` içinde `EmailTransport` arayüzünü uygulayın.
 
 ## Üyelik Kartı
 

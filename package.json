@@ -40,6 +40,7 @@
     "next": "^16.4.6",
     "next-themes": "^0.4.6",
     "node-ical": "^0.27.2",
+    "nodemailer": "11.1.0",
     "pdf-lib": "1.17.1",
     "qr-code-styling": "1.9.2",
     "react": "^19.3.1",
@@ -52,6 +53,7 @@
   "devDependencies": {
     "@tailwindcss/typography": "^0.5.15",
     "@types/node": "^20",
+    "@types/nodemailer": "8.0.2",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "autoprefixer": "^10.4.20",
