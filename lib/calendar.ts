@@ -38,8 +38,8 @@ export async function getEvents(): Promise<CalendarEvent[]> {
       // We also check if end of the day is past so we show it as upcoming while it's ongoing
       const isPast = endDate < now;
 
-      const formatterDate = new Intl.DateTimeFormat('tr-TR', { day: '2-digit', month: 'long', year: 'numeric' });
-      const formatterTime = new Intl.DateTimeFormat('tr-TR', { hour: '2-digit', minute: '2-digit' });
+      const formatterDate = new Intl.DateTimeFormat('tr-TR', { day: '2-digit', month: 'long', year: 'numeric', timeZone: 'Europe/Istanbul' });
+      const formatterTime = new Intl.DateTimeFormat('tr-TR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Istanbul' });
 
       // If datetype is 'date', it's usually a full day event
       let timeString = "Tüm Gün";
