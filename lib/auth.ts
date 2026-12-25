@@ -2,15 +2,11 @@ import { notFound, redirect } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
+import type { AppRole } from "./roles";
 
-export type AppRole = Database["public"]["Enums"]["app_role"];
+export { ROLE_LABEL, type AppRole } from "./roles";
+
 export type Profile = Database["public"]["Tables"]["profiles"]["Row"];
-
-export const ROLE_LABEL: Record<AppRole, string> = {
-  admin: "Yönetici",
-  editor: "Editör",
-  author: "Yazar",
-};
 
 export interface SessionInfo {
   user: User;
