@@ -10,6 +10,17 @@ const nextConfig = {
   typescript: {
     ignoreBuildErrors: true,
   },
+  // Geçici vercel.app adresi arama sonuçlarında çıkmasın; asıl alan adı etkilenmez.
+  // robots.txt ile engellenmez: bot sayfayı okuyamazsa bu başlığı da göremez.
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "ticaretistatistik.vercel.app" }],
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
+    ];
+  },
   // Kaldırılan eski /topluluk sayfalarına gelen bağlantılar güncel karşılıklarına gitsin
   async redirects() {
     return [
