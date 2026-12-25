@@ -227,6 +227,7 @@ Servis ortam değişkenleriyle seçilir (Vercel'de ve `.env.local`'da; değişti
 | **Meyacove** | `MEYACOVE_URL` (`https://…`), `MEYACOVE_SEND_KEY` (`mcs_…` uygulama gönderim anahtarı) |
 
 - Mesaj, blogdaki düzenleyiciyle yazılır (bağlantı, liste, görsel); anket ya da kayıt formu için ayrıca büyük bir düğme eklenebilir. Tüm e-postaların ortak tasarımı `lib/email/layout.ts` içindedir.
+- E-postaya en fazla 5 PDF (toplam 4 MB) eklenebilir. Katılım belgelerini kişiye özel göndermek için bkz. [Katılım Belgeleri](#katılım-belgeleri).
 - `EMAIL_FROM` (isteğe bağlı): `Ad <adres>` biçiminde gönderen. Gmail kendi hesabının adresini, Meyacove anahtarın adresini kullanır; Meyacove'da buradan yalnızca ad alınır.
 - `EMAIL_PROVIDER` (isteğe bağlı): birden çok servis tanımlıysa `resend`, `smtp` ya da `meyacove`.
 - Yeni servis eklemek için `lib/email/transports.ts` içinde `EmailTransport` arayüzünü uygulayın.
@@ -260,12 +261,13 @@ Etkinlik bilgileri (ad, tarih, saat, yer, açıklama) **Google Takvim'den** geli
 
 ## Katılım Belgeleri
 
-Etkinlik katılımcılarına toplu katılım belgesi üretir: `/yonetim/belgeler` (yönetici, editör). **Veritabanı kullanılmaz;** Excel dosyası, PDF üretimi ve ZIP tamamen tarayıcıda yapılır, katılımcı listesi hiçbir sunucuya gönderilmez ve saklanmaz.
+Etkinlik katılımcılarına toplu katılım belgesi üretir: `/yonetim/belgeler` (yönetici, editör). **Veritabanı kullanılmaz;** Excel dosyası, PDF üretimi ve ZIP tamamen tarayıcıda yapılır, katılımcı listesi saklanmaz. Yalnızca belgeler e-postayla gönderilirse ad, e-posta ve belge, gönderim için sunucudan ve e-posta servisinden geçer.
 
 1. **Liste:** `.xlsx`, `.xls`, `.ods` ya da `.csv` (UTF-8 veya Türkçe Excel'in Windows-1254 kodlaması; `,` ya da `;` ayraçlı) yüklenir. Birden çok sayfa varsa sayfa seçilir. Başlık satırı, ilk/son katılımcı satırı ve ad soyad sütunu ayarlanır (başlıktan otomatik tahmin edilir); belge numarası otomatik verilir ya da bir sütundan alınır. Adı boş satırlar atlanır.
 2. **Metin:** etkinlik adı, tarih, yer, üst satır, başlık ve açıklama. Metinlerde yer tutucular her katılımcı için doldurulur: `{ad}`, `{etkinlik}`, `{tarih}`, `{yer}`, `{no}`, tablodaki başlık adları (`{Bölüm}`) ya da sütun harfleri (`{C}`).
 3. **Görünüm:** iki düzen (lacivert şerit, çerçeve), en fazla 3 imza (ad + unvan), belge numarası öneki ve başlangıcı. Canlı önizleme gerçek PDF'tir; katılımcılar arasında gezilebilir.
 4. **İndirme:** her katılımcı için A4 yatay bir PDF (`001-ayse-yilmaz.pdf` …), hepsi `katilim-belgeleri-<etkinlik>.zip` içinde.
+5. **E-posta (isteğe bağlı):** e-posta sütunu seçilir (otomatik tahmin edilir), konu ve mesaj yazılır (`{ad}` gibi yer tutucular çalışır, anket için düğme eklenebilir); herkese kendi PDF'i gider. Belgeler beşerli gruplarla gönderilir, gitmeyenler yeniden denenebilir. Gönderilenler yalnızca sayfa açıkken hatırlanır.
 
 Şablon ayarları (katılımcılar değil) tarayıcıda hatırlanır; JSON olarak dışa/içe aktarılıp başka bilgisayarda kullanılabilir. Belgeler sitenin renkleri, logosu (`public/img/logo-lacivert.png`) ve yazı tipleriyle (Inter, Fraunces — `public/fonts/belge/`, Türkçe karakterlere küçültülmüş) üretilir. Kod: `lib/certificate/` ve `components/admin/certificate/`.
 

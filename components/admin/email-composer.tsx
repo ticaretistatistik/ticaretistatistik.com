@@ -1,50 +1,17 @@
 "use client";
 
 import { startTransition, useActionState, useEffect, useState } from "react";
+import Link from "next/link";
 import { AlertCircle, CheckCircle2, FlaskConical, Send } from "lucide-react";
 import { sendComposedEmail, type EmailFormState } from "@/app/yonetim/e-posta/actions";
 import { EMAIL_BODY_MAX, EMAIL_BUTTON_MAX, EMAIL_RECIPIENTS_MAX, EMAIL_SUBJECT_MAX, parseButtonUrl, parseRecipients, renderComposedEmail } from "@/lib/email/compose";
 import type { EmailServiceInfo } from "@/lib/email/send";
 import { cn } from "@/lib/utils";
 import { ActionButton, Card, fieldClass, labelClass, uploadMedia } from "./form-parts";
+import { PdfPicker, ServiceStatus } from "./email-parts";
 import { RichEditor } from "./post-editor";
 
-const PROVIDER_LABEL: Record<EmailServiceInfo["provider"], string> = { resend: "Resend", smtp: "SMTP", meyacove: "Meyacove" };
 const EMPTY = { recipients: "", replyTo: "", subject: "", body: "", buttonLabel: "", buttonUrl: "" };
-
-function ServiceStatus({ service }: { service: EmailServiceInfo | null }) {
-  if (service) {
-    return (
-      <dl className="space-y-2 text-sm">
-        <div>
-          <dt className="text-xs text-muted-foreground">Servis</dt>
-          <dd className="text-foreground">{PROVIDER_LABEL[service.provider]}</dd>
-        </div>
-        <div>
-          <dt className="text-xs text-muted-foreground">Gönderen</dt>
-          <dd className="break-words text-foreground">{service.from}</dd>
-        </div>
-      </dl>
-    );
-  }
-  return (
-    <div role="alert" className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-xs leading-relaxed text-amber-900 dark:text-amber-200">
-      <p className="font-semibold">E-posta servisi tanımlı değil.</p>
-      <p className="mt-1">Şunlardan birini Vercel&apos;de tanımlayıp siteyi yeniden yayınla:</p>
-      <ul className="mt-2 space-y-1.5">
-        <li>
-          Resend: <code className="break-all">RESEND_API_KEY</code>
-        </li>
-        <li>
-          Gmail: <code className="break-all">SMTP_USER</code>, <code className="break-all">SMTP_PASSWORD</code> (uygulama şifresi)
-        </li>
-        <li>
-          Meyacove: <code className="break-all">MEYACOVE_URL</code>, <code className="break-all">MEYACOVE_SEND_KEY</code>
-        </li>
-      </ul>
-    </div>
-  );
-}
 
 /** Alıcı, konu ve mesaj; canlı önizleme, kendine deneme ve gönderim. */
 export function EmailComposer({ service, ownEmail }: { service: EmailServiceInfo | null; ownEmail: string | null }) {
@@ -52,6 +19,7 @@ export function EmailComposer({ service, ownEmail }: { service: EmailServiceInfo
   const [values, setValues] = useState(EMPTY);
   const [intent, setIntent] = useState<string | null>(null);
   const [preview, setPreview] = useState("");
+  const [files, setFiles] = useState<File[]>([]);
   const [uploadError, setUploadError] = useState<string | null>(null);
   // Gönderimden sonra düzenleyiciyi boşaltmak için yeniden kurar
   const [editorKey, setEditorKey] = useState(0);
@@ -62,6 +30,7 @@ export function EmailComposer({ service, ownEmail }: { service: EmailServiceInfo
   useEffect(() => {
     if (state.status === "sent") {
       setValues(EMPTY);
+      setFiles([]);
       setEditorKey((key) => key + 1);
     }
     if (state.status === "partial") setValues((current) => ({ ...current, recipients: (state.failures ?? []).map(({ to }) => to).join("\n") }));
@@ -89,6 +58,7 @@ export function EmailComposer({ service, ownEmail }: { service: EmailServiceInfo
         if (chosen === "send" && !window.confirm(`E-posta ${valid.length} kişiye gönderilecek ve geri alınamaz. Gönderilsin mi?`)) return;
         const formData = new FormData(event.currentTarget);
         formData.set("intent", chosen);
+        for (const file of files) formData.append("attachments", file);
         // React formu sıfırlamasın diye action'ı kendimiz başlatırız (bkz. keepValues)
         startTransition(() => action(formData));
       }}
@@ -160,6 +130,19 @@ export function EmailComposer({ service, ownEmail }: { service: EmailServiceInfo
               <input name="button_url" aria-label="Düğme bağlantısı" placeholder="https://forms.gle/…" inputMode="url" value={values.buttonUrl} onChange={set("buttonUrl")} className={fieldClass} />
             </div>
           </fieldset>
+          <div>
+            <p className={labelClass}>
+              PDF ekleri <span className="font-normal text-muted-foreground">(herkese aynı dosya gider)</span>
+            </p>
+            <p className="mb-2 mt-1 text-xs text-muted-foreground">
+              Kişiye özel katılım belgeleri için{" "}
+              <Link href="/yonetim/belgeler" className="font-medium text-brand-accent underline-offset-4 hover:underline">
+                Katılım belgeleri
+              </Link>{" "}
+              sayfasını kullan.
+            </p>
+            <PdfPicker files={files} onChange={setFiles} />
+          </div>
         </section>
 
         <section>

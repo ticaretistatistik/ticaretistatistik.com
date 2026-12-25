@@ -7,6 +7,8 @@ import { createEmailTransport, EmailError, type EmailMessage, type EmailProvider
 
 export type { EmailMessage } from "./transports";
 
+const NOT_TRIED = "Denenmedi.";
+
 export interface EmailServiceInfo {
   provider: EmailProvider;
   from: string;
@@ -29,15 +31,20 @@ export interface EmailFailure {
   reason: string;
 }
 
+/** Gönderilemeyen e-posta; `index` gönderilen listedeki sırasıdır. */
+export interface IndexedEmailFailure extends EmailFailure {
+  index: number;
+}
+
 /**
  * E-postaları tek bağlantıyla sırayla gönderir, gönderilemeyenleri döndürür.
  * Servis kaynaklı bir hatada durur; denenmeyen alıcılar da listede yer alır.
  */
-export async function sendEmails(messages: EmailMessage[]): Promise<EmailFailure[]> {
+export async function sendEmails(messages: EmailMessage[]): Promise<IndexedEmailFailure[]> {
   const transport = createEmailTransport();
-  if (!transport) return messages.map(({ to }) => ({ to, reason: "E-posta servisi tanımlı değil." }));
+  if (!transport) return messages.map(({ to }, index) => ({ index, to, reason: "E-posta servisi tanımlı değil." }));
 
-  const failures: EmailFailure[] = [];
+  const failures: IndexedEmailFailure[] = [];
   try {
     for (const [index, message] of messages.entries()) {
       try {
@@ -45,9 +52,9 @@ export async function sendEmails(messages: EmailMessage[]): Promise<EmailFailure
       } catch (error) {
         const reason = error instanceof EmailError ? error.message : "Beklenmeyen hata.";
         console.error("E-posta gönderilemedi:", reason);
-        failures.push({ to: message.to, reason });
+        failures.push({ index, to: message.to, reason });
         if (error instanceof EmailError && error.fatal) {
-          failures.push(...messages.slice(index + 1).map(({ to }) => ({ to, reason: "Denenmedi." })));
+          failures.push(...messages.slice(index + 1).map(({ to }, offset) => ({ index: index + 1 + offset, to, reason: NOT_TRIED })));
           break;
         }
       }

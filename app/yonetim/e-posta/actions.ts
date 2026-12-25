@@ -1,7 +1,8 @@
 "use server";
 
 import { canPublish, getSession } from "@/lib/auth";
-import { EMAIL_BODY_MAX, EMAIL_BUTTON_MAX, EMAIL_RECIPIENTS_MAX, EMAIL_SUBJECT_MAX, isEmailAddress, parseButtonUrl, parseRecipients, renderComposedEmail } from "@/lib/email/compose";
+import { readPdfAttachments } from "@/lib/email/attachments";
+import { EMAIL_ATTACHMENTS_MAX, EMAIL_RECIPIENTS_MAX, parseEmailContent, parseRecipients, renderComposedEmail } from "@/lib/email/compose";
 import { sendEmails, type EmailFailure } from "@/lib/email/send";
 
 export interface EmailFormState {
@@ -10,25 +11,27 @@ export interface EmailFormState {
   failures?: EmailFailure[];
 }
 
+const FORBIDDEN = "E-postayı yalnızca yöneticiler ve editörler gönderebilir.";
 const error = (message: string): EmailFormState => ({ status: "error", message });
+
+const field = (formData: FormData, key: string) => String(formData.get(key) ?? "");
+const contentFrom = (formData: FormData) =>
+  parseEmailContent({
+    subject: field(formData, "subject"),
+    body: field(formData, "body"),
+    replyTo: field(formData, "reply_to"),
+    buttonLabel: field(formData, "button_label"),
+    buttonUrl: field(formData, "button_url"),
+  });
 
 export async function sendComposedEmail(_prev: EmailFormState, formData: FormData): Promise<EmailFormState> {
   const session = await getSession();
-  if (!session || !canPublish(session.profile?.role)) return error("E-postayı yalnızca yöneticiler ve editörler gönderebilir.");
+  if (!session || !canPublish(session.profile?.role)) return error(FORBIDDEN);
 
-  const subject = String(formData.get("subject") ?? "").replace(/\s+/g, " ").trim();
-  const body = String(formData.get("body") ?? "").replace(/\r\n/g, "\n").trim();
-  const replyTo = String(formData.get("reply_to") ?? "").trim();
-  if (!subject || !body) return error("Konu ve mesajı doldur.");
-  if (subject.length > EMAIL_SUBJECT_MAX || body.length > EMAIL_BODY_MAX) return error("Konu ya da mesaj çok uzun.");
-  if (replyTo && !isEmailAddress(replyTo)) return error("Yanıt adresi geçerli değil.");
-
-  const buttonLabel = String(formData.get("button_label") ?? "").trim().slice(0, EMAIL_BUTTON_MAX);
-  const buttonInput = String(formData.get("button_url") ?? "").trim();
-  const buttonUrl = parseButtonUrl(buttonInput);
-  if (buttonInput && !buttonUrl) return error("Düğme bağlantısı geçerli değil.");
-  if (Boolean(buttonLabel) !== Boolean(buttonUrl)) return error("Düğme için hem yazı hem bağlantı gir ya da ikisini de boş bırak.");
-  const button = buttonUrl ? { label: buttonLabel, url: buttonUrl } : null;
+  const content = contentFrom(formData);
+  if (typeof content === "string") return error(content);
+  const attachments = await readPdfAttachments(formData.getAll("attachments"), EMAIL_ATTACHMENTS_MAX);
+  if (typeof attachments === "string") return error(attachments);
 
   const intent = formData.get("intent");
   if (intent !== "send" && intent !== "test") return error("Gönderilemedi; sayfayı yenileyip tekrar dene.");
@@ -38,7 +41,7 @@ export async function sendComposedEmail(_prev: EmailFormState, formData: FormDat
     if (!session.user.email) return error("Hesabında e-posta adresi yok.");
     recipients = [session.user.email];
   } else {
-    const { valid, invalid } = parseRecipients(String(formData.get("recipients") ?? ""));
+    const { valid, invalid } = parseRecipients(field(formData, "recipients"));
     if (invalid.length) return error(`Geçersiz adres: ${invalid.slice(0, 5).join(", ")}`);
     if (!valid.length) return error("En az bir alıcı yaz.");
     if (valid.length > EMAIL_RECIPIENTS_MAX) return error(`Tek seferde en fazla ${EMAIL_RECIPIENTS_MAX} alıcıya gönderebilirsin.`);
@@ -46,8 +49,8 @@ export async function sendComposedEmail(_prev: EmailFormState, formData: FormDat
   }
 
   // Alıcılar birbirinin adresini görmesin: herkese ayrı e-posta
-  const content = { subject: test ? `[Deneme] ${subject}` : subject, ...renderComposedEmail({ subject, body, button }), ...(replyTo && { replyTo }) };
-  const failures = await sendEmails(recipients.map((to) => ({ to, ...content })));
+  const message = { subject: test ? `[Deneme] ${content.subject}` : content.subject, ...renderComposedEmail(content), replyTo: content.replyTo, attachments };
+  const failures = await sendEmails(recipients.map((to) => ({ to, ...message })));
 
   if (test) return failures.length ? error(`Deneme gönderilemedi: ${failures[0].reason}`) : { status: "tested", message: `Deneme ${recipients[0]} adresine gönderildi.` };
   const sent = recipients.length - failures.length;

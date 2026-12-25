@@ -3,9 +3,13 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { CertificateStudio, type StudioSource } from "@/components/admin/certificate/certificate-studio";
 import { requireRole } from "@/lib/auth";
+import { emailServiceInfo } from "@/lib/email/send";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Katılım belgeleri" };
+
+// Belgeleri e-postayla gönderen server action bu süreyi kullanır
+export const maxDuration = 300;
 
 const dateFormat = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Istanbul" });
 
@@ -48,11 +52,11 @@ export default async function CertificatesPage(props: { searchParams: Promise<{ 
       <h1 className="font-serif text-3xl font-normal text-foreground md:text-4xl">Katılım belgeleri</h1>
       <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
         {source
-          ? "Katılımcı listesi etkinlik yoklamasından geldi. Belge metnini düzenle; her katılımcı için sitenin renkleri ve logosuyla bir PDF hazırlanır ve hepsi tek ZIP olarak iner."
-          : "Etkinlik katılımcı listesini Excel olarak yükle, hangi satır ve sütunların kullanılacağını seç, belge metnini düzenle; her katılımcı için sitenin renkleri ve logosuyla bir PDF hazırlanır ve hepsi tek ZIP olarak iner. Yüklenen liste veritabanına kaydedilmez."}
+          ? "Katılımcı listesi etkinlik yoklamasından geldi. Belge metnini düzenle; her katılımcı için sitenin renkleri ve logosuyla bir PDF hazırlanır. Hepsini ZIP olarak indirebilir ya da herkese kendi belgesini e-postayla gönderebilirsin."
+          : "Etkinlik katılımcı listesini Excel olarak yükle, hangi satır ve sütunların kullanılacağını seç, belge metnini düzenle; her katılımcı için sitenin renkleri ve logosuyla bir PDF hazırlanır. Hepsini ZIP olarak indirebilir ya da herkese kendi belgesini e-postayla gönderebilirsin. Yüklenen liste veritabanına kaydedilmez."}
       </p>
       <div className="mt-8">
-        <CertificateStudio key={uid ?? "dosya"} source={source ?? undefined} />
+        <CertificateStudio key={uid ?? "dosya"} source={source ?? undefined} mail={{ service: emailServiceInfo(), ownEmail: session.user.email ?? null }} />
       </div>
     </div>
   );

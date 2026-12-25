@@ -1,5 +1,9 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  experimental: {
+    // E-posta ekleri için; Vercel bir istekte en fazla 4,5 MB kabul eder (bkz. EMAIL_ATTACHMENTS_MAX_BYTES)
+    serverActions: { bodySizeLimit: "4300kb" },
+  },
   images: {
     unoptimized: true,
   },

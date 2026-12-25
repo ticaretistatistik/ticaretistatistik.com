@@ -6,6 +6,9 @@ export const EMAIL_RECIPIENTS_MAX = 50;
 export const EMAIL_SUBJECT_MAX = 150;
 export const EMAIL_BODY_MAX = 10_000;
 export const EMAIL_BUTTON_MAX = 60;
+export const EMAIL_ATTACHMENTS_MAX = 5;
+/** Tek istekteki eklerin toplamı; next.config.mjs → bodySizeLimit ile uyumlu olmalı. */
+export const EMAIL_ATTACHMENTS_MAX_BYTES = 4_000_000;
 
 const EMAIL_PATTERN = /^[^\s@<>"(),:;]+@[^\s@<>"(),:;]+\.[^\s@<>"(),:;]{2,}$/;
 
@@ -28,6 +31,31 @@ export function parseButtonUrl(value: string): string | null {
   } catch {
     return null;
   }
+}
+
+/** Kişiye özel değerler (ad, tablo hücresi) metne eklenirken biçim ya da bağlantı sayılmasın (tüm ASCII noktalama kaçırılır). */
+export const escapeMarkdown = (value: string) => value.replace(/[!-/:-@[-`{-~]/g, "\\$&");
+
+export interface EmailContent {
+  subject: string;
+  body: string;
+  button: EmailButton | null;
+  replyTo?: string;
+}
+
+/** Formdan gelen konu, mesaj, düğme ve yanıt adresini doğrular; sorun varsa kullanıcıya gösterilecek metni döndürür. */
+export function parseEmailContent(input: { subject: string; body: string; replyTo: string; buttonLabel: string; buttonUrl: string }): EmailContent | string {
+  const subject = input.subject.replace(/\s+/g, " ").trim();
+  const body = input.body.replace(/\r\n/g, "\n").trim();
+  const replyTo = input.replyTo.trim();
+  const label = input.buttonLabel.trim().slice(0, EMAIL_BUTTON_MAX);
+  const url = parseButtonUrl(input.buttonUrl);
+  if (!subject || !body) return "Konu ve mesajı doldur.";
+  if (subject.length > EMAIL_SUBJECT_MAX || body.length > EMAIL_BODY_MAX) return "Konu ya da mesaj çok uzun.";
+  if (replyTo && !isEmailAddress(replyTo)) return "Yanıt adresi geçerli değil.";
+  if (input.buttonUrl.trim() && !url) return "Düğme bağlantısı geçerli değil.";
+  if (Boolean(label) !== Boolean(url)) return "Düğme için hem yazı hem bağlantı gir ya da ikisini de boş bırak.";
+  return { subject, body, button: url ? { label, url } : null, ...(replyTo && { replyTo }) };
 }
 
 /** Güvenli tam adres; site içi yollar tamamlanır, web ve e-posta dışındaki şemalar (javascript: gibi) null olur. */
@@ -93,7 +121,7 @@ function toPlainText(markdown: string, baseUrl: string) {
     .replace(/\[([^\]]+)\]\((\S+?)(?:\s+"[^"]*")?\)/g, (_match, label: string, href: string) => `${label} (${address(href)})`)
     .replace(/^#{1,6}\s+/gm, "")
     .replace(/\*\*|~~/g, "")
-    .replace(/\\([\\`*_{}[\]()#+.!~>|-])/g, "$1")
+    .replace(/\\([!-/:-@[-`{-~])/g, "$1")
     .trim();
 }
 

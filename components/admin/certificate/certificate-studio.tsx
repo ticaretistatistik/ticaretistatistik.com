@@ -34,6 +34,7 @@ import {
 import { slugify } from "@/lib/slug";
 import { cn } from "@/lib/utils";
 import { fieldClass, labelClass } from "../form-parts";
+import { CertificateMailer, type MailAccount } from "./certificate-mailer";
 
 const STORAGE_KEY = "katilim-belgesi:sablon";
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
@@ -44,7 +45,7 @@ const loadSheet = () => import("@/lib/certificate/sheet");
 const PREVIEW_ROWS = 15;
 const PREVIEW_COLUMNS = 12;
 
-function Section({ step, title, hint, children }: { step: number; title: string; hint?: ReactNode; children: ReactNode }) {
+export function Section({ step, title, hint, children }: { step: number; title: string; hint?: ReactNode; children: ReactNode }) {
   return (
     <section className="rounded-2xl border border-border bg-card p-5 md:p-6">
       <div className="flex items-start gap-3">
@@ -59,7 +60,7 @@ function Section({ step, title, hint, children }: { step: number; title: string;
   );
 }
 
-function Field({ id, label, hint, children, className }: { id: string; label: ReactNode; hint?: string; children: ReactNode; className?: string }) {
+export function Field({ id, label, hint, children, className }: { id: string; label: ReactNode; hint?: string; children: ReactNode; className?: string }) {
   return (
     // Etiketler farklı uzunlukta olsa da aynı satırdaki kutular hizalı kalsın
     <div className={cn("flex flex-col", className)}>
@@ -98,7 +99,7 @@ export interface StudioSource {
  * Katılım belgesi stüdyosu: Excel'den katılımcıları okur, şablonu düzenler, PDF'leri ZIP olarak indirir.
  * `source` verilirse liste etkinlik kaydından hazır gelir (yine de başka bir dosya yüklenebilir).
  */
-export function CertificateStudio({ source }: { source?: StudioSource } = {}) {
+export function CertificateStudio({ source, mail }: { source?: StudioSource; mail: MailAccount }) {
   const [fileName, setFileName] = useState<string | null>(null);
   const [sheets, setSheets] = useState<ParsedSheet[]>([]);
   const [sheetIndex, setSheetIndex] = useState(0);
@@ -305,6 +306,13 @@ export function CertificateStudio({ source }: { source?: StudioSource } = {}) {
     }
   }
 
+  /** Tek katılımcının PDF'i (e-posta eki için). */
+  async function certificateFor(participant: Participant) {
+    const { certificateFileName, loadAssets, renderCertificate } = await loadPdf();
+    const bytes = await renderCertificate(await loadAssets(), contentFor(participant));
+    return new File([bytes as BlobPart], certificateFileName(Math.max(0, participants.indexOf(participant)), participant.name, participants.length || 1), { type: "application/pdf" });
+  }
+
   const columnOptions = Array.from({ length: sheet?.columnCount ?? 0 }, (_, index) => {
     const header = headers[index]?.trim();
     const sampleValue = rows[mapping.firstRow - 1]?.[index]?.trim();
@@ -323,8 +331,8 @@ export function CertificateStudio({ source }: { source?: StudioSource } = {}) {
             <span className="inline-flex items-start gap-1.5">
               <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
               {source
-                ? "Liste etkinlik kaydından geldi: yoklamada giriş yapanlar. Başka bir liste kullanmak için dosya yükleyebilirsin; yüklenen dosya hiçbir yere gönderilmez."
-                : "Dosya yalnızca tarayıcında işlenir; hiçbir yere yüklenmez ve kaydedilmez."}
+                ? "Liste etkinlik kaydından geldi: yoklamada giriş yapanlar. Başka bir liste kullanmak için dosya yükleyebilirsin; yüklenen dosya kaydedilmez."
+                : "Dosya tarayıcında işlenir ve kaydedilmez. Katılımcı bilgisi yalnızca belgeleri e-postayla gönderirsen sunucudan geçer."}
             </span>
           }
         >
@@ -672,6 +680,18 @@ export function CertificateStudio({ source }: { source?: StudioSource } = {}) {
             </button>
           </div>
         </Section>
+
+        {/* 4. E-posta */}
+        <CertificateMailer
+          // Başka liste yüklenince gönderim durumu sıfırlansın
+          key={`${fileName}:${sheetIndex}`}
+          mail={mail}
+          participants={participants}
+          current={current}
+          columns={columnOptions}
+          fill={(text, participant) => fillTokens(text, participant, template, headers)}
+          certificateFor={certificateFor}
+        />
         </div>
 
         {/* Önizleme ve üretim */}

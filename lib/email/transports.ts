@@ -4,12 +4,19 @@
  */
 import nodemailer, { type Transporter } from "nodemailer";
 
+export interface EmailAttachment {
+  filename: string;
+  content: Buffer;
+}
+
 export interface EmailMessage {
   to: string;
   subject: string;
   html: string;
   text: string;
   replyTo?: string;
+  /** Yalnızca PDF (bkz. attachments.ts) */
+  attachments?: EmailAttachment[];
 }
 
 export type EmailProvider = "resend" | "smtp" | "meyacove";
@@ -35,8 +42,9 @@ export class EmailError extends Error {
   }
 }
 
-const TIMEOUT_MS = 15_000;
+const TIMEOUT_MS = 30_000;
 const TIMEOUT_MESSAGE = "Servis zamanında yanıt vermedi; bu e-posta yine de ulaşmış olabilir.";
+const PDF_TYPE = "application/pdf";
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** JSON API ile çalışan servislerin ortak kısmı. */
@@ -101,8 +109,16 @@ export class ResendTransport extends HttpTransport {
     super(endpoint, apiKey, from);
   }
 
-  protected payload({ to, subject, html, text, replyTo }: EmailMessage) {
-    return { from: this.from, to: [to], subject, html, text, ...(replyTo && { reply_to: replyTo }) };
+  protected payload({ to, subject, html, text, replyTo, attachments }: EmailMessage) {
+    return {
+      from: this.from,
+      to: [to],
+      subject,
+      html,
+      text,
+      ...(replyTo && { reply_to: replyTo }),
+      ...(attachments?.length && { attachments: attachments.map(({ filename, content }) => ({ filename, content: content.toString("base64") })) }),
+    };
   }
 }
 
@@ -116,8 +132,16 @@ export class MeyacoveTransport extends HttpTransport {
     this.fromName = fromName;
   }
 
-  protected payload({ to, subject, html, text, replyTo }: EmailMessage) {
-    return { to: [to], subject, html, text, fromName: this.fromName, ...(replyTo && { replyTo }) };
+  protected payload({ to, subject, html, text, replyTo, attachments }: EmailMessage) {
+    return {
+      to: [to],
+      subject,
+      html,
+      text,
+      fromName: this.fromName,
+      ...(replyTo && { replyTo }),
+      ...(attachments?.length && { attachments: attachments.map(({ filename, content }) => ({ filename, contentType: PDF_TYPE, content: content.toString("base64") })) }),
+    };
   }
 
   protected verify(body: Record<string, unknown>) {
@@ -159,7 +183,8 @@ export class SmtpTransport implements EmailTransport {
 
   async send(message: EmailMessage): Promise<void> {
     try {
-      await this.client.sendMail({ from: this.from, ...message });
+      const { attachments = [], ...rest } = message;
+      await this.client.sendMail({ from: this.from, ...rest, attachments: attachments.map((attachment) => ({ ...attachment, contentType: PDF_TYPE })) });
     } catch (error) {
       throw SmtpTransport.toEmailError(error as { code?: string; responseCode?: number; response?: string });
     }

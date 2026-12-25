@@ -1,5 +1,5 @@
 // Katılım belgesi: şablon ayarları, sütun eşlemesi ve yer tutucular.
-// Her şey tarayıcıda çalışır; katılımcı listesi hiçbir sunucuya gönderilmez.
+// Tarayıcıda çalışır; katılımcı bilgisi yalnızca belgeler e-postayla gönderilirse sunucudan geçer.
 
 export type CertificateLayout = "serit" | "cerceve";
 
