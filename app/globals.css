@@ -292,6 +292,8 @@
 .panel-intro {
   position: fixed;
   inset: 0;
+  /* Safari animasyon bitince visibility: hidden uygulamıyor; görünmez perde tıklamaları yutmasın */
+  pointer-events: none;
   z-index: 200;
   display: flex;
   align-items: center;
@@ -544,6 +546,8 @@
 .site-intro {
   position: fixed;
   inset: 0;
+  /* Safari animasyon bitince visibility: hidden uygulamıyor; görünmez perde tıklamaları yutmasın */
+  pointer-events: none;
   z-index: 200;
   display: flex;
   align-items: center;
