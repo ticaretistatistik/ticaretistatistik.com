@@ -1,7 +1,7 @@
 // Etkinlik e-postalarının metinleri (Türkçe, sade HTML + düz metin). Kullanıcıdan gelen her değer kaçışlanır.
 import { cancelHref, dateTimeLabel, passHref } from "@/lib/event-registration";
 import { absoluteUrl } from "@/lib/site";
-import { escapeHtml as escape } from "./compose";
+import { EMAIL_COLORS, escapeHtml as escape, renderEmailLayout } from "./layout";
 import type { EmailMessage } from "./send";
 
 export interface EmailEvent {
@@ -26,18 +26,15 @@ function layout(heading: string, paragraphs: string[], registration: EmailRegist
   const when = dateTimeLabel(event.starts_at);
   const details = [`<strong>${escape(event.title)}</strong>`, escape(when), event.location ? escape(event.location) : null].filter(Boolean).join("<br>");
 
-  const html = `<!doctype html>
-<html lang="tr"><body style="margin:0;padding:24px;background:#f4f4f5;font-family:Arial,Helvetica,sans-serif;color:#18181b">
-<table role="presentation" width="100%" style="max-width:520px;margin:0 auto;background:#ffffff;border-radius:16px;padding:28px">
-<tr><td>
-<p style="margin:0 0 4px;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#2563eb">İstatistik Topluluğu</p>
-<h1 style="margin:0 0 16px;font-size:22px">${escape(heading)}</h1>
-${paragraphs.map((text) => `<p style="margin:0 0 12px;font-size:15px;line-height:1.55">${text}</p>`).join("\n")}
-<p style="margin:16px 0;padding:14px 16px;background:#f4f4f5;border-radius:12px;font-size:14px;line-height:1.6">${details}</p>
-<p style="margin:20px 0"><a href="${pass}" style="display:inline-block;background:#1e3a8a;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 20px;border-radius:999px">Giriş kartımı aç</a></p>
-<p style="margin:0 0 8px;font-size:13px;color:#52525b">Kapıda giriş kartındaki QR kodu okutulur. Ekran görüntüsü de olur.</p>
-<p style="margin:24px 0 0;font-size:12px;color:#71717a">Katılamayacaksan yerini başkasına bırakmak için <a href="${cancel}" style="color:#71717a">kaydını iptal et</a>. Bu e-postayı etkinlik kaydın nedeniyle aldın.</p>
-</td></tr></table></body></html>`;
+  const html = renderEmailLayout({
+    heading,
+    preheader: `${event.title} · ${when}`,
+    content: `${paragraphs.map((value) => `<p style="margin:0 0 16px">${value}</p>`).join("\n")}
+<p style="margin:20px 0 0;padding:16px 18px;background:${EMAIL_COLORS.soft};border-left:4px solid ${EMAIL_COLORS.tint}">${details}</p>`,
+    button: { label: "Giriş kartımı aç", url: pass },
+    after: `<p style="margin:20px 0 0;font-size:14px;color:${EMAIL_COLORS.muted}">Kapıda giriş kartındaki QR kodu okutulur. Ekran görüntüsü de olur.</p>`,
+    reason: `Katılamayacaksan yerini başkasına bırakmak için <a href="${cancel}" target="_blank" style="color:${EMAIL_COLORS.link}">kaydını iptal et</a>. Bu e-postayı etkinlik kaydın nedeniyle aldın.`,
+  });
 
   const text = [
     "İstatistik Topluluğu",

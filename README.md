@@ -226,6 +226,7 @@ Servis ortam değişkenleriyle seçilir (Vercel'de ve `.env.local`'da; değişti
 | **SMTP / Gmail** | `SMTP_USER`, `SMTP_PASSWORD` (Google uygulama şifresi). Başka sunucu için `SMTP_HOST` ve `SMTP_PORT` (varsayılan `smtp.gmail.com`, `465`) |
 | **Meyacove** | `MEYACOVE_URL` (`https://…`), `MEYACOVE_SEND_KEY` (`mcs_…` uygulama gönderim anahtarı) |
 
+- Mesaj, blogdaki düzenleyiciyle yazılır (bağlantı, liste, görsel); anket ya da kayıt formu için ayrıca büyük bir düğme eklenebilir. Tüm e-postaların ortak tasarımı `lib/email/layout.ts` içindedir.
 - `EMAIL_FROM` (isteğe bağlı): `Ad <adres>` biçiminde gönderen. Gmail kendi hesabının adresini, Meyacove anahtarın adresini kullanır; Meyacove'da buradan yalnızca ad alınır.
 - `EMAIL_PROVIDER` (isteğe bağlı): birden çok servis tanımlıysa `resend`, `smtp` ya da `meyacove`.
 - Yeni servis eklemek için `lib/email/transports.ts` içinde `EmailTransport` arayüzünü uygulayın.

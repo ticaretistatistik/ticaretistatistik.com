@@ -3,13 +3,14 @@
 import { startTransition, useActionState, useEffect, useState } from "react";
 import { AlertCircle, CheckCircle2, FlaskConical, Send } from "lucide-react";
 import { sendComposedEmail, type EmailFormState } from "@/app/yonetim/e-posta/actions";
-import { EMAIL_BODY_MAX, EMAIL_RECIPIENTS_MAX, EMAIL_SUBJECT_MAX, parseRecipients, renderComposedEmail } from "@/lib/email/compose";
+import { EMAIL_BODY_MAX, EMAIL_BUTTON_MAX, EMAIL_RECIPIENTS_MAX, EMAIL_SUBJECT_MAX, parseButtonUrl, parseRecipients, renderComposedEmail } from "@/lib/email/compose";
 import type { EmailServiceInfo } from "@/lib/email/send";
 import { cn } from "@/lib/utils";
-import { ActionButton, Card, fieldClass, labelClass } from "./form-parts";
+import { ActionButton, Card, fieldClass, labelClass, uploadMedia } from "./form-parts";
+import { RichEditor } from "./post-editor";
 
 const PROVIDER_LABEL: Record<EmailServiceInfo["provider"], string> = { resend: "Resend", smtp: "SMTP", meyacove: "Meyacove" };
-const EMPTY = { recipients: "", replyTo: "", subject: "", body: "" };
+const EMPTY = { recipients: "", replyTo: "", subject: "", body: "", buttonLabel: "", buttonUrl: "" };
 
 function ServiceStatus({ service }: { service: EmailServiceInfo | null }) {
   if (service) {
@@ -51,20 +52,30 @@ export function EmailComposer({ service, ownEmail }: { service: EmailServiceInfo
   const [values, setValues] = useState(EMPTY);
   const [intent, setIntent] = useState<string | null>(null);
   const [preview, setPreview] = useState("");
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  // Gönderimden sonra düzenleyiciyi boşaltmak için yeniden kurar
+  const [editorKey, setEditorKey] = useState(0);
   const { valid, invalid } = parseRecipients(values.recipients);
   const set = (key: keyof typeof EMPTY) => (event: { target: { value: string } }) => setValues((current) => ({ ...current, [key]: event.target.value }));
 
   // Yeniden gönderimde e-postayı almış olanlara ikinci kez gitmesin: listede yalnızca başarısızlar kalır
   useEffect(() => {
-    if (state.status === "sent") setValues(EMPTY);
+    if (state.status === "sent") {
+      setValues(EMPTY);
+      setEditorKey((key) => key + 1);
+    }
     if (state.status === "partial") setValues((current) => ({ ...current, recipients: (state.failures ?? []).map(({ to }) => to).join("\n") }));
   }, [state]);
 
   // Önizleme her tuşta yeniden yüklenip titremesin
   useEffect(() => {
-    const timer = setTimeout(() => setPreview(renderComposedEmail({ subject: values.subject || "Konu", body: values.body || "Mesajın burada görünür." }).html), 250);
+    const timer = setTimeout(() => {
+      const url = parseButtonUrl(values.buttonUrl);
+      const button = url && values.buttonLabel.trim() ? { label: values.buttonLabel.trim(), url } : null;
+      setPreview(renderComposedEmail({ subject: values.subject || "Konu", body: values.body || "Mesajın burada görünür.", button }, window.location.origin).html);
+    }, 250);
     return () => clearTimeout(timer);
-  }, [values.subject, values.body]);
+  }, [values.subject, values.body, values.buttonLabel, values.buttonUrl]);
 
   const failed = state.status === "error" || state.status === "partial";
 
@@ -120,17 +131,40 @@ export function EmailComposer({ service, ownEmail }: { service: EmailServiceInfo
             <input id="eposta-konu" name="subject" value={values.subject} onChange={set("subject")} maxLength={EMAIL_SUBJECT_MAX} required className={cn(fieldClass, "mt-1.5")} />
           </div>
           <div>
-            <label htmlFor="eposta-mesaj" className={labelClass}>
-              Mesaj
-            </label>
-            <textarea id="eposta-mesaj" name="body" value={values.body} onChange={set("body")} maxLength={EMAIL_BODY_MAX} rows={12} required className={cn(fieldClass, "mt-1.5 resize-y")} />
-            <p className="mt-1 text-xs text-muted-foreground">Boş satır yeni paragraf başlatır; https:// ile başlayan adresler bağlantı olur.</p>
+            <p className={labelClass}>Mesaj</p>
+            <p className="mb-2 mt-1 text-xs text-muted-foreground">Bağlantı eklemek için metni seçip zincir simgesine bas.</p>
+            <input type="hidden" name="body" value={values.body} />
+            <RichEditor
+              key={editorKey}
+              initialMarkdown=""
+              onChange={(body) => setValues((current) => ({ ...current, body }))}
+              onUploadImage={async (file) => {
+                const result = await uploadMedia(file, "e-posta");
+                setUploadError("error" in result ? result.error : null);
+                return "url" in result ? result.url : null;
+              }}
+            />
+            {uploadError && (
+              <p role="alert" className="mt-2 text-sm text-rose-600 dark:text-rose-400">
+                {uploadError}
+              </p>
+            )}
+            {values.body.length > EMAIL_BODY_MAX && <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">Mesaj çok uzun ({values.body.length}/{EMAIL_BODY_MAX}).</p>}
           </div>
+          <fieldset>
+            <legend className={labelClass}>
+              Düğme <span className="font-normal text-muted-foreground">(isteğe bağlı: anket, kayıt formu…)</span>
+            </legend>
+            <div className="mt-1.5 grid gap-3 sm:grid-cols-[14rem_minmax(0,1fr)]">
+              <input name="button_label" aria-label="Düğme yazısı" placeholder="Ankete katıl" value={values.buttonLabel} onChange={set("buttonLabel")} maxLength={EMAIL_BUTTON_MAX} className={fieldClass} />
+              <input name="button_url" aria-label="Düğme bağlantısı" placeholder="https://forms.gle/…" inputMode="url" value={values.buttonUrl} onChange={set("buttonUrl")} className={fieldClass} />
+            </div>
+          </fieldset>
         </section>
 
         <section>
           <p className={labelClass}>Önizleme</p>
-          <iframe title="E-posta önizlemesi" srcDoc={preview} sandbox="" className="mt-2 h-[26rem] w-full rounded-2xl border border-border bg-white" />
+          <iframe title="E-posta önizlemesi" srcDoc={preview} sandbox="" className="mt-2 h-[44rem] w-full rounded-2xl border border-border bg-white" />
         </section>
       </div>
 
